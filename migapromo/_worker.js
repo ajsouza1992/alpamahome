@@ -644,13 +644,6 @@ async function apagarCache(tipo, valor) {
    O site lia o Firestore a cada visita: se a cota grátis acabava, ficava vazio. Agora lê daqui:
    uma cópia nova a cada 5 minutos e uma reserva de 7 dias para quando o Firestore falhar. */
 const PROJETO_FB = "miga-promo-d4f51";
-function valorFS(v) {
-  if (!v) return null;
-  if ("stringValue" in v) return v.stringValue; if ("integerValue" in v) return Number(v.integerValue); if ("doubleValue" in v) return v.doubleValue;
-  if ("booleanValue" in v) return v.booleanValue; if ("nullValue" in v) return null; if ("timestampValue" in v) return Date.parse(v.timestampValue);
-  if ("mapValue" in v) return camposFS(v.mapValue.fields); if ("arrayValue" in v) return (v.arrayValue.values || []).map(valorFS);
-  return null;
-}
 const camposFS = (f) => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, valorFS(v)]));
 async function chaveFirebase(request, env) {
   try { const t = await (await env.ASSETS.fetch(new Request(new URL("/app/firebase-config.js", request.url)))).text(); return (t.match(/apiKey["']?\s*:\s*["']([^"']+)/) || [])[1] || ""; } catch (e) { return ""; }

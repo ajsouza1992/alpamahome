@@ -54,9 +54,9 @@ Cole isto como primeira mensagem no chat novo (com o repositório `ajsouza1992/a
 | `app/sons/` | Amostras de som das músicas dos vídeos |
 
 ### Versões (trocar a cada mudança)
-- `app/index.html` e `app/sw.js`: `?v=471` → próxima `?v=472`
-- `app/sw.js`: `VERSAO = "miga-promo-v474"` → próxima `v475` (e trocar o "versão 474" da assinatura em app/index.html)
-- Comando usado: `sed -i 's/?v=471/?v=472/g' app/index.html app/sw.js && sed -i 's/miga-promo-v474/miga-promo-v475/' app/sw.js && sed -i 's/versão 474/versão 475/' app/index.html`
+- `app/index.html` e `app/sw.js`: `?v=472` → próxima `?v=473`
+- `app/sw.js`: `VERSAO = "miga-promo-v475"` → próxima `v476` (e trocar o "versão 475" da assinatura em app/index.html)
+- Comando usado: `sed -i 's/?v=472/?v=473/g' app/index.html app/sw.js && sed -i 's/miga-promo-v475/miga-promo-v476/' app/sw.js && sed -i 's/versão 475/versão 476/' app/index.html`
 
 ### Segredos esperados no Cloudflare (nomes, nunca valores)
 `ML_APP_ID`, `ML_SECRET` (catálogo Mercado Livre) · `SHOPEE_APP_ID`, `SHOPEE_SECRET` · `GEMINI_API_KEY` · `APP_SENHA` · `MIGA_EMAILS`.
@@ -226,3 +226,4 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - **Baixar vídeo do anúncio (teste):** link "Baixar vídeo do anúncio" no menu do produto (Shopee/ML) e no menu ⋮. `POST /api/video` procura .mp4/.m3u8/og:video na página (servidor) e, se não achar, no robô (`?tipo=video` → `videoDoProduto`: Shopee API v4 pdp/get_pc e item/get + página /product/L/I; ML página). `POST /api/videobaixar` repassa o mp4 só de hosts das lojas (`HOST_VIDEO_OK`). HLS (m3u8) ainda não: avisa para usar extensão/gravação. Robô: `testarVideo()`. Depende de as lojas não bloquearem.
 - **Baixar mídia** (substitui "Baixar imagem"/"Baixar vídeo"): botão visível embaixo dos quadradinhos do produto (`data-fi="midia"`, `.fi-midia`) e no menu ⋮. Abre a folha com **Imagens** (todas as fotos do anúncio: ML pela API `imagensML`; Shopee pelo robô, campo `images` da API v4 → down-br.img.susercontent.com/file/<código>; sempre inclui a foto do produto) e **Vídeo** (mp4). Rota `POST /api/midia` (= /api/video, agora devolve `imagens`). Fotos: no celular abre o compartilhar; no PC baixa .zip.
 - "Baixar mídia" também no menu dos **Achados** e do **No site**. Rodapé do app mostra a versão ("versão 474") para conferir se o celular está com a versão nova.
+- **ERRO GRAVE corrigido (02/12):** desde 26/11 o `_worker.js` tinha `function valorFS` declarada 2 vezes (a da cópia do site repetia a do link /p/ID) → o módulo não carregava e o Cloudflare continuou servindo a última versão boa (v469) mesmo com "Sucesso" no upload. Nenhuma mudança de 26/11 a 02/12 estava no ar (cópia do site, pacotes no app, Baixar mídia…). Tirada a duplicada. **Sempre testar o worker como módulo antes de entregar:** `cp _worker.js /tmp/w.mjs && node -e "import('/tmp/w.mjs').then(m=>console.log(typeof m.default.fetch))"`. Conferir o que está no ar: `curl -s https://www.migapromo.com/app/sw.js | grep -o 'miga-promo-v[0-9]*'` (host liberado no ambiente).
