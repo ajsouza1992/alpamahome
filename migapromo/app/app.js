@@ -1430,9 +1430,10 @@
     if (am) {
       const p = catalogoAtual[Number(am.dataset.achadoMenu ?? am.dataset.achado)]; if (!p) return;
       const op = await new Promise((ok) => { menuPadrao(limparNome(p.nome), [p.preco && brl(p.preco), NOME_LOJA[p.loja], NOME_CAT[catDoAchado(p)]].filter(Boolean).join(" · "),
-        [["postar", "Postar", "i-enviar"], ["adicionar", "Pôr na lista", "i-lista"], ["site", "Pôr no site", "i-site"], ["fav", "Favoritar", "fav"], ["abrir", "Abrir link", "i-abrir"], ["excluir", "Excluir", "i-lixo", true]], ok); $("#folhaItem").addEventListener("close", () => setTimeout(() => ok(null), 0), { once: true }); });
+        [["postar", "Postar", "i-enviar"], ["adicionar", "Pôr na lista", "i-lista"], ["site", "Pôr no site", "i-site"], ["fav", "Favoritar", "fav"], ["abrir", "Abrir link", "i-abrir"], ["midia", "Baixar mídia", "i-baixar"], ["excluir", "Excluir", "i-lixo", true]], ok); $("#folhaItem").addEventListener("close", () => setTimeout(() => ok(null), 0), { once: true }); });
       if (op === "postar" || op === "site") { acSel = new Set([chAchado(p)]); decorarAchados(); $(op === "postar" ? "#acPostar" : "#acSiteEnviar").click(); return; }
       if (op === "abrir") { window.open(p.link, "_blank", "noopener"); return; }
+      if (op === "midia") { baixarMidia({ ...p }); return; }
       if (op === "fav") { const r = trazerParaLista([p], ""); if (r.itens[0]) { r.itens[0].fav = true; salvarFila(true); pintarAchados(); toast("Nos favoritos da sua lista"); } else toast("Preencha o seu código de afiliado do Mercado Livre em Ajustes"); return; }
       if (op !== "adicionar") return;
       let link = p.link; if (!p.afiliado) { link = linkAfiliadoAuto(p) || await pedirLinkAfiliado(p); if (!link) return; }
@@ -1601,9 +1602,10 @@
     const p = vitrineMap.get(b.dataset.stMenu || b.dataset.stItem); if (!p) return;
     const naLista = itemPorId(p.id);
     const op = await new Promise((ok) => { menuPadrao(p.nome || "Produto", [p.preco && brl(p.preco), NOME_LOJA[p.loja], NOME_CAT[p.tipo]].filter(Boolean).join(" · "),
-      [["postar", "Postar", "i-enviar"], ["cat", "Categoria", "i-lapis"], ["tirar", "Tirar do site", "i-site"], ["fav", ehFavSite(p) ? "Tirar dos favoritos" : "Favoritar", "fav"], ["abrir", "Abrir link", "i-abrir"], ["excluir", "Excluir", "i-lixo", true]], ok); $("#folhaItem").addEventListener("close", () => setTimeout(() => ok(null), 0), { once: true }); });
+      [["postar", "Postar", "i-enviar"], ["cat", "Categoria", "i-lapis"], ["tirar", "Tirar do site", "i-site"], ["fav", ehFavSite(p) ? "Tirar dos favoritos" : "Favoritar", "fav"], ["abrir", "Abrir link", "i-abrir"], ["midia", "Baixar mídia", "i-baixar"], ["excluir", "Excluir", "i-lixo", true]], ok); $("#folhaItem").addEventListener("close", () => setTimeout(() => ok(null), 0), { once: true }); });
     if (op === "postar") { if (naLista) { irPara("postar"); criarAPartirDaLista("roteiro", [naLista]); } else { stEst.sel = new Set([p.id]); $("#stPostar").click(); } return; }
     if (op === "abrir") { window.open(p.link, "_blank", "noopener"); return; }
+    if (op === "midia") { baixarMidia({ ...(naLista || {}), ...p }); return; }
     if (op === "tirar") { await tirarVariosDoSite([p.id]); return; }
     if (op === "fav") { const it = itemPorId(p.id); if (it) { await alternarFav(it); } else { const nv = { ...p, fav: !p.fav }; try { await salvarNoSite(nv); renderSite(); toast(nv.fav ? "Nos favoritos" : "Saiu dos favoritos"); } catch (e) { /* segue */ } } return; }
     if (op === "cat") { const cs = await escolherCategorias({ atuais: tiposDe(p), nome: p.nome }); if (!cs) return;
