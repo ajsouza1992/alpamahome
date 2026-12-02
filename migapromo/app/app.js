@@ -205,21 +205,44 @@
       renovandoML = null; })();
     await renovandoML; return (config.mlConta && config.mlConta.a) || "";
   }
-  /** Baixar o vídeo do anúncio (teste): o servidor procura o vídeo na página da loja (ou pelo robô do Google) e passa para o celular */
-  async function baixarVideoProduto(it) {
-    if (!it || !it.link) return; toast("Procurando o vídeo do produto…");
-    let d; try { d = await api("video", { url: it.link, longo: it.urlFinal || "" }); } catch (e) { toast("Não consegui procurar o vídeo agora: tente de novo"); return; }
-    if (!d.video) { toast(`Não achei vídeo neste produto${d.diag ? " (" + d.diag + ")" : ""}. Use a gravação de tela`, 9000); return; }
-    if (d.tipo !== "mp4") { toast("Achei o vídeo, mas ele vem em pedaços (HLS): por enquanto use a extensão no PC ou a gravação de tela", 8000); return; }
-    toast("Baixando o vídeo…");
-    try {
-      const r = await fetch("api/videobaixar", { method: "POST", headers: await cabecalhoConta(), body: JSON.stringify({ u: d.video }) });
-      if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.erro || "erro " + r.status); }
-      const blob = await r.blob(); if (blob.size < 20000) throw new Error("vídeo vazio");
-      baixarBlob(new File([blob], nomeArquivo(it.nome).replace(/\.jpe?g$/i, "") + ".mp4", { type: "video/mp4" }), nomeArquivo(it.nome).replace(/\.jpe?g$/i, "") + ".mp4");
-      toast("Vídeo salvo");
-    } catch (e) { toast("Não consegui baixar: " + e.message, 7000); }
+  /** Baixar mídia: escolhe entre as fotos do anúncio e o vídeo do anúncio (o servidor procura; se a loja barrar, o robô do Google tenta) */
+  let midiaAtual = null;
+  async function baixarMidia(it) {
+    if (!it || !it.link) return; toast("Procurando as fotos e o vídeo do anúncio…");
+    let d = {}; try { d = await api("midia", { url: it.link, longo: it.urlFinal || "", linkML: it.linkML || "" }); } catch (e) { d = { diag: "não consegui procurar agora" }; }
+    const imagens = [...new Set([...(d.imagens || []), it.imagem].filter((x) => x && !String(x).startsWith("data:")))];
+    if (it.imagem && String(it.imagem).startsWith("data:")) imagens.unshift(it.imagem);
+    midiaAtual = { it, imagens, video: d.video || "", tipo: d.tipo || "", diag: d.diag || "" };
+    const temV = midiaAtual.video && midiaAtual.tipo === "mp4";
+    folhaEst("Baixar mídia", `<p class="nota">${esc(limparNome(it.nome || "Produto"))}</p>
+      <div class="bm-ops">
+        <button type="button" class="rp-modelo" id="bmFotos"${imagens.length ? "" : " disabled"}><span><small>Imagens</small><b>${imagens.length ? `${imagens.length} ${imagens.length === 1 ? "foto" : "fotos"} do anúncio` : "Nenhuma foto"}</b></span><i>Baixar</i></button>
+        <button type="button" class="rp-modelo" id="bmVideo"${temV ? "" : " disabled"}><span><small>Vídeo</small><b>${temV ? "Vídeo do anúncio" : midiaAtual.video ? "Vídeo em pedaços (ainda não dá)" : "Não achei vídeo"}</b></span><i>Baixar</i></button>
+      </div>
+      ${temV ? "" : `<p class="nota">${midiaAtual.video ? "Esse vídeo vem em pedaços (HLS): use a extensão no PC ou a gravação de tela." : "A loja não mostrou o vídeo para o app" + (midiaAtual.diag ? ` (${esc(midiaAtual.diag)})` : "") + ". Use a gravação de tela."}</p>`}`);
   }
+  $("#folhaEst").addEventListener("click", async (e) => {
+    const M = midiaAtual; if (!M) return;
+    if (e.target.closest("#bmFotos")) {
+      const b = e.target.closest("button"); b.disabled = true; toast("Baixando as fotos…"); const arqs = [];
+      for (let i = 0; i < M.imagens.length; i++) { try { const a = await converterImagem(await arquivoDaImagem(M.imagens[i]), "image/jpeg"); if (a) arqs.push(new File([a], nomeArquivo(M.it.nome).replace(/\.jpe?g$/i, "") + `-${i + 1}.jpg`, { type: "image/jpeg" })); } catch (err) { /* pula essa */ } }
+      b.disabled = false; if (!arqs.length) { toast("Não consegui baixar as fotos"); return; }
+      $("#folhaEst").close();
+      if (!ehComputador() && navigator.canShare && navigator.canShare({ files: arqs })) { try { await navigator.share({ files: arqs }); return; } catch (err) { if (err.name === "AbortError") return; } }
+      if (arqs.length > 1 && ehComputador()) { baixarBlob(await montarZip(arqs), nomeArquivo(M.it.nome).replace(/\.jpe?g$/i, "") + "-fotos.zip"); toast(`${arqs.length} fotos salvas (.zip)`); return; }
+      arqs.forEach((f, i) => setTimeout(() => baixarBlob(f, f.name), i * 350)); toast(`${arqs.length} ${arqs.length === 1 ? "foto salva" : "fotos salvas"}`); return;
+    }
+    if (e.target.closest("#bmVideo")) {
+      const b = e.target.closest("button"); b.disabled = true; toast("Baixando o vídeo…");
+      try {
+        const r = await fetch("api/videobaixar", { method: "POST", headers: await cabecalhoConta(), body: JSON.stringify({ u: M.video }) });
+        if (!r.ok) { const x = await r.json().catch(() => ({})); throw new Error(x.erro || "erro " + r.status); }
+        const blob = await r.blob(); if (blob.size < 20000) throw new Error("vídeo vazio");
+        const nome = nomeArquivo(M.it.nome).replace(/\.jpe?g$/i, "") + ".mp4"; $("#folhaEst").close();
+        baixarBlob(new File([blob], nome, { type: "video/mp4" }), nome); toast("Vídeo salvo");
+      } catch (err) { b.disabled = false; toast("Não consegui baixar: " + err.message); }
+    }
+  });
   async function api(caminho, corpo) {
     const r = await fetch("api/" + caminho, {
       method: corpo ? "POST" : "GET",
@@ -3158,9 +3181,9 @@
     $("#folhaItemTitulo").textContent = limparNome(it.nome || "Produto");
     $("#folhaItemSub").textContent = [it.precoNovo && brl(it.precoNovo), NOME_LOJA[it.loja], NOME_CAT[it.categoria || "outros"], post && "postado"].filter(Boolean).join(" · ");
     $("#folhaItemCriar").hidden = modo !== "criar"; $("#folhaItemOps").hidden = modo === "criar";
-    $("#folhaItemCriar").innerHTML = `<button type="button" class="fi-principal" data-fi="roteiro"><svg><use href="#i-enviar"/></svg>Postar</button><div class="fi-grade">` + ACOES_ITEM.map(([k, n, ic]) => `<button type="button" class="fi-acao" data-fi="${k}"><svg><use href="#${ic}"/></svg>${n}</button>`).join("") + "</div>" + (/shopee|mercadolivre/.test(it.loja || "") ? '<div class="fi-extra"><button type="button" class="link" data-fi="baixarvideo">Baixar vídeo do anúncio</button></div>' : "");
+    $("#folhaItemCriar").innerHTML = `<button type="button" class="fi-principal" data-fi="roteiro"><svg><use href="#i-enviar"/></svg>Postar</button><div class="fi-grade">` + ACOES_ITEM.map(([k, n, ic]) => `<button type="button" class="fi-acao" data-fi="${k}"><svg><use href="#${ic}"/></svg>${n}</button>`).join("") + "</div>" + '<button type="button" class="btn btn--branco fi-midia" data-fi="midia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar mídia</button>';
     $("#folhaItemOps").innerHTML = opsPadrao([["roteiro", "Postar", "i-enviar"], ["editar", "Editar", "i-lapis"], vitrineMap.has(it.id) ? ["tirarsite", "Tirar do site", "i-site"] : ["porsite", "Pôr no site", "i-site"], ["fav", it.fav ? "Tirar dos favoritos" : "Favoritar", "fav"], ["link", "Abrir link", "i-abrir", !it.link], ["excluir", "Excluir", "i-lixo"]], "data-fi")
-      + (it.imagem || post || /shopee|mercadolivre/.test(it.loja || "") ? `<div class="fi-extra">${it.imagem ? '<button type="button" class="link" data-fi="baixarimg">Baixar imagem</button>' : ""}${/shopee|mercadolivre/.test(it.loja || "") ? '<button type="button" class="link" data-fi="baixarvideo">Baixar vídeo</button>' : ""}${post ? '<button type="button" class="link" data-fi="restaurar">Tirar o selo de postado</button>' : ""}</div>` : "");
+      + (it.imagem || post || /shopee|mercadolivre/.test(it.loja || "") ? `<div class="fi-extra"><button type="button" class="link" data-fi="midia">Baixar mídia</button>${post ? '<button type="button" class="link" data-fi="restaurar">Tirar o selo de postado</button>' : ""}</div>` : "");
     $("#folhaItem").showModal();
   }
   /* ======================= Vitrine (site público com os produtos que você publica) ======================= */
@@ -3381,7 +3404,7 @@
     if (k === "fav") { alternarFav(it); return; }
     if (k === "porsite") { abrirPorNoSite([it]); return; }
     if (k === "tirarsite") { tirarDoSite(it); return; }
-    if (k === "baixarvideo") { baixarVideoProduto(it); return; }
+    if (k === "baixarvideo" || k === "midia") { baixarMidia(it); return; }
     if (k === "baixarimg") { toast("Baixando a imagem…"); let arq = null; try { arq = await converterImagem(await arquivoDaImagem(it.imagem), "image/jpeg"); } catch (err) { arq = null; }
       if (!arq) { toast("Não consegui baixar a imagem deste produto"); return; }
       const jpg = arq.type === "image/jpeg"; baixarBlob(arq, jpg ? nomeArquivo(it.nome) : nomeArquivo(it.nome).replace(/\.jpg$/, "." + ((arq.type || "").split("/")[1] || "img")));

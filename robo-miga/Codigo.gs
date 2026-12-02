@@ -63,10 +63,12 @@ function doGet(e) {
 }
 /* ---------- Vídeo do produto (teste): procura o vídeo na página e, na Shopee, na API do site ---------- */
 function videoDoProduto(link) {
-  var log = [], videos = [], UAc = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
+  var log = [], videos = [], imagens = [], UAc = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
   var achar = function (t) {
     t = String(t || '').replace(/\\u002F/gi, '/').replace(/\\\//g, '/');
     (t.match(/https?:\/\/[^"'\s<>\\]+?\.(?:mp4|m3u8)(?:\?[^"'\s<>\\]*)?/gi) || []).forEach(function (u) { if (videos.indexOf(u) < 0) videos.push(u.replace(/&amp;/g, '&')); });
+    var im = t.match(/"images"\s*:\s*\[([^\]]*)\]/); // Shopee: as fotos vêm como códigos
+    if (im && !imagens.length) (im[1].match(/"([0-9a-z_-]{20,})"/gi) || []).slice(0, 15).forEach(function (h) { imagens.push('https://down-br.img.susercontent.com/file/' + h.replace(/"/g, '')); });
   };
   var abrir = function (u, json) {
     var r = UrlFetchApp.fetch(u, { followRedirects: true, muteHttpExceptions: true, headers: { 'User-Agent': UAc, 'Accept-Language': 'pt-BR,pt;q=0.9', 'Accept': json ? 'application/json' : 'text/html', 'Referer': 'https://shopee.com.br/' } });
@@ -80,7 +82,7 @@ function videoDoProduto(link) {
     } else log.push('sem código do produto');
   } else { try { achar(abrir(link.split('#')[0])); } catch (e) { log.push('erro página'); } }
   console.log('Vídeo: ' + log.join(' | ') + ' → ' + videos.length);
-  return { videos: videos, log: log.join(' | ') };
+  return { videos: videos, imagens: imagens, log: log.join(' | ') };
 }
 /** Rode à mão com o link de um produto que tem vídeo, para ver se o Google acha o vídeo */
 function testarVideo() {

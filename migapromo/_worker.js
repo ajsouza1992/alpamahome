@@ -690,12 +690,24 @@ function videosNoTexto(t) {
   (t.match(/https?:\/\/[^"'\s<>\\]+?\.(?:mp4|m3u8)(?:\?[^"'\s<>\\]*)?/gi) || []).forEach((u) => out.add(u.replace(/&amp;/g, "&")));
   return [...out].filter((u) => { try { return HOST_VIDEO_OK.test(new URL(u).hostname); } catch (e) { return false; } });
 }
+/** Mercado Livre: todas as fotos do anúncio (ou do produto de catálogo) pela API oficial */
+async function imagensML(links, env) {
+  if (!(env.ML_APP_ID && env.ML_SECRET)) return [];
+  const u = links.join(" "), idP = (u.match(/\/p\/(MLB\d+)/i) || [])[1];
+  const idI = (((u.match(/[?&#](?:item_id|wid)=(MLB-?\d+)/i) || [])[1]) || (!idP && (u.match(/(MLB-?\d{6,})(?!\d)/i) || [])[1]) || "").replace("-", "").toUpperCase();
+  try {
+    chamadasML = 0; const token = await tokenML(env); let pics = [];
+    if (idI) { const r = await getML(`/items/${idI}`, token); pics = (r.dados && r.dados.pictures) || []; }
+    if (!pics.length && idP) { const r = await getML(`/products/${idP}`, token); pics = (r.dados && r.dados.pictures) || []; }
+    return pics.map((p) => mlHttps(p.secure_url || p.url)).filter(Boolean).slice(0, 15);
+  } catch (e) { return []; }
+}
 async function rotaVideo(request, env) {
   if (!(await senhaOk(request, env))) return json({ erro: "Código de acesso inválido.", codigo: "senha" }, 401);
   let b; try { b = await request.json(); } catch (e) { return json({ erro: "Requisição inválida." }, 400); }
-  const links = [b.longo, b.url].map((x) => String(x || "").trim()).filter((x) => /^https?:\/\//.test(x));
+  const links = [b.longo, b.linkML, b.url].map((x) => String(x || "").trim()).filter((x, i, a) => /^https?:\/\//.test(x) && a.indexOf(x) === i);
   if (!links.length) return json({ erro: "Sem link do produto." }, 400);
-  const achados = [], diag = [];
+  const achados = [], diag = [], imagens = lojaDaUrl(links.join(" ")) === "mercadolivre" || /mercadoli|meli\.la/i.test(links.join(" ")) ? await imagensML(links, env) : [];
   for (const l of links) { // 1. o próprio servidor
     try { const r = await fetch(l, { headers: { "user-agent": UA, "accept-language": "pt-BR,pt;q=0.9" } }); const t = (await r.text()).slice(0, 3e6); const v = videosNoTexto(t); diag.push("site " + r.status + (v.length ? " (" + v.length + " vídeo)" : "")); achados.push(...v); } catch (e) { diag.push("site erro"); }
     if (achados.length) break;
@@ -703,12 +715,13 @@ async function rotaVideo(request, env) {
   if (!achados.length && env.ROBO_URL && env.ROBO_CHAVE) { // 2. o robô do Google
     for (const l of links) {
       try { const r = await fetch(env.ROBO_URL + "?tipo=video&link=" + encodeURIComponent(l) + "&chave=" + encodeURIComponent(env.ROBO_CHAVE), { redirect: "follow" }); const d = await r.json().catch(() => null);
+        if (d && Array.isArray(d.imagens)) d.imagens.forEach((x) => { if (!imagens.includes(x)) imagens.push(x); });
         if (d && d.log) diag.push("robô: " + String(d.log).slice(0, 160)); if (d && Array.isArray(d.videos)) achados.push(...d.videos.filter((u) => { try { return HOST_VIDEO_OK.test(new URL(u).hostname); } catch (e) { return false; } })); } catch (e) { diag.push("robô erro"); }
       if (achados.length) break;
     }
   } else if (!env.ROBO_URL) diag.push("sem ROBO_URL");
   const mp4 = achados.find((u) => /\.mp4/i.test(u)), m3u8 = achados.find((u) => /\.m3u8/i.test(u));
-  return json({ video: mp4 || m3u8 || "", tipo: mp4 ? "mp4" : m3u8 ? "m3u8" : "", diag: diag.join(" · ") });
+  return json({ video: mp4 || m3u8 || "", tipo: mp4 ? "mp4" : m3u8 ? "m3u8" : "", imagens, diag: diag.join(" · ") });
 }
 /** Passa o vídeo da loja para o app (o celular não pode baixar direto de outro site) */
 async function rotaVideoBaixar(request, env) {
@@ -1149,7 +1162,7 @@ export default {
       if (lp && metodo === "GET") return await rotaLinkProduto(request, env, lp[1]);
       if (m && m[1] === "produto" && metodo === "POST") return await rotaProduto(request, env);
       if (m && m[1] === "vitrine" && (metodo === "GET" || metodo === "POST")) return await rotaVitrine(request, env);
-      if (m && m[1] === "video" && metodo === "POST") return await rotaVideo(request, env);
+      if (m && (m[1] === "video" || m[1] === "midia") && metodo === "POST") return await rotaVideo(request, env);
       if (m && m[1] === "videobaixar" && metodo === "POST") return await rotaVideoBaixar(request, env);
       if (m && m[1] === "gerar" && metodo === "POST") return await rotaGerar(request, env);
       if (m && m[1] === "imagem" && metodo === "GET") return await rotaImagem(request);

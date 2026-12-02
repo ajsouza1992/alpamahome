@@ -3005,3 +3005,8 @@ html, body { overflow-x: clip; }
 /* Computador com zoom (1.1 / 1.2): o tamanho e a margem do conteúdo também crescem com o zoom, então dividimos para caber na tela e ficar centralizado */
 @media (min-width: 1280px) { .conteudo { width: auto !important; max-width: min(1360px, calc((100vw - 240px - 48px) / 1.1)) !important; margin-left: calc((240px + max(0px, (100vw - 240px - 1360px * 1.1) / 2)) / 1.1) !important; } }
 @media (min-width: 1680px) { .conteudo { max-width: min(1360px, calc((100vw - 240px - 48px) / 1.2)) !important; margin-left: calc((240px + max(0px, (100vw - 240px - 1360px * 1.2) / 2)) / 1.2) !important; } }
+/* Baixar mídia */
+.fi-midia { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 10px; font-weight: 700; }
+.fi-midia svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bm-ops { display: grid; gap: 10px; margin: 6px 0 10px; }
+.bm-ops .rp-modelo[disabled] { opacity: .5; }
