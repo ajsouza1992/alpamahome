@@ -304,7 +304,48 @@
     barra.querySelector(".miga-limpar").hidden = !n; barra.querySelector(".miga-desfazer").hidden = !n;
     barra.querySelector(".miga-enviar").disabled = !n;
     barra.querySelector(".miga-enviar").textContent = n ? `Enviar ${n} para a Miga` : "Enviar para a Miga";
+    try { pintarFab(); } catch (e) { /* segue */ }
   }
+
+  /* ---------- Celular: bolinha "Miga" que abre as opções em coluna (no PC fica a barra) ---------- */
+  const celular = () => matchMedia("(max-width: 700px), (pointer: coarse) and (max-width: 1000px)").matches;
+  const IC = {
+    enviar: '<svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></svg>',
+    midia: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+    este: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    tirar: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+    todos: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>',
+    desfazer: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>',
+    limpar: '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>'
+  };
+  const fab = document.createElement("button"); fab.type = "button"; fab.className = "miga-fab"; fab.innerHTML = '<span class="miga-fab-logo">Miga</span><b class="miga-fab-n" hidden></b>';
+  const dial = document.createElement("div"); dial.className = "miga-dial"; dial.hidden = true;
+  document.documentElement.append(dial, fab);
+  try { const pos = JSON.parse(localStorage.getItem("miga_fab_pos") || "null"); if (pos) { fab.style.right = pos.r + "px"; fab.style.bottom = pos.b + "px"; } } catch (e) { /* segue */ }
+  function fecharDial() { dial.hidden = true; fab.classList.remove("miga-aberto"); }
+  function abrirDial() {
+    // As mesmas ações da barra (só as que valem nesta página), de baixo para cima
+    const ops = [
+      [".miga-todos", "todos"], [".miga-este", null], [".miga-video", "midia"], [".miga-desfazer", "desfazer"], [".miga-limpar", "limpar"], [".miga-enviar", "enviar"]
+    ].map(([sel, ic]) => { const b = barra.querySelector(sel); if (!b || b.hidden || b.disabled) return null; const t = b.textContent.trim(); return { b, t, ic: ic || (/Tirar/.test(t) ? "tirar" : "este") }; }).filter(Boolean);
+    dial.innerHTML = '<div class="miga-veu"></div><div class="miga-col">' + ops.reverse().map((o, i) => `<button type="button" class="miga-op${o.ic === "enviar" ? " miga-op--rosa" : ""}" data-i="${i}"><span class="miga-op-nome">${o.t.replace(/[<>&]/g, "")}</span><span class="miga-op-bola">${IC[o.ic]}</span></button>`).join("") + "</div>";
+    if (!ops.length) dial.querySelector(".miga-col").innerHTML = '<span class="miga-op-nome miga-vazio">Abra um produto ou uma lista de produtos</span>';
+    dial.querySelectorAll(".miga-op").forEach((el) => el.addEventListener("click", () => { const o = ops[+el.dataset.i]; fecharDial(); o.b.click(); }));
+    dial.querySelector(".miga-veu").addEventListener("click", fecharDial);
+    const r = fab.getBoundingClientRect(); dial.style.setProperty("--miga-dir", (innerWidth - r.right) + "px"); dial.style.setProperty("--miga-baixo", (innerHeight - r.top + 12) + "px");
+    dial.hidden = false; fab.classList.add("miga-aberto");
+  }
+  // Toque abre/fecha; segurar e arrastar muda a bolinha de lugar
+  let arr = null;
+  fab.addEventListener("pointerdown", (e) => { arr = { x: e.clientX, y: e.clientY, r: innerWidth - fab.getBoundingClientRect().right, b: innerHeight - fab.getBoundingClientRect().bottom, moveu: false }; try { fab.setPointerCapture(e.pointerId); } catch (er) { /* segue */ } });
+  fab.addEventListener("pointermove", (e) => { if (!arr) return; const dx = e.clientX - arr.x, dy = e.clientY - arr.y; if (!arr.moveu && Math.hypot(dx, dy) < 10) return; arr.moveu = true; fecharDial();
+    fab.style.right = Math.max(6, Math.min(innerWidth - 66, arr.r - dx)) + "px"; fab.style.bottom = Math.max(6, Math.min(innerHeight - 66, arr.b - dy)) + "px"; });
+  fab.addEventListener("pointerup", () => { if (!arr) return; const moveu = arr.moveu; arr = null;
+    if (moveu) { try { localStorage.setItem("miga_fab_pos", JSON.stringify({ r: parseInt(fab.style.right, 10), b: parseInt(fab.style.bottom, 10) })); } catch (e) { /* segue */ } return; }
+    if (dial.hidden) abrirDial(); else fecharDial(); });
+  function modoTela() { const cel = celular(); document.documentElement.classList.toggle("miga-celular", cel); if (!cel) fecharDial(); }
+  modoTela(); addEventListener("resize", modoTela);
+  function pintarFab() { if (typeof fab === "undefined") return; const n = marcados.length, el = fab.querySelector(".miga-fab-n"); el.hidden = !n; el.textContent = n; }
 
   // Outras abas marcando: atualiza aqui também
   chrome.storage.onChanged.addListener((m, area) => { if (area === "local" && m[CHAVE]) { marcados = m[CHAVE].newValue || []; atualizarTudo(); } });

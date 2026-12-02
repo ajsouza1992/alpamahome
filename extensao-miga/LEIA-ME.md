@@ -50,3 +50,9 @@ Depois, no app da Miga, em **Publicar vídeo**: escolha o vídeo, ligue **Sem o 
   4. Toque em **+** / **Carregar** e escolha o **extensao-miga.zip**.
   5. Abra um produto do Mercado Livre ou da Shopee no Lemur: a barra da Miga aparece embaixo.
 - Se o navegador não tiver gerenciador de downloads, a própria página baixa; se nem assim der, a foto abre numa aba nova (segure o dedo e "Salvar imagem").
+
+## Versão 1.10 · Celular com a bolinha Miga
+- No celular (tela pequena), a barra vira uma **bolinha rosa "Miga"** no canto, com o número de marcados.
+- Toque nela: as opções sobem em coluna (Este produto, Baixar mídia, Marcar todos, Desfazer, Limpar, Enviar). Toque fora ou no ✕ para fechar.
+- Segure e arraste a bolinha para mudar de lugar (ela lembra o lugar).
+- No PC continua a barra de baixo, como antes.
