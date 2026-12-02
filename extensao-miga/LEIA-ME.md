@@ -56,3 +56,7 @@ Depois, no app da Miga, em **Publicar vídeo**: escolha o vídeo, ligue **Sem o 
 - Toque nela: as opções sobem em coluna (Este produto, Baixar mídia, Marcar todos, Desfazer, Limpar, Enviar). Toque fora ou no ✕ para fechar.
 - Segure e arraste a bolinha para mudar de lugar (ela lembra o lugar).
 - No PC continua a barra de baixo, como antes.
+
+## Versão 1.11
+- A bolinha do celular agora é a **logo da Miga** (com o selinho amarelo de %).
+- Correção: na Shopee pelo celular, a página do produto podia virar "Página indisponível". A extensão não coloca mais o quadradinho em blocos grandes da página (só nos cartões de produto).

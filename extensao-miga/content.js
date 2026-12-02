@@ -86,7 +86,11 @@
     document.querySelectorAll("a[href]").forEach((a) => {
       if (a.closest(".miga-barra")) return;
       const link = linkProduto(a.getAttribute("href")); if (!link) return;
+      if (link === produtoDaPagina()) return; // o link do próprio produto aberto: não é um cartão
       const card = cartaoDe(a, link); if (!card) return;
+      // Segurança: só cartões pequenos (nunca um pedaço grande da página: isso quebrava o site da Shopee no celular)
+      const r = card.getBoundingClientRect();
+      if (card.querySelector("h1") || card.querySelectorAll("img").length > 8 || r.height > innerHeight * 0.9 || r.width * r.height > innerWidth * innerHeight * 0.6 || card.id === "main" || card.matches("main, [role=main], #app, #root, #__next")) return;
       // Já tem bolinha neste cartão (mesmo que o site tenha refeito o cartão): não cria outra
       if (card.querySelector(".miga-bt") || card.closest("[data-miga]") || card.querySelector("[data-miga]")) { if (!card.dataset.miga && card.querySelector(":scope > .miga-bt")) { card.dataset.miga = link; card.classList.add("miga-card"); } return; }
       card.dataset.miga = link; card.classList.add("miga-card");
@@ -318,7 +322,7 @@
     desfazer: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>',
     limpar: '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>'
   };
-  const fab = document.createElement("button"); fab.type = "button"; fab.className = "miga-fab"; fab.innerHTML = '<span class="miga-fab-logo">Miga</span><b class="miga-fab-n" hidden></b>';
+  const fab = document.createElement("button"); fab.type = "button"; fab.className = "miga-fab"; fab.innerHTML = `<img class="miga-fab-img" alt="Miga" src="${chrome.runtime.getURL("logo-miga.png")}"><span class="miga-fab-x">✕</span><b class="miga-fab-n" hidden></b>`; fab.setAttribute("aria-label", "Miga Promo");
   const dial = document.createElement("div"); dial.className = "miga-dial"; dial.hidden = true;
   document.documentElement.append(dial, fab);
   try { const pos = JSON.parse(localStorage.getItem("miga_fab_pos") || "null"); if (pos) { fab.style.right = pos.r + "px"; fab.style.bottom = pos.b + "px"; } } catch (e) { /* segue */ }

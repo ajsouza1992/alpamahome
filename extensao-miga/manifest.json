@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Miga Promo · Achadinhos",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Marque produtos no Mercado Livre e na Shopee, mande todos de uma vez para a Caixa de importação da Miga Promo e baixe as fotos e o vídeo do anúncio.",
   "icons": {
     "16": "icone-16.png",
@@ -31,5 +31,17 @@
   ],
   "background": {
     "service_worker": "fundo.js"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "logo-miga.png"
+      ],
+      "matches": [
+        "https://*.mercadolivre.com.br/*",
+        "https://mercadolivre.com.br/*",
+        "https://shopee.com.br/*"
+      ]
+    }
+  ]
 }
