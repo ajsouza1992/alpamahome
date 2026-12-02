@@ -113,7 +113,7 @@
   const barra = document.createElement("div"); barra.className = "miga-barra";
   barra.innerHTML = `<span class="miga-logo">Miga</span><b class="miga-n"></b>
     <button type="button" class="miga-acao miga-este">+ Este produto</button>
-    <button type="button" class="miga-acao miga-video" hidden>Baixar vídeo</button>
+    <button type="button" class="miga-acao miga-video" hidden>Baixar mídia</button>
     <button type="button" class="miga-acao miga-todos">Marcar todos da página</button>
     <button type="button" class="miga-acao miga-desfazer">Desfazer</button>
     <button type="button" class="miga-acao miga-limpar">Limpar</button>
@@ -202,12 +202,63 @@
     const n = (document.querySelector("h1") || {}).textContent || document.title || "video";
     return n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "video";
   }
-  barra.querySelector(".miga-video").addEventListener("click", async () => {
+  /* ---------- Baixar mídia: fotos do anúncio ou o vídeo ---------- */
+  const ehFotoLoja = (u) => /mlstatic\.com\/D_|susercontent\.com\/file\//i.test(u || "");
+  /** Versão grande da foto (o site mostra miniaturas) */
+  const fotoGrande = (u) => String(u).replace(/(mlstatic\.com\/D_[^?#]*?)-[A-Z]\.(webp|jpg|jpeg|png)/i, "$1-O.$2").replace(/(susercontent\.com\/file\/[A-Za-z0-9_-]+?)(_tn)?(@resize[^?#]*)?(\.webp)?([?#].*)?$/i, "$1");
+  const chaveFoto = (u) => { const m = String(u).match(/\d{4,}-ML[A-Z]{1,2}\d+_\d+/) || String(u).match(/file\/([A-Za-z0-9-]+?)(?:_tn)?(?:[@.?#_]|$)/); return m ? m[m.length > 1 ? 1 : 0] : u; }; // o mesmo código da foto em tamanhos diferentes conta uma vez só
+  function urlsDaImg(img) { const l = [img.currentSrc, img.src, img.getAttribute("data-zoom"), img.getAttribute("data-src")]; (img.getAttribute("srcset") || "").split(",").forEach((x) => l.push(x.trim().split(/\s+/)[0])); return l.filter((u) => u && ehFotoLoja(u)); }
+  /** As fotos do anúncio: acha a foto principal (a maior da tela) e pega as do mesmo bloco (a galeria) */
+  function fotosDoAnuncio() {
+    const imgs = [...document.querySelectorAll("img")].filter((i) => urlsDaImg(i).length);
+    if (!imgs.length) return [];
+    const area = (i) => { const r = i.getBoundingClientRect(); return r.width * r.height; };
+    const principal = imgs.slice().sort((a, b) => area(b) - area(a))[0];
+    let bloco = principal.parentElement, lista = [principal];
+    for (let k = 0; k < 8 && bloco; k++, bloco = bloco.parentElement) {
+      const dentro = imgs.filter((i) => bloco.contains(i));
+      if (dentro.length > 25) break;
+      lista = dentro;
+      if (dentro.length >= 4 && k >= 2) break;
+    }
+    const vistas = new Set(), fotos = [];
+    lista.forEach((i) => urlsDaImg(i).forEach((u) => { const g = fotoGrande(u), c = chaveFoto(u); if (!vistas.has(c)) { vistas.add(c); fotos.push(g); } }));
+    return fotos.slice(0, 20);
+  }
+  /** Baixa um arquivo: pelo gerenciador de downloads do navegador; se não tiver (celular), pelo próprio site */
+  function baixarArquivo(url, nome) {
+    return new Promise((ok) => {
+      const pelaPagina = async () => {
+        try { const r = await fetch(url, { credentials: "omit" }); if (!r.ok) throw 0; const b = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); ok(true); }
+        catch (e) { window.open(url, "_blank"); ok(false); } // último caso: abre a foto para salvar segurando o dedo
+      };
+      try { chrome.runtime.sendMessage({ tipo: "baixarArquivo", url, nome }, (r) => { if (chrome.runtime.lastError || !r || !r.ok) pelaPagina(); else ok(true); }); } catch (e) { pelaPagina(); }
+    });
+  }
+  const painel = document.createElement("div"); painel.className = "miga-painel"; painel.hidden = true;
+  document.documentElement.appendChild(painel);
+  function abrirPainel() {
+    const fotos = fotosDoAnuncio(), temVideo = !!document.querySelector("video");
+    painel.innerHTML = `<b class="miga-p-tit">Baixar mídia</b>
+      <button type="button" class="miga-acao miga-p-fotos"${fotos.length ? "" : " disabled"}>${fotos.length ? `Fotos do anúncio (${fotos.length})` : "Não achei fotos"}</button>
+      <button type="button" class="miga-acao miga-p-video"${temVideo ? "" : " disabled"}>${temVideo ? "Vídeo do anúncio" : "Sem vídeo nesta página"}</button>
+      <button type="button" class="miga-p-fechar">Fechar</button>`;
+    painel.hidden = false;
+    painel.querySelector(".miga-p-fechar").onclick = () => { painel.hidden = true; };
+    painel.querySelector(".miga-p-fotos").onclick = async (e) => {
+      const b = e.currentTarget; b.disabled = true; let ok = 0;
+      for (let i = 0; i < fotos.length; i++) { b.textContent = `Baixando ${i + 1} de ${fotos.length}…`; if (await baixarArquivo(fotos[i], `${nomeDoArquivo()}-${i + 1}.${/\.webp/i.test(fotos[i]) ? "webp" : "jpg"}`)) ok++; await new Promise((r) => setTimeout(r, 400)); }
+      b.textContent = ok ? `${ok} ${ok === 1 ? "foto baixada" : "fotos baixadas"}` : "Abri as fotos: segure o dedo para salvar"; b.disabled = false;
+    };
+    painel.querySelector(".miga-p-video").onclick = () => { painel.hidden = true; baixarVideo(); };
+  }
+  barra.querySelector(".miga-video").addEventListener("click", abrirPainel);
+  async function baixarVideo() {
     const v = videoAberto();
     if (!v.url && v.pedacos) {
       const bt = barra.querySelector(".miga-video"); bt.disabled = true; bt.textContent = "Baixando…";
       let r = "erro"; try { r = await baixarPedacos(bt, nomeDoArquivo()); } catch (e) { r = "erro"; }
-      bt.disabled = false; bt.textContent = r === "ok" ? "Vídeo baixado" : "Baixar vídeo"; setTimeout(() => { bt.textContent = "Baixar vídeo"; }, 3000);
+      bt.disabled = false; bt.textContent = r === "ok" ? "Vídeo baixado" : "Baixar mídia"; setTimeout(() => { bt.textContent = "Baixar mídia"; }, 3000);
       if (r === "ok") return;
       if (r === "sem-lista") { alert("Dê o play no vídeo do produto, espere uns segundos tocando e clique em Baixar vídeo de novo."); return; }
       alert(r === "protegido" ? "Este vídeo é protegido pela loja e não dá para baixar. Use a gravação de tela ou peça o vídeo ao vendedor." : "Não consegui juntar os pedaços deste vídeo. Use a gravação de tela ou peça o vídeo ao vendedor.");
@@ -219,16 +270,12 @@
         : v.semVideo ? "Não achei vídeo nesta página. Abra o vídeo nas fotos do produto e dê o play." : "Dê o play no vídeo do produto e clique em Baixar vídeo enquanto ele toca.");
       return;
     }
-    const urls = [v.url];
     const bt = barra.querySelector(".miga-video"); bt.disabled = true; bt.textContent = "Baixando…";
-    chrome.runtime.sendMessage({ tipo: "baixarVideo", urls, nome: nomeDoArquivo() }, (r) => {
-      bt.disabled = false; bt.textContent = "Baixar vídeo";
-      if (chrome.runtime.lastError || !r) { alert("Não consegui baixar. Recarregue a extensão em chrome://extensions e tente de novo."); return; }
-      if (!r.ok) alert("A loja não deixou baixar este vídeo. Use a gravação de tela ou peça o vídeo ao vendedor.");
-      else bt.textContent = r.ok === 1 ? "Vídeo baixado" : `${r.ok} vídeos baixados`;
-      setTimeout(() => { bt.textContent = "Baixar vídeo"; }, 3000);
-    });
-  });
+    const ok = await baixarArquivo(v.url, nomeDoArquivo() + ".mp4");
+    bt.disabled = false; bt.textContent = ok ? "Vídeo baixado" : "Baixar mídia";
+    if (!ok) alert("Abri o vídeo numa aba nova: lá, toque nos 3 pontinhos do vídeo e em Baixar.");
+    setTimeout(() => { bt.textContent = "Baixar mídia"; }, 3000);
+  }
   barra.querySelector(".miga-todos").addEventListener("click", async () => {
     const cards = [...document.querySelectorAll(".miga-bt")].map((b) => [b.dataset.migaLink, b.parentElement]), l = cards.map(([k]) => k);
     const tudo = l.length && l.every((x) => marcados.includes(x));
@@ -251,7 +298,7 @@
     document.querySelectorAll(".miga-bt").forEach((bt) => pintarBotao(bt, bt.dataset.migaLink));
     const n = marcados.length, aqui = produtoDaPagina();
     barra.querySelector(".miga-n").textContent = n ? `${n} ${n === 1 ? "produto marcado" : "produtos marcados"}` : "Marque os produtos no quadradinho";
-    barra.querySelector(".miga-video").hidden = !aqui || !document.querySelector("video");
+    barra.querySelector(".miga-video").hidden = !aqui;
     const este = barra.querySelector(".miga-este"); este.hidden = !aqui; if (aqui) este.textContent = marcados.includes(aqui) ? "Tirar este produto" : "+ Este produto";
     barra.querySelector(".miga-todos").hidden = !document.querySelector("[data-miga]");
     barra.querySelector(".miga-limpar").hidden = !n; barra.querySelector(".miga-desfazer").hidden = !n;

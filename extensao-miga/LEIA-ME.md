@@ -39,3 +39,14 @@ A extensão usa a biblioteca **mux.js** (licença Apache-2.0, arquivo `mux.min.j
 Depois, no app da Miga, em **Publicar vídeo**: escolha o vídeo, ligue **Sem o som original**, escolha a música e coloque o preço.
 
 **Ao atualizar para esta versão:** em `chrome://extensions`, clique em **Atualizar** (ou remova e carregue de novo a pasta). O Chrome vai pedir a permissão **"Gerenciar seus downloads"**: é ela que deixa a extensão salvar o vídeo.
+
+
+## Versão 1.9 · Baixar mídia (fotos + vídeo) e uso no celular (Lemur)
+- Na página de um produto, a barra da Miga tem **Baixar mídia**: escolha **Fotos do anúncio** (todas as fotos da galeria, em tamanho grande) ou **Vídeo do anúncio** (dê o play antes).
+- **No celular (Android):** use o navegador **Lemur**, que aceita extensões do Chrome:
+  1. Baixe o arquivo **extensao-miga.zip** no celular.
+  2. No Lemur, abra o menu (⋮ ou ☰) → **Extensões** (ou "Gerenciar extensões").
+  3. Ligue o **Modo do desenvolvedor**.
+  4. Toque em **+** / **Carregar** e escolha o **extensao-miga.zip**.
+  5. Abra um produto do Mercado Livre ou da Shopee no Lemur: a barra da Miga aparece embaixo.
+- Se o navegador não tiver gerenciador de downloads, a própria página baixa; se nem assim der, a foto abre numa aba nova (segure o dedo e "Salvar imagem").

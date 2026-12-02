@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Miga Promo · Achadinhos",
-  "version": "1.8.1",
-  "description": "Marque produtos no Mercado Livre e na Shopee, mande todos de uma vez para a Caixa de importação da Miga Promo e baixe o vídeo do anúncio.",
+  "version": "1.9.0",
+  "description": "Marque produtos no Mercado Livre e na Shopee, mande todos de uma vez para a Caixa de importação da Miga Promo e baixe as fotos e o vídeo do anúncio.",
   "icons": {
     "16": "icone-16.png",
     "48": "icone-48.png",

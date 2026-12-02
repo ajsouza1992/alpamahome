@@ -29,3 +29,12 @@
 .miga-enviar { border: 0; background: #e8336d; color: #fff; }
 .miga-enviar:disabled { opacity: .5; cursor: default; }
 .miga-barra [hidden] { display: none !important; }
+/* Painel Baixar mídia */
+.miga-painel { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 2147483001; display: grid; gap: 8px; width: min(320px, calc(100vw - 32px)); padding: 14px; border: 2px solid #1d1d1f; border-radius: 18px; background: #fff; box-shadow: 4px 4px 0 #1d1d1f; font: 600 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d1d1f; }
+.miga-painel[hidden] { display: none !important; }
+.miga-p-tit { font-size: 16px; text-align: center; }
+.miga-painel .miga-acao { width: 100%; }
+.miga-painel .miga-acao:disabled { opacity: .5; }
+.miga-p-fechar { border: 0; background: none; color: #e8336d; font: inherit; font-weight: 700; padding: 6px; cursor: pointer; }
+/* Celular: barra mais compacta */
+@media (max-width: 600px) { .miga-barra { bottom: 8px; gap: 6px; padding: 8px; font-size: 12.5px; } .miga-acao, .miga-enviar { padding: 7px 10px; } .miga-logo { font-size: 14px; } }
