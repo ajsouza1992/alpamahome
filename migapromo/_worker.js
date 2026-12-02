@@ -680,6 +680,47 @@ async function rotaVitrine(request, env) {
   }
 }
 
+/* ======================= Baixar o vídeo do produto (teste) =======================
+   1º a página pelo próprio servidor; 2º o robô do Google (que também tenta a API da Shopee). Só baixa de servidores de vídeo das lojas. */
+const HOST_VIDEO_OK = /(^|\.)(susercontent\.com|shopee\.com\.br|shopee\.com|mlstatic\.com|mercadolibre\.com|mercadolivre\.com\.br)$/i;
+function videosNoTexto(t) {
+  t = String(t || "").replace(/\\u002F/gi, "/").replace(/\\\//g, "/");
+  const out = new Set(), og = t.match(/<meta[^>]+property=["']og:video(?::secure_url|:url)?["'][^>]*content=["']([^"']+)/i);
+  if (og) out.add(og[1]);
+  (t.match(/https?:\/\/[^"'\s<>\\]+?\.(?:mp4|m3u8)(?:\?[^"'\s<>\\]*)?/gi) || []).forEach((u) => out.add(u.replace(/&amp;/g, "&")));
+  return [...out].filter((u) => { try { return HOST_VIDEO_OK.test(new URL(u).hostname); } catch (e) { return false; } });
+}
+async function rotaVideo(request, env) {
+  if (!(await senhaOk(request, env))) return json({ erro: "Código de acesso inválido.", codigo: "senha" }, 401);
+  let b; try { b = await request.json(); } catch (e) { return json({ erro: "Requisição inválida." }, 400); }
+  const links = [b.longo, b.url].map((x) => String(x || "").trim()).filter((x) => /^https?:\/\//.test(x));
+  if (!links.length) return json({ erro: "Sem link do produto." }, 400);
+  const achados = [], diag = [];
+  for (const l of links) { // 1. o próprio servidor
+    try { const r = await fetch(l, { headers: { "user-agent": UA, "accept-language": "pt-BR,pt;q=0.9" } }); const t = (await r.text()).slice(0, 3e6); const v = videosNoTexto(t); diag.push("site " + r.status + (v.length ? " (" + v.length + " vídeo)" : "")); achados.push(...v); } catch (e) { diag.push("site erro"); }
+    if (achados.length) break;
+  }
+  if (!achados.length && env.ROBO_URL && env.ROBO_CHAVE) { // 2. o robô do Google
+    for (const l of links) {
+      try { const r = await fetch(env.ROBO_URL + "?tipo=video&link=" + encodeURIComponent(l) + "&chave=" + encodeURIComponent(env.ROBO_CHAVE), { redirect: "follow" }); const d = await r.json().catch(() => null);
+        if (d && d.log) diag.push("robô: " + String(d.log).slice(0, 160)); if (d && Array.isArray(d.videos)) achados.push(...d.videos.filter((u) => { try { return HOST_VIDEO_OK.test(new URL(u).hostname); } catch (e) { return false; } })); } catch (e) { diag.push("robô erro"); }
+      if (achados.length) break;
+    }
+  } else if (!env.ROBO_URL) diag.push("sem ROBO_URL");
+  const mp4 = achados.find((u) => /\.mp4/i.test(u)), m3u8 = achados.find((u) => /\.m3u8/i.test(u));
+  return json({ video: mp4 || m3u8 || "", tipo: mp4 ? "mp4" : m3u8 ? "m3u8" : "", diag: diag.join(" · ") });
+}
+/** Passa o vídeo da loja para o app (o celular não pode baixar direto de outro site) */
+async function rotaVideoBaixar(request, env) {
+  if (!(await senhaOk(request, env))) return json({ erro: "Código de acesso inválido.", codigo: "senha" }, 401);
+  let b; try { b = await request.json(); } catch (e) { return json({ erro: "Requisição inválida." }, 400); }
+  let u; try { u = new URL(String(b.u || "")); } catch (e) { return json({ erro: "Link inválido." }, 400); }
+  if (!/^https?:$/.test(u.protocol) || !HOST_VIDEO_OK.test(u.hostname)) return json({ erro: "Só baixo vídeos das lojas." }, 400);
+  const r = await fetch(u.toString(), { headers: { "user-agent": UA, referer: u.hostname.includes("shopee") || u.hostname.includes("susercontent") ? "https://shopee.com.br/" : "https://www.mercadolivre.com.br/" } });
+  if (!r.ok) return json({ erro: "A loja não deixou baixar (" + r.status + ")." }, 502);
+  return new Response(r.body, { headers: { "content-type": r.headers.get("content-type") || "video/mp4", "cache-control": "no-store" } });
+}
+
 async function rotaProduto(request, env) {
   if (!(await senhaOk(request, env))) return json({ erro: "Código de acesso inválido.", codigo: "senha" }, 401);
   let b;
@@ -1108,6 +1149,8 @@ export default {
       if (lp && metodo === "GET") return await rotaLinkProduto(request, env, lp[1]);
       if (m && m[1] === "produto" && metodo === "POST") return await rotaProduto(request, env);
       if (m && m[1] === "vitrine" && (metodo === "GET" || metodo === "POST")) return await rotaVitrine(request, env);
+      if (m && m[1] === "video" && metodo === "POST") return await rotaVideo(request, env);
+      if (m && m[1] === "videobaixar" && metodo === "POST") return await rotaVideoBaixar(request, env);
       if (m && m[1] === "gerar" && metodo === "POST") return await rotaGerar(request, env);
       if (m && m[1] === "imagem" && metodo === "GET") return await rotaImagem(request);
       if (m && m[1] === "status" && metodo === "GET") return rotaStatus(request, env);

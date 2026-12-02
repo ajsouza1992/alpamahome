@@ -54,12 +54,40 @@ function testar() { var r = rodar(); Logger.log(JSON.stringify(r, null, 2)); }
 function doGet(e) {
   var p = (e && e.parameter) || {}, link = String(p.link || ''), out;
   if (!prop('ROBO_CHAVE') || p.chave !== prop('ROBO_CHAVE')) out = { erro: 'chave' };
+  else if (p.tipo === 'video') { try { out = videoDoProduto(link); } catch (err) { out = { erro: err.message, videos: [] }; } }
   else if (ehLinkCurtoML(link)) { try { out = seguirML(link); } catch (err) { out = { erro: err.message }; } }
   else if (/^https:\/\/(www\.|produto\.|articulo\.)?mercadoli(vre|bre)\.com(\.br)?\//i.test(link)) { try { out = paginaML(link); } catch (err) { out = { erro: err.message }; } }
   else if (!/^https:\/\/(s\.shopee\.com\.br|shope\.ee|shp\.ee)\//i.test(link)) out = { erro: 'link não aceito' };
   else { try { out = codigoShopee(link) || { erro: 'não achei o produto' }; } catch (err) { out = { erro: err.message }; } }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
+/* ---------- Vídeo do produto (teste): procura o vídeo na página e, na Shopee, na API do site ---------- */
+function videoDoProduto(link) {
+  var log = [], videos = [], UAc = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
+  var achar = function (t) {
+    t = String(t || '').replace(/\\u002F/gi, '/').replace(/\\\//g, '/');
+    (t.match(/https?:\/\/[^"'\s<>\\]+?\.(?:mp4|m3u8)(?:\?[^"'\s<>\\]*)?/gi) || []).forEach(function (u) { if (videos.indexOf(u) < 0) videos.push(u.replace(/&amp;/g, '&')); });
+  };
+  var abrir = function (u, json) {
+    var r = UrlFetchApp.fetch(u, { followRedirects: true, muteHttpExceptions: true, headers: { 'User-Agent': UAc, 'Accept-Language': 'pt-BR,pt;q=0.9', 'Accept': json ? 'application/json' : 'text/html', 'Referer': 'https://shopee.com.br/' } });
+    log.push(u.replace(/^https?:\/\//, '').slice(0, 40) + ' ' + r.getResponseCode()); return r.getContentText();
+  };
+  if (/shopee|shope\.ee|shp\.ee/i.test(link)) {
+    var cod = idsShopee(link) || codigoShopee(link);
+    if (cod) {
+      ['https://shopee.com.br/api/v4/pdp/get_pc?item_id=' + cod.item + '&shop_id=' + cod.loja, 'https://shopee.com.br/api/v4/item/get?itemid=' + cod.item + '&shopid=' + cod.loja].forEach(function (u) { if (!videos.length) { try { achar(abrir(u, true)); } catch (e) { log.push('erro api'); } } });
+      if (!videos.length) { try { achar(abrir('https://shopee.com.br/product/' + cod.loja + '/' + cod.item)); } catch (e) { log.push('erro página'); } }
+    } else log.push('sem código do produto');
+  } else { try { achar(abrir(link.split('#')[0])); } catch (e) { log.push('erro página'); } }
+  console.log('Vídeo: ' + log.join(' | ') + ' → ' + videos.length);
+  return { videos: videos, log: log.join(' | ') };
+}
+/** Rode à mão com o link de um produto que tem vídeo, para ver se o Google acha o vídeo */
+function testarVideo() {
+  var link = 'https://s.shopee.com.br/80EWkd17Pz'; // troque pelo link de um produto que tenha vídeo
+  Logger.log(JSON.stringify(videoDoProduto(link)));
+}
+
 /* ---------- Mercado Livre: link curto de afiliado (meli.la ou /sec/) ---------- */
 function ehLinkCurtoML(u) { return /^https:\/\/(meli\.la\/|(www\.)?mercadolivre\.com(\.br)?\/sec\/)/i.test(String(u || '')); }
 /** Segue os redirecionamentos e procura o código MLB do produto no caminho (ou na página final) */
