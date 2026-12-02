@@ -64,3 +64,6 @@ Depois, no app da Miga, em **Publicar vídeo**: escolha o vídeo, ligue **Sem o 
 ## Versão 1.12
 - Bolinha do celular redonda com a logo da Miga (igual ao ícone redondo do app).
 - Ícone de "Marcar todos" redondo, igual ao quadradinho de marcar dos produtos e ao Selecionar do app.
+
+## Versão 1.13
+- Bolinha do celular: só o "Miga" rosa, redondo, com o selinho amarelo de % (sem o fundo creme).

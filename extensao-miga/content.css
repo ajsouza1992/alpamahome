@@ -62,7 +62,9 @@ html.miga-celular .miga-dial[hidden] { display: none; }
 .miga-op--rosa .miga-op-bola svg { stroke: #fff; }
 .miga-vazio { display: block; white-space: normal; max-width: 220px; text-align: center; }
 html.miga-celular .miga-painel { bottom: 160px; }
-html.miga-celular .miga-fab { overflow: visible; background: #fff6dc var(--miga-logo) center / 132% no-repeat; }
+html.miga-celular .miga-fab { overflow: visible; background: #e8336d var(--miga-logo) center / 100% no-repeat; }
 html.miga-celular .miga-fab-img { display: none !important; }
 html.miga-celular .miga-fab.miga-aberto { background: #fff; }
 html.miga-celular .miga-fab-n { z-index: 2; }
+html.miga-celular .miga-fab-pct { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%; background: #ffd23f; border: 2px solid #1d1d1f; display: grid; place-items: center; color: #1d1d1f; font: 800 11px/1 system-ui, sans-serif; }
+html.miga-celular .miga-fab.miga-aberto .miga-fab-pct { display: none; }

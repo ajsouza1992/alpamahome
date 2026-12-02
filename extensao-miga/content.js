@@ -322,7 +322,7 @@
     desfazer: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>',
     limpar: '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>'
   };
-  const fab = document.createElement("button"); fab.type = "button"; fab.className = "miga-fab"; fab.innerHTML = `<img class="miga-fab-img" alt="Miga" src="${chrome.runtime.getURL("logo-miga.png")}"><span class="miga-fab-x">✕</span><b class="miga-fab-n" hidden></b>`; fab.setAttribute("aria-label", "Miga Promo"); fab.style.setProperty("--miga-logo", `url("${chrome.runtime.getURL("logo-miga.png")}")`);
+  const fab = document.createElement("button"); fab.type = "button"; fab.className = "miga-fab"; fab.innerHTML = `<img class="miga-fab-img" alt="Miga" src="${chrome.runtime.getURL("logo-miga.png")}"><span class="miga-fab-x">✕</span><span class="miga-fab-pct">%</span><b class="miga-fab-n" hidden></b>`; fab.setAttribute("aria-label", "Miga Promo"); fab.style.setProperty("--miga-logo", `url("${chrome.runtime.getURL("logo-miga.png")}")`);
   const dial = document.createElement("div"); dial.className = "miga-dial"; dial.hidden = true;
   document.documentElement.append(dial, fab);
   try { const pos = JSON.parse(localStorage.getItem("miga_fab_pos") || "null"); if (pos) { fab.style.right = pos.r + "px"; fab.style.bottom = pos.b + "px"; } } catch (e) { /* segue */ }

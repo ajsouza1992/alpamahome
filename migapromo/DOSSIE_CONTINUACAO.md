@@ -231,3 +231,4 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Extensão 1.10.0: no celular (`html.miga-celular`, até 700px ou toque até 1000px) a barra some e aparece a bolinha **Miga** (D1 aprovada): abre as opções em coluna com fundo escuro (usa os mesmos botões da barra), arrastável (posição em localStorage `miga_fab_pos`). PC sem mudança.
 - Extensão 1.11.0: bolinha do celular = imagem da logo (`logo-miga.png`, web_accessible_resources); quadradinho de marcar só em cartões pequenos (não no link do próprio produto nem em blocos com h1/>8 imagens/altura >90% da tela) — evita "Página indisponível" da Shopee no celular.
 - Extensão 1.12.0: bolinha redonda com o ícone redondo do app (favicon-redondo → logo-miga.png como fundo `--miga-logo`), número fora do corte; ícone "Marcar todos" redondo.
+- Extensão 1.13.0: bolinha = círculo rosa com o "Miga" da logo (texto extraído do logo.png) + selinho amarelo % (`.miga-fab-pct`).
