@@ -60,3 +60,7 @@ Depois, no app da Miga, em **Publicar vídeo**: escolha o vídeo, ligue **Sem o 
 ## Versão 1.11
 - A bolinha do celular agora é a **logo da Miga** (com o selinho amarelo de %).
 - Correção: na Shopee pelo celular, a página do produto podia virar "Página indisponível". A extensão não coloca mais o quadradinho em blocos grandes da página (só nos cartões de produto).
+
+## Versão 1.12
+- Bolinha do celular redonda com a logo da Miga (igual ao ícone redondo do app).
+- Ícone de "Marcar todos" redondo, igual ao quadradinho de marcar dos produtos e ao Selecionar do app.

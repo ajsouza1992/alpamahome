@@ -41,12 +41,13 @@
 /* Celular: bolinha Miga + opções em coluna (D1). No PC a barra continua. */
 .miga-fab, .miga-dial { display: none; }
 html.miga-celular .miga-barra { display: none !important; }
-html.miga-celular .miga-fab { all: unset; box-sizing: border-box; position: fixed; right: 12px; bottom: 84px; z-index: 2147483002; display: grid; place-items: center; width: 76px; height: 62px; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
-html.miga-celular .miga-fab-img { width: 76px; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+html.miga-celular .miga-fab { all: unset; box-sizing: border-box; position: fixed; right: 14px; bottom: 84px; z-index: 2147483002; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #fff6dc; border: 2px solid #1d1d1f; box-shadow: 3px 3px 0 #1d1d1f; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; overflow: visible; }
+html.miga-celular .miga-fab-img { width: 80px; height: 80px; margin: -12px; border-radius: 50%; display: block; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 html.miga-celular .miga-fab-x { display: none; }
 html.miga-celular .miga-fab.miga-aberto .miga-fab-img { display: none; }
-html.miga-celular .miga-fab.miga-aberto .miga-fab-x { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; border: 2px solid #1d1d1f; box-shadow: 3px 3px 0 #1d1d1f; color: #1d1d1f; font: 700 24px/1 system-ui, sans-serif; }
-html.miga-celular .miga-fab-n { position: absolute; top: -6px; left: -4px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 11px; background: #1d1d1f; color: #fff; border: 2px solid #fff6dc; display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; }
+html.miga-celular .miga-fab.miga-aberto { background: #fff; }
+html.miga-celular .miga-fab.miga-aberto .miga-fab-x { display: grid; place-items: center; color: #1d1d1f; font: 700 24px/1 system-ui, sans-serif; }
+html.miga-celular .miga-fab-n { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 11px; background: #1d1d1f; color: #fff; border: 2px solid #fff6dc; display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; }
 html.miga-celular .miga-fab.miga-aberto .miga-fab-n { display: none; }
 html.miga-celular .miga-fab-n[hidden] { display: none; }
 html.miga-celular .miga-dial { display: block; position: fixed; inset: 0; z-index: 2147483001; }
@@ -61,3 +62,7 @@ html.miga-celular .miga-dial[hidden] { display: none; }
 .miga-op--rosa .miga-op-bola svg { stroke: #fff; }
 .miga-vazio { display: block; white-space: normal; max-width: 220px; text-align: center; }
 html.miga-celular .miga-painel { bottom: 160px; }
+html.miga-celular .miga-fab { overflow: visible; background: #fff6dc var(--miga-logo) center / 132% no-repeat; }
+html.miga-celular .miga-fab-img { display: none !important; }
+html.miga-celular .miga-fab.miga-aberto { background: #fff; }
+html.miga-celular .miga-fab-n { z-index: 2; }

@@ -318,11 +318,11 @@
     midia: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
     este: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     tirar: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
-    todos: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>',
+    todos: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>', // redondo, igual ao quadradinho dos produtos e ao Selecionar do app
     desfazer: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>',
     limpar: '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>'
   };
-  const fab = document.createElement("button"); fab.type = "button"; fab.className = "miga-fab"; fab.innerHTML = `<img class="miga-fab-img" alt="Miga" src="${chrome.runtime.getURL("logo-miga.png")}"><span class="miga-fab-x">✕</span><b class="miga-fab-n" hidden></b>`; fab.setAttribute("aria-label", "Miga Promo");
+  const fab = document.createElement("button"); fab.type = "button"; fab.className = "miga-fab"; fab.innerHTML = `<img class="miga-fab-img" alt="Miga" src="${chrome.runtime.getURL("logo-miga.png")}"><span class="miga-fab-x">✕</span><b class="miga-fab-n" hidden></b>`; fab.setAttribute("aria-label", "Miga Promo"); fab.style.setProperty("--miga-logo", `url("${chrome.runtime.getURL("logo-miga.png")}")`);
   const dial = document.createElement("div"); dial.className = "miga-dial"; dial.hidden = true;
   document.documentElement.append(dial, fab);
   try { const pos = JSON.parse(localStorage.getItem("miga_fab_pos") || "null"); if (pos) { fab.style.right = pos.r + "px"; fab.style.bottom = pos.b + "px"; } } catch (e) { /* segue */ }
