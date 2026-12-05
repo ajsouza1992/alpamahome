@@ -5813,10 +5813,11 @@
   /** Momentos dos toques fortes (bumbo e palma/caixa) da música, a partir de "ini" segundos: cada aparição cai num deles */
   let acentoCena = null, ctaReels = "Link na bio"; // chamada no fim do Reels (editável; vazia = sem chamada)
   function acentosDe(E, ini, n) {
-    const p = 60 / E.bpm / 4, out = [], ch = (s, i) => (s || "")[i % 16] || ".";
+    const NP = E.np || 16, p = 60 / E.bpm / 4, out = [], ch = (s, i) => (s || "")[i % NP] || ".";
     for (let st = Math.ceil(ini / p - 0.001); out.length < n && st * p < ini + 30; st++) {
-      const i = st % 16; if (ch(E.k, i) === "x" || ch(E.s, i) === "x") { const tt = st * p; if (!out.length || tt - out[out.length - 1] >= 0.24) out.push(tt); }
+      const i = st % NP; if (ch(E.k, i) === "x" || ch(E.s, i) === "x") { const tt = st * p; if (!out.length || tt - out[out.length - 1] >= 0.24) out.push(tt); }
     }
+    for (let st = Math.ceil(ini / (p * 4) - 0.001); out.length < n; st++) { const tt = st * p * 4 - ini; if (tt >= 0 && (!out.length || tt - out[out.length - 1] >= 0.24)) out.push(tt + ini); } // música sem bateria: cai no tempo
     return out.map((x) => x - ini);
   }
   /** k-ésimo toque forte da cena (sem música definida, cai na batida) */
@@ -5901,7 +5902,7 @@
     PECAS_KIT.forEach((p) => l.add(`d-${E.kit}-${p}`));
     if (E.kit === "std" || E.perc) ["pandeiro", "chocalho", "conga", "congaB"].forEach((p) => l.add(`d-std-${p}`));
     if (E.sc) { l.add("d-sfx-scratch1"); l.add("d-sfx-scratch2"); }
-    [E.bx, E.ac, E.ac2, E.ld && E.ld.inst, E.oh ? "orq" : null, E.ck ? "wah" : null].forEach((i) => { if (i && RAIZES[i]) RAIZES[i].forEach((r) => l.add(`m-${i}-${r}`)); });
+    [E.bx, E.ac, E.ac2, E.ld && E.ld.inst, E.ld2 && E.ld2.inst, E.ld3 && E.ld3.inst, E.oh ? "orq" : null, E.ck ? "wah" : null].forEach((i) => { if (i && RAIZES[i]) RAIZES[i].forEach((r) => l.add(`m-${i}-${r}`)); });
     if (E.gt) GUITARRA.forEach((r) => { l.add(`g-${E.gtTipo || "dist"}-${r}`); l.add(`g-muda-${r}`); });
     return [...l];
   }
@@ -5942,7 +5943,7 @@
   function tocarTrilhaReal(ac, saida, total, pops, whooshes, meio, E, plim) {
     const t0 = ac.currentTime + 0.35, SR = ac.sampleRate, B = sonsDoContexto.get(ac) || {};
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 6; comp.ratio.value = 3.5; comp.attack.value = 0.006; comp.release.value = 0.16; comp.connect(saida);
-    const mestre = ac.createGain(); mestre.gain.value = 0.85; mestre.connect(comp);
+    const mestre = ac.createGain(); mestre.gain.value = 0.85 * (E.ganho || 1); mestre.connect(comp);
     const musica = ac.createGain(); musica.connect(mestre);
     const ir = (seg, curva, corte) => { const b = ac.createBuffer(2, Math.floor(SR * seg), SR); for (let ch = 0; ch < 2; ch++) { const q = b.getChannelData(ch); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * (corte ? (i / q.length < 0.9 ? 0.6 : 0) : Math.pow(1 - i / q.length, curva)); } return b; };
     const sala = ac.createConvolver(); sala.buffer = ir(0.7, 6); const salaVolta = ac.createGain(); salaVolta.gain.value = Math.min(E.eco ?? 0.025, 0.03); // quase seco: sem cara de eco sala.connect(salaVolta).connect(musica);
@@ -5950,7 +5951,7 @@
     const bomba = ac.createGain(); bomba.connect(musica); // instrumentos que "respiram" com o bumbo (dance)
     const lado = (no, p) => { if (!p || !ac.createStereoPanner) return no; const s = ac.createStereoPanner(); s.pan.value = p; s.connect(no); return s; };
     if (meio) { const [ini, fim, vol] = meio; musica.gain.setValueAtTime(1, t0 + Math.max(0, ini - 0.3)); musica.gain.linearRampToValueAtTime(vol, t0 + ini); musica.gain.setValueAtTime(vol, t0 + Math.max(ini, fim - 0.3)); musica.gain.linearRampToValueAtTime(1, t0 + fim); }
-    mestre.gain.setValueAtTime(0.85, t0 + total - 0.7); mestre.gain.linearRampToValueAtTime(0.0001, t0 + total);
+    mestre.gain.setValueAtTime(0.85 * (E.ganho || 1), t0 + total - 0.7); mestre.gain.linearRampToValueAtTime(0.0001, t0 + total);
     const som = (n, t, vol, o = {}) => {
       const x = B[n]; if (!x || vol <= 0) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = x.buf; const rate = o.rate || 1; s.playbackRate.value = rate;
       g.gain.setValueAtTime(vol, t); if (o.dur) { g.gain.setValueAtTime(vol, t + o.dur); g.gain.linearRampToValueAtTime(0.0001, t + o.dur + (o.rel || 0.08)); }
@@ -5982,12 +5983,15 @@
     const kdDist = ac.createWaveShaper(); { const c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; c[i] = Math.tanh(x * 6); } kdDist.curve = c; } const kdG = ac.createGain(); kdG.gain.value = 0.55; kdDist.connect(kdG).connect(musica);
     const bumboDuro = (t, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(52, t + 0.07); o.frequency.exponentialRampToValueAtTime(45, t + 0.3);
       g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + (E.kdLongo ? 0.42 : 0.28)); o.connect(g).connect(kdDist); o.start(t); o.stop(t + 0.5); som(kit("bumbo"), t, v * 0.35); };
-    const passo = 60 / E.bpm / 4, fimMusica = total - 0.3, P = (s, i) => (s || "")[i % 16] || ".", nb = (E.raiz || [36]).length;
-    const longo = (s, i) => { let len = 1; while (len < 16 && P(s, i + len) === "-") len++; return len; };
+    /** Triângulo do forró (sintetizado): "x" abafado, "o" aberto */
+    const triangulo = (t, aberto, vol) => { const g = ac.createGain(); g.connect(lado(musica, 0.3)); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + (aberto ? 0.5 : 0.07));
+      [[4200, 1], [6150, 0.5], [9400, 0.25]].forEach(([f, v]) => { const o = ac.createOscillator(), gg = ac.createGain(); o.frequency.value = f; gg.gain.value = v; o.connect(gg).connect(g); o.start(t); o.stop(t + (aberto ? 0.55 : 0.1)); }); };
+    const NP = E.np || 16, passo = 60 / E.bpm / 4, fimMusica = total - 0.3, P = (s, i) => (s || "")[i % NP] || ".", nb = (E.raiz || [36]).length;
+    const longo = (s, i) => { let len = 1; while (len < NP && P(s, i + len) === "-") len++; return len; };
     for (let st = 0; st * passo < fimMusica; st++) {
-      const i = st % 16, bar = Math.floor(st / 16), bc = bar % nb, sw = i % 2 ? (E.balanco || 0) * passo : 0;
+      const i = st % NP, bar = Math.floor(st / NP), bc = bar % nb, sw = i % 2 ? (E.balanco || 0) * passo : 0;
       const tt = t0 + st * passo + sw, j = () => tt + (Math.random() - 0.5) * 0.008 * hum, vel = (v) => v * (1 - hum * 0.14 * Math.random());
-      const b8 = bar % 8, virada = E.virada && b8 === 7 && i >= 12;
+      const b8 = bar % 8, virada = E.virada && NP === 16 && b8 === 7 && i >= 12;
       if (i === 0 && (b8 === 0 || (E.pratoTodo && bar % 4 === 0)) && E.prato !== false) som(kit("prato"), tt, vel(V.prato ?? 0.42), { pan: 0.25 });
       if (P(E.k, i) === "x") { if (E.kd) bumboDuro(tt, vel(V.k ?? 0.9)); else som(kit("bumbo"), j(), vel(V.k ?? 1)); if (E.pump) { bomba.gain.setValueAtTime(0.25, tt); bomba.gain.linearRampToValueAtTime(1, tt + passo * 3); } }
       if (P(E.s, i) === "x" && !virada) som(kit("caixa"), j(), vel(V.s ?? 0.85), { sala: E.gate ? 0 : 0.25, portao: E.gate ? 0.9 : 0 });
@@ -6000,6 +6004,7 @@
       if (P(E.aro, i) === "x") som(kit("aro"), j(), vel(0.45));
       if (P(E.cb, i) === "x") som(kit("cowbell"), j(), vel(0.3), { pan: -0.3 });
       if (P(E.sh, i) === "x") som("d-std-chocalho", j(), vel(0.3), { pan: -0.35 });
+      { const tr = P(E.tri, i); if (tr === "x" || tr === "o") triangulo(j(), tr === "o", vel((V.tri ?? 0.1) * (tr === "o" ? 1.2 : 0.8))); }
       if (P(E.tb, i) === "x") som("d-std-pandeiro", j(), vel(0.32), { pan: 0.35 });
       const cg = P(E.cg, i); if (cg === "x" || cg === "X") som(cg === "X" ? "d-std-conga" : "d-std-congaB", j(), vel(0.45), { pan: -0.2 });
       if (virada) som(kit(["tomA", "tomM", "tomG", "tomG"][i - 12]), j(), vel(0.8), { sala: 0.2, pan: [0.3, 0.1, -0.2, -0.3][i - 12] });
@@ -6022,10 +6027,10 @@
       if (P(E.oh, i) === "x" && E.acordes) E.acordes[bc].forEach((m) => nota("orq", m, tt, 0.22, { sala: 0.3 }));
       if (P(E.ck, i) === "x" && E.acordes) nota("wah", E.acordes[bc][0], j(), 0.32, { pan: -0.3 }); // guitarra "tchic" do funk/disco
       // melodia (só nas que pedem: sintetizador dos anos 80, assobio do G-funk…)
-      if (E.ld && st >= (E.ld.entra ?? 16)) { const ml = E.ld.notas, k = (st - (E.ld.entra ?? 16)) % ml.length, m = ml[k];
-        if (m) { let len = 1; while (len < 8 && !ml[(k + len) % ml.length]) len++; if (E.ld.inst === "cowbell") som(kit("cowbell"), tt, V.ld ?? 0.45, { rate: Math.pow(2, (m - 72) / 12), sala: 0.2, pan: 0.15 }); else if (E.ld.inst === "apito") { const o = ac.createOscillator(), g = ac.createGain(), f = 440 * Math.pow(2, (m - 69) / 12); o.frequency.setValueAtTime(f * 0.94, tt); o.frequency.exponentialRampToValueAtTime(f, tt + 0.07);
-            const vb = ac.createOscillator(), vg = ac.createGain(); vb.frequency.value = 5.5; vg.gain.value = f * 0.012; vb.connect(vg).connect(o.frequency); g.gain.setValueAtTime(0.0001, tt); g.gain.linearRampToValueAtTime(V.ld ?? 0.12, tt + 0.05); g.gain.setValueAtTime(V.ld ?? 0.12, tt + passo * len * 0.85); g.gain.linearRampToValueAtTime(0.0001, tt + passo * len); o.connect(g); g.connect(musica); g.connect(sala); [o, vb].forEach((x) => { x.start(tt); x.stop(tt + passo * len + 0.05); }); }
-          else nota(E.ld.inst, m, tt, V.ld ?? 0.3, { dur: passo * len * 0.9, rel: 0.12, sala: 0.3, pan: 0.1 }); } }
+      [["ld", E.ld], ["ld2", E.ld2], ["ld3", E.ld3]].forEach(([vk, LD]) => { if (!LD || st < (LD.entra ?? 16)) return; const ml = LD.notas, k = (st - (LD.entra ?? 16)) % ml.length, m = ml[k], vl = LD.vol ?? V[vk] ?? (vk === "ld" ? undefined : 0.3);
+        if (m > 0) { let len = 1; while (len < (LD.longo ? 32 : 8) && !ml[(k + len) % ml.length]) len++; if (LD.inst === "cowbell") som(kit("cowbell"), tt, vl ?? 0.45, { rate: Math.pow(2, (m - 72) / 12), sala: 0.2, pan: 0.15 }); else if (LD.inst === "apito") { const o = ac.createOscillator(), g = ac.createGain(), f = 440 * Math.pow(2, (m - 69) / 12); o.frequency.setValueAtTime(f * 0.94, tt); o.frequency.exponentialRampToValueAtTime(f, tt + 0.07);
+            const vb = ac.createOscillator(), vg = ac.createGain(); vb.frequency.value = 5.5; vg.gain.value = f * 0.012; vb.connect(vg).connect(o.frequency); g.gain.setValueAtTime(0.0001, tt); g.gain.linearRampToValueAtTime(vl ?? 0.12, tt + 0.05); g.gain.setValueAtTime(vl ?? 0.12, tt + passo * len * 0.85); g.gain.linearRampToValueAtTime(0.0001, tt + passo * len); o.connect(g); g.connect(musica); g.connect(sala); [o, vb].forEach((x) => { x.start(tt); x.stop(tt + passo * len + 0.05); }); }
+          else nota(LD.inst, m, tt, vl ?? 0.3, { dur: passo * len * 0.9, rel: 0.12, sala: 0.3, pan: 0.1 }); } });
     }
     if (plim != null) { const tp = t0 + plim; musica.gain.setValueAtTime(1, tp - 0.25); musica.gain.linearRampToValueAtTime(0.25, tp + 0.02); musica.gain.setValueAtTime(0.25, tp + 0.8); musica.gain.linearRampToValueAtTime(1, tp + 1.5); toqueArroba(ac, B, mestre, sala, tp); }
     whooshes.forEach((w) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), nb2 = ac.createBuffer(1, SR, SR), dd = nb2.getChannelData(0); for (let q = 0; q < dd.length; q++) dd[q] = Math.random() * 2 - 1; s.buffer = nb2;
@@ -6927,6 +6932,15 @@
   };
   const LISTA_MUSICAS = Object.keys(NOMES_MUSICA);
   Object.entries(ALIAS_MUS).forEach(([v, n]) => { NOMES_MUSICA[v] = NOMES_MUSICA[n]; });
+  /* 50 músicas instrumentais novas (arquivo musicas.js): melodias famosas livres de direitos e originais. Ficam no começo da lista. */
+  const GRUPO_MUS = {};
+  (window.MIGA_MUSICAS || []).slice().reverse().forEach((m) => {
+    const base = m.base && MUSICAS[m.base] && MUSICAS[m.base].real ? MUSICAS[m.base] : {};
+    MUSICAS[m.id] = { ...base, ...m.e, real: true, vol: { ...(base.vol || {}), ...(m.e.vol || {}) } };
+    NOMES_MUSICA[m.id] = [m.nome, m.desc]; GRUPO_MUS[m.id] = m.grupo; if (!LISTA_MUSICAS.includes(m.id)) LISTA_MUSICAS.unshift(m.id);
+  });
+  const ABAS_MUS = [["todas", "Todas"], ["minhas", "Minhas"], ...(window.MIGA_MUSICAS_GRUPOS || []), ["app", "Do app"]];
+  const grupoMus = (k) => (/^meu_/.test(k) ? "minhas" : GRUPO_MUS[k] || "app");
   /* ---------- Minhas músicas: arquivos de música do seu celular, guardados no próprio app (IndexedDB) ---------- */
   const minhasMus = (() => {
     let dbP = null;
@@ -6977,7 +6991,20 @@
     const add = `<label class="mus-linha mus-add"><span class="mus-add-b"><b>+ Música do meu celular</b><small>Escolher um arquivo de música (MP3, M4A…)</small></span><input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden data-mus-add></label>`;
     const p1 = lista.querySelector(".mus-linha"); if (p1 && !p1.querySelector("[data-ouvir]")) p1.insertAdjacentHTML("afterend", add); else lista.insertAdjacentHTML("afterbegin", add);
     lista.querySelectorAll(".mus-linha").forEach(enfeitarMinha);
+    abasMusicas(lista);
   }
+  /** Abas por tipo (Suspense, Forró, Natal…) em cima da lista de músicas */
+  function abasMusicas(lista) {
+    if (lista.previousElementSibling && lista.previousElementSibling.classList.contains("mus-abas")) lista.previousElementSibling.remove();
+    const tem = new Set([...lista.querySelectorAll(".mus-linha [data-ouvir]")].map((b) => grupoMus(b.dataset.ouvir)));
+    const abas = ABAS_MUS.filter(([k]) => k === "todas" || tem.has(k)); if (abas.length < 3) return;
+    const on = lista.querySelector(".mus-linha.on [data-ouvir]"), atual = on ? grupoMus(on.dataset.ouvir) : "todas";
+    lista.insertAdjacentHTML("beforebegin", `<div class="mus-abas" role="tablist">${abas.map(([k, n]) => `<button type="button" data-mus-aba="${k}" class="${k === atual ? "on" : ""}">${esc(n)}</button>`).join("")}</div>`);
+    filtrarAbaMus(lista, atual);
+    const box = lista.previousElementSibling, b = box.querySelector(".on"); if (b) setTimeout(() => { box.scrollLeft = Math.max(0, b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2); }, 60);
+  }
+  function filtrarAbaMus(lista, g) { lista.querySelectorAll(".mus-linha").forEach((li) => { const o = li.querySelector("[data-ouvir]"); li.hidden = !!o && g !== "todas" && grupoMus(o.dataset.ouvir) !== g; }); }
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-mus-aba]"); if (!a) return; const box = a.parentElement, lista = box.nextElementSibling; box.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === a)); box.scrollTo({ left: Math.max(0, a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2), behavior: "smooth" }); if (lista) { filtrarAbaMus(lista, a.dataset.musAba); lista.scrollTop = 0; } });
   function enfeitarMinha(li) { const o = li.querySelector("[data-ouvir]"); if (!o || !/^meu_/.test(o.dataset.ouvir) || li.querySelector("[data-mus-ajustar]")) return; li.classList.add("mus-minha"); o.insertAdjacentHTML("beforebegin", `<button type="button" class="mus-ajustar" data-mus-ajustar="${o.dataset.ouvir}">Ajustar</button>`); }
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-mus-ajustar]"); if (!a) return; e.preventDefault(); e.stopPropagation(); tocarAmostra(""); ajustarMinha(a.dataset.musAjustar); }, true);
   document.addEventListener("change", async (e) => {

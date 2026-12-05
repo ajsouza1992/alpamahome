@@ -3054,3 +3054,9 @@ html, body { overflow-x: clip; }
 .mus-add-b b { color: var(--rosa); } .mus-add-b small { color: var(--cinza); font-size: 12.5px; }
 .mus-linha.mus-minha > button:first-child { padding-right: 128px; }
 .mus-ajustar { position: absolute; right: 58px; top: 50%; transform: translateY(-50%); padding: 6px 10px; border: 0; border-radius: 99px; background: #fff; font: inherit; font-size: 12px; font-weight: 700; color: var(--rosa); cursor: pointer; }
+/* Abas de tipos de música */
+.mus-abas { position: relative; display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; margin: 0 0 2px; scrollbar-width: none; }
+.mus-abas::-webkit-scrollbar { display: none; }
+.mus-abas button { flex: none; padding: 7px 13px; border: 0; border-radius: 99px; background: var(--campo); font: inherit; font-size: 13px; font-weight: 600; color: var(--preto); cursor: pointer; white-space: nowrap; }
+.mus-abas button.on { background: var(--rosa); color: #fff; }
+.mus-linha[hidden] { display: none !important; }

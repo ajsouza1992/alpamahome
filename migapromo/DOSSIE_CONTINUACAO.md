@@ -240,3 +240,10 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
   - Pronto: salvar todos, compartilhar (Web Share com vários arquivos) e legenda automática (`legendaCv`).
 - **Minhas músicas**: "+ Música do meu celular" aparece em toda lista de músicas (`ganchoMinhas`, chamado no `folhaEst`). Arquivo guardado no IndexedDB `miga-musicas`, lista em `localStorage.miga_minhas`, chave `meu_<id>` em MUSICAS/NOMES_MUSICA/LISTA_MUSICAS. Botão "Ajustar" (começar em X s / apagar). Tocada por `tocarTrilhaMinha` (carregada em `carregarSons`).
 - Teste local sem servidor: Playwright com `route` servindo os arquivos em https://miga.test e o CDN pelos pacotes do npm.
+
+## v477 · 50 músicas instrumentais novas
+- Arquivo **`app/musicas.js`** (carregado antes do app.js): `window.MIGA_MUSICAS` com 50 músicas (`nv_*`) em 7 grupos (`MIGA_MUSICAS_GRUPOS`): suspense, eletronica, forro, festa, natal, chique, atuais. Escrita por nota: `"E5:2"` (2 passinhos), `"-:4"` pausa; acordes `H("Am F C G")` um por compasso. `base:` reaproveita a batida de uma música antiga (só as `real: true`).
+- Melodias famosas só de domínio público (clássicas, folclore, Natal). Nada de música protegida (o Instagram silencia).
+- Motor (`tocarTrilhaReal`): compasso variável `np` (12 = valsa 3/4, 8), até 3 vozes de melodia (`ld`, `ld2`, `ld3`, cada uma com `vol`), pausas (-1), notas longas (`longo`), triângulo do forró (`tri`: x abafado, o aberto), volume por música (`ganho`). `acentosDe` completa as batidas em músicas sem bateria.
+- Listas de música: abas por tipo (`abasMusicas`, `ABAS_MUS`, `grupoMus`), abre na aba da música escolhida.
+- Teste: `val.js` (compassos/instrumentos) e render de cada música com `musicaRenderizada` (volume/silêncio).
