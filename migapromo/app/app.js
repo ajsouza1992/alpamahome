@@ -9682,7 +9682,7 @@ Responda SOMENTE com o bloco abaixo, sem explicação:
     const adesivo = (nome, cx, cy, tam, t0, u, giro = 0) => { const k = (u - t0) / 0.5; if (k <= 0) return; const s = puloC(k), bpm = (MUSICAS[CH.musica] || MUSICAS.traparabe).bpm || 120, fase = (u * bpm / 60) * Math.PI; x.save(); x.translate(cx, cy - Math.abs(Math.sin(fase)) * 14); x.rotate(giro + Math.sin(fase) * 0.07); x.scale(s, s); if (C.texto === "#ffffff") iconeAdesivo(x, nome, tam); else iconeReels(x, nome, tam); x.restore(); return; const _n = 0; x.save(); x.translate(cx, cy + Math.sin(u * 2.2) * 8); x.rotate(giro + Math.sin(u * 1.7) * 0.05); x.scale(s, s); if (C.texto === "#ffffff") iconeAdesivo(x, nome, tam); else iconeReels(x, nome, tam); x.restore(); };
     const pilula = (txt, cx, cy, bg, fg, tam, t0, u, giro = -0.03, borda = true) => { const k = (u - t0) / 0.45; if (k <= 0) return; const s = puloC(k); x.save(); x.translate(cx, cy); x.rotate(giro); x.scale(s, s); x.font = `800 ${tam}px Poppins`; const w = x.measureText(txt).width + tam * 1.4, h = tam * 1.9; retArredondado(x, -w / 2, -h / 2, w, h, h / 2); x.fillStyle = bg; x.fill(); if (borda) { x.lineWidth = 7; x.strokeStyle = "#1d1d1f"; x.stroke(); } x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, 0, 3); x.restore(); };
     const T = C.texto, A = C.d1, D = dadosChamada(CH);
-    if (CH.tipo === "seg") { quadroSeguidores(x, t, CH, C, D, linha, adesivo, pilula, pm); if (edMarca) x.drawImage(edMarca, 1080 - 210, 1920 - 210, 160, 160); x.restore(); return; }
+    if (CH.tipo === "seg") { quadroSeguidores(x, t, CH, C, D, linha, adesivo, pilula, pm); if (edMarca && !fotoSegImg(CH)) x.drawImage(edMarca, 1080 - 210, 1920 - 210, 160, 160); x.restore(); return; }
     if (t < 3.2) {
       if (D.etiqueta) pilula(D.etiqueta, 540, 520, "#ffd23f", "#1d1d1f", 44, 0.05, t, -0.04);
       linha(partesDestaque(D.t1, T, A), 760, 118, 0.2, t); linha(partesDestaque(D.t2, T, A), 900, 118, 0.35, t);
@@ -9721,14 +9721,14 @@ Responda SOMENTE com o bloco abaixo, sem explicação:
 
 Regras:
 - Imagem vertical 9:16, estilo igual ao da personagem anexada.
-- Enquadramento da cintura para cima, com ela na metade de cima da imagem; deixe a parte de baixo mais limpa (vai receber texto depois).
+- Ela fica na parte de cima, do quadril para cima. O terço de baixo da imagem deve ser só o fundo, liso e limpo (vai receber os textos do vídeo).
 - Clima de comemoração e alegria, luz bonita.
 - Sem nenhum texto, letra, número ou logo na imagem.`;
   }
   function fotoSegLer() { try { return localStorage.getItem("miga_seg_foto") || ""; } catch (e) { return ""; } }
   function fotoSegImg(CH) { if (!CH.fotoSrc) return null; if (!CH.fotoIm || CH.fotoIm.dataset.src !== CH.fotoSrc.slice(-40)) { const i = new Image(); i.dataset.src = CH.fotoSrc.slice(-40); i.src = CH.fotoSrc; CH.fotoIm = i; } return CH.fotoIm.complete && CH.fotoIm.naturalWidth ? CH.fotoIm : null; }
   /** Foto cobrindo a área (corta as sobras), com um zoom leve */
-  function fotoCobrir(x, im, X, Y, W, H, z = 1) { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, w = im.naturalWidth * k, h = im.naturalHeight * k; x.drawImage(im, X + (W - w) / 2, Y + (H - h) * 0.3, w, h); }
+  function fotoCobrir(x, im, X, Y, W, H, z = 1, ay = 0.3) { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, w = im.naturalWidth * k, h = im.naturalHeight * k; x.drawImage(im, X + (W - w) / 2, Y + (H - h) * ay, w, h); }
   const numSeg = (v) => { const n = parseInt(String(v || "").replace(/\D/g, ""), 10); return isFinite(n) ? n : 0; };
   const fmtSeg = (n) => n.toLocaleString("pt-BR");
   function metaSeguinte(v) { const n = numSeg(v); const m = [100, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 250000, 500000, 1000000].find((k) => k > n); return m ? fmtSeg(m) : ""; }
@@ -9802,7 +9802,40 @@ Regras:
     x.save(); x.beginPath(); x.rect(-w, -tam, w * 2, tam * 0.62); x.clip(); x.fillStyle = "rgba(255,255,255,.28)"; x.fillText(txt, 0, 0); x.restore();
     x.restore(); return tam;
   }
+  /** Seguidores com a foto da Miga: a foto fica no vídeo inteiro (ela em cima, comemorando) e os textos entram na parte de baixo, que vira a cor do vídeo */
+  function segComFoto(x, t, CH, C, D, linha, pilula, foto) {
+    const T = C.texto, A = C.d1;
+    x.save(); fotoCobrir(x, foto, 0, 0, 1080, 1920, 1 + 0.07 * Math.min(1, t / T_CHAMADA), 0.1);
+    x.fillStyle = C.fundo; for (let q = 0; q < 35; q++) { x.globalAlpha = Math.pow((q + 1) / 35, 1.6); x.fillRect(0, 980 + q * 10, 1080, 10); } x.globalAlpha = 1; x.fillRect(0, 1330, 1080, 600); x.restore(); // a parte de baixo da foto vira a cor do vídeo
+    canhaoConfete(x, t - 1.65, 150, "tras");
+    if (t < 3.2) {
+      if (D.etiqueta) pilula(D.etiqueta, 540, 1185, "#ffd23f", "#1d1d1f", 42, 0.05, t, -0.04);
+      linha(partesDestaque(D.t1, T, A), 1305, 80, 0.2, t);
+      const k = easeC((t - 0.35) / 0.4); if (k > 0) {
+        const alvo = numSeg(D.numero), conta = alvo && /^[\d.]+$/.test(D.numero) && !previaSemConta ? fmtSeg(Math.round(alvo * easeC((t - 0.35) / 1.3))) : D.numero, pul = t > 1.65 ? 1 + 0.1 * Math.max(0, 1 - (t - 1.65) / 0.35) : 1;
+        x.save(); x.globalAlpha = k; x.translate(540, 1480); x.scale(pul * (0.6 + 0.4 * k), pul * (0.6 + 0.4 * k)); numeroDourado(x, conta, 0, 0, 250, -0.03); x.restore();
+      }
+      linha([[D.palavra, A]], 1655, 100, 1.0, t);
+      linha(partesDestaque(D.sub, C.suave, A), 1775, 54, 1.6, t);
+    } else if (t < 6.4) { const u = t - 3.2;
+      D.frase.forEach((s, i) => linha(partesDestaque(s, T, A), 1260 + i * 125, 100, 0.05 + i * 0.15, u));
+    } else if (t < 9.6) { const u = t - 6.4;
+      linha(partesDestaque(D.lista, T, A), 1215, 86, 0.05, u);
+      const est = [["#e8336d", "#fff", false], ["#ffd23f", "#1d1d1f", true], ["#ffffff", "#1d1d1f", T !== "#ffffff"], ["#e8336d", "#fff", false]];
+      D.itens.forEach((it, i) => { if (!it) return; const [bg, fg, bd] = (CH.cor === "rosa" || C.pilEscura) && (i === 0 || i === 3) ? ["#1d1d1f", "#fff", false] : est[i]; pilula(it, i % 2 ? 790 : 290, 1400 + Math.floor(i / 2) * 170, bg, fg, 50, 0.3 + i * 0.22, u, i % 2 ? 0.03 : -0.04, bd); });
+    } else { const u = t - 9.6;
+      linha(partesDestaque(D.cta1, T, A), 1190, 84, 0.05, u);
+      const k0 = easeC((u - 0.2) / 0.4); if (k0 > 0) { x.save(); x.globalAlpha = k0; x.translate(540, 1355); const s = puloC((u - 0.2) / 0.5); x.scale(s, s); const meta = numSeg(D.cta2), de = numSeg(D.numero), cnt = meta && /^[\d.]+$/.test(D.cta2) ? fmtSeg(Math.round(de + (meta - de) * easeC((u - 0.2) / 1.1))) : D.cta2; numeroDourado(x, cnt, 0, 0, 180, -0.03); x.restore(); }
+      const k = easeC((u - 0.4) / 0.5);
+      if (k > 0) { const pr = 1 + 0.05 * Math.sin(u * 6); x.save(); x.translate(540, 1580); x.scale(k * pr, k * pr); const gg = x.createLinearGradient(-110, -110, 110, 110); gg.addColorStop(0, "#ffd23f"); gg.addColorStop(0.5, "#e8336d"); gg.addColorStop(1, "#7b3fe4"); x.lineWidth = 16; x.strokeStyle = gg; x.beginPath(); x.arc(0, 0, 110, 0, 7); x.stroke(); x.fillStyle = "#fff"; x.beginPath(); x.arc(0, 0, 94, 0, 7); x.fill(); if (edMarca) x.drawImage(edMarca, -75, -75, 150, 150); x.restore(); }
+      const at = D.arroba; if (at) pilula(at, 540, 1760, "#ffd23f", "#1d1d1f", 46, 0.8, u, -0.03);
+      if (!at) linha(partesDestaque(D.toque, C.suave, A), 1760, 50, 1.1, u);
+    }
+    canhaoConfete(x, t - 1.65, 150, "frente");
+    if (edMarca) x.drawImage(edMarca, 1080 - 170, 40, 130, 130); // selo no canto de cima
+  }
   function quadroSeguidores(x, t, CH, C, D, linha, adesivo, pilula, pm = 0) {
+    { const fs = fotoSegImg(CH); if (fs) { segComFoto(x, t, CH, C, D, linha, pilula, fs); return; } }
     canhaoConfete(x, t - 1.65, 150, "tras"); // a maioria cai por trás dos textos (até o fim do vídeo)
     const T = C.texto, A = C.d1, brilha = (bx, by, r, t0, u) => { const k = (u - t0) % 1.4; if (u < t0 || k > 0.7) return; const s = Math.sin(k / 0.7 * Math.PI); x.save(); x.translate(bx, by); x.scale(s, s); x.beginPath(); for (let i = 0; i < 8; i++) { const g = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * 0.28 : r; x.lineTo(Math.cos(g) * q, Math.sin(g) * q); } x.closePath(); x.fillStyle = "#ffffff"; x.shadowColor = "rgba(255,210,63,.9)"; x.shadowBlur = 18; x.fill(); x.restore(); };
     if (t < 3.2) {
@@ -9817,14 +9850,9 @@ Regras:
       linha([[D.palavra, A]], 1150, 124, 1.0, t);
       if (D.ic[0]) adesivo(D.ic[0], 270, 1420, 250, 1.3, t, -0.12); if (D.ic[1]) adesivo(D.ic[1], 810, 1410, 230, 1.45, t, 0.12);
       linha(partesDestaque(D.sub, C.suave, A), 1650, 62, 1.6, t);
-    } else if (t < 6.4) { const u = t - 3.2, foto = fotoSegImg(CH);
-      if (foto) { // a Miga comemorando: foto na tela toda, texto embaixo
-        x.save(); x.globalAlpha = easeC(u / 0.3); fotoCobrir(x, foto, 0, 0, 1080, 1920, 1 + 0.06 * Math.min(1, u / 3.2));
-        const g = x.createLinearGradient(0, 1150, 0, 1920); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.45, "rgba(0,0,0,.55)"); g.addColorStop(1, "rgba(0,0,0,.8)"); x.fillStyle = g; x.fillRect(0, 1150, 1080, 770); x.restore();
-        D.frase.forEach((s, i) => linha(partesDestaque(s, "#ffffff", "#ffd23f"), 1330 + i * 112, 92, 0.25 + i * 0.15, u));
-      } else {
+    } else if (t < 6.4) { const u = t - 3.2;
       D.frase.forEach((s, i) => linha(partesDestaque(s, T, A), 620 + i * 140, 112, 0.05 + i * 0.15, u));
-      if (D.icFrase) adesivo(D.icFrase, 540, 1350, 290, 0.7, u, -0.08); }
+      if (D.icFrase) adesivo(D.icFrase, 540, 1350, 290, 0.7, u, -0.08);
     } else if (t < 9.6) { const u = t - 6.4;
       linha(partesDestaque(D.lista, T, A), 560, 100, 0.05, u);
       const est = [["#e8336d", "#fff", false], ["#ffd23f", "#1d1d1f", true], ["#ffffff", "#1d1d1f", T !== "#ffffff"], ["#e8336d", "#fff", false]];
@@ -9835,7 +9863,7 @@ Regras:
       linha(partesDestaque(D.cta1, T, A), 470, 100, 0.05, u);
       const k0 = easeC((u - 0.2) / 0.4); if (k0 > 0) { x.save(); x.globalAlpha = k0; x.translate(540, 640); const s = puloC((u - 0.2) / 0.5); x.scale(s, s); const meta = numSeg(D.cta2), de = numSeg(D.numero), cnt = meta && /^[\d.]+$/.test(D.cta2) ? fmtSeg(Math.round(de + (meta - de) * easeC((u - 0.2) / 1.1))) : D.cta2; numeroDourado(x, cnt, 0, 0, 190, -0.03); x.restore(); }
       const k = easeC((u - 0.4) / 0.5);
-      if (k > 0) { const pr = 1 + 0.05 * Math.sin(u * 6); x.save(); x.translate(540, 1030); x.scale(k * pr, k * pr); const g = x.createLinearGradient(-170, -170, 170, 170); g.addColorStop(0, "#ffd23f"); g.addColorStop(0.5, "#e8336d"); g.addColorStop(1, "#7b3fe4"); x.lineWidth = 22; x.strokeStyle = g; x.beginPath(); x.arc(0, 0, 170, 0, 7); x.stroke(); x.fillStyle = "#fff"; x.beginPath(); x.arc(0, 0, 145, 0, 7); x.fill(); { const fm = fotoSegImg(CH); if (fm) { x.save(); x.beginPath(); x.arc(0, 0, 145, 0, 7); x.clip(); fotoCobrir(x, fm, -145, -145, 290, 290); x.restore(); } else if (edMarca) x.drawImage(edMarca, -115, -115, 230, 230); } x.restore(); }
+      if (k > 0) { const pr = 1 + 0.05 * Math.sin(u * 6); x.save(); x.translate(540, 1030); x.scale(k * pr, k * pr); const g = x.createLinearGradient(-170, -170, 170, 170); g.addColorStop(0, "#ffd23f"); g.addColorStop(0.5, "#e8336d"); g.addColorStop(1, "#7b3fe4"); x.lineWidth = 22; x.strokeStyle = g; x.beginPath(); x.arc(0, 0, 170, 0, 7); x.stroke(); x.fillStyle = "#fff"; x.beginPath(); x.arc(0, 0, 145, 0, 7); x.fill(); if (edMarca) x.drawImage(edMarca, -115, -115, 230, 230); x.restore(); }
       const at = D.arroba; if (at) pilula(at, 540, 1340, "#ffd23f", "#1d1d1f", 56, 0.8, u, -0.03);
       linha(partesDestaque(D.toque, C.suave, A), at ? 1490 : 1350, 54, 1.1, u);
     }
@@ -9891,7 +9919,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         <div class="pe-roupa ch-musica"><span><b>Música:</b> ${esc((NOMES_MUSICA[CH.musica] || [CH.musica])[0])}</span><button type="button" class="mus-play" data-ouvir="${CH.musica}" aria-label="Ouvir">${ICO_PLAY}</button><button type="button" class="btn btn--branco" id="chTrocarMus">Trocar</button></div>
         ${seg ? `<div class="seg-foto">
           <b class="ch-rot">Foto da Miga comemorando</b>
-          <p class="nota">Escolha a roupa, o fundo e a pose, copie o prompt e crie a imagem na IA anexando a foto da Miga. Depois anexe aqui: ela entra no meio do vídeo e no círculo do final.</p>
+          <p class="nota">Escolha a roupa, o fundo e a pose, copie o prompt e crie a imagem na IA anexando a foto da Miga. Depois anexe aqui: o vídeo inteiro passa a ser com ela, e os textos entram na parte de baixo.</p>
           <b class="ch-rot ch-rot--p">Roupa</b>${chips("data-seg-roupa", SEG_ROUPAS.map(([k, n]) => [k, n]), segOp(SEG_ROUPAS, CH.segRoupa)[0])}
           <b class="ch-rot ch-rot--p">Fundo</b>${chips("data-seg-fundo", SEG_FUNDOS.map(([k, n]) => [k, n]), segOp(SEG_FUNDOS, CH.segFundo)[0])}
           <b class="ch-rot ch-rot--p">Pose</b>${chips("data-seg-pose", SEG_POSES.map(([k, n]) => [k, n]), segOp(SEG_POSES, CH.segPose)[0])}
