@@ -254,3 +254,10 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Motor (`tocarTrilhaReal`): padrões de bateria com mais de 1 compasso (`Q()`), `rolo` (subida de caixa no 8º compasso), `tm` (surdos/tons para axé). Percussão std (pandeiro/chocalho/conga) carrega quando a música usa `sh`/`tb`/`cg`.
 - Leads de "caixinha" trocados: kalimba/marimba/onda quadrada → voz, piano, ep, serra, super.
 - Pendente: área "Projetos" (esboço https://claude.ai/artifact/CFp92MRbY2hqT7tSqaznor) aguardando aprovação.
+
+## v479 — Projetos e foto da Miga nos Seguidores
+- Início › Projetos (`canal "projeto"`, passos pjLista/pjNovo/pjRoteiro/pjFotos/pjAjustar/pjPronto/pjVideo). IndexedDB `miga-projetos` (store `p`). Limite 10. Estado `rascunho` | `final`.
+- Carrossel com a Miga: 1080×1350 (4:5), foto em cada tela (`lerFotoPj`, até 1700px), texto em Caixa / Faixa / No alto, cor da caixa (branco/rosa/creme/preto), altura do texto, enquadrar foto, selo. Cola o JSON da IA (mesmo formato `{legenda, telas}` via `lerRespostaCartas`). Botão "Prompt" por tela gera pedido de foto da Miga. Baixar (zip no PC, compartilhar no celular), copiar legenda.
+- Projeto de vídeo: guarda o vídeo (Blob) + capa + legenda.
+- Seguidores: escolhas Roupa/Fundo/Pose → `promptFotoSeg`; foto anexada (`miga_seg_foto` no localStorage) entra na tela 2 (tela cheia, texto embaixo) e no círculo do final. Música padrão "Mil seguidores".
+- Projetos NÃO entram na Cópia de segurança (fotos e vídeos pesados).
