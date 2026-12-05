@@ -9735,7 +9735,7 @@ Regras:
   function baseSeguidores(CH, at) {
     const numero = /^\d[\d.\s]*$/.test(String(CH.numero || "").trim()) ? fmtSeg(numSeg(CH.numero)) : String(CH.numero || "500").trim();
     return { etiqueta: "UHUUL, MIGAS!", t1: "Chegamos a", t2: "", numero, palavra: "SEGUIDORES", sub: "obrigada de *coração*",
-      frase: ["Obrigada por", "cada *curtida*", "e cada", "*comentário*"], lista: "Vem muito mais:", itens: ["Achadinhos", "Cupons", "Promoções", "Novidades"],
+      frase: ["Obrigada por", "cada *curtida*,", "*comentário*", "e cada *compra*"], lista: "Vem muito mais:", itens: ["Achadinhos", "Cupons", "Promoções", "Novidades"],
       cta1: metaSeguinte(CH.numero) ? "Rumo aos" : "Obrigada,", cta2: metaSeguinte(CH.numero) || "MIGAS!", toque: "compartilha com uma miga", arroba: at,
       ic: ["trofeu", "confete"], icFrase: "curtida", ic2: ["notificacao", "baloes"] };
   }
@@ -9857,7 +9857,7 @@ Regras:
   }
   function legendaSeguidores(CH) {
     const D = dadosChamada(CH), at = arroba(config.instagram) || "@migapromo.oficial";
-    return `🎉 ${D.numero} SEGUIDORES! 🎉\n\nMigas, chegamos a ${D.numero} e eu tô muito feliz! Obrigada por cada curtida, comentário e compartilhamento 💖\n\nAqui vai continuar tendo achadinhos, cupons e promoções com preço de amiga todo dia. ${/^[\d.]+$/.test(String(D.cta2)) ? `Bora juntas rumo aos ${D.cta2}! 🚀` : "Vocês são demais, obrigada por tudo! 🚀"}\n\nMarca aquela miga que ama uma promoção e chama ela pra seguir ${at} 👇\n\n#seguidores #obrigada #achadinhos #promoção #cupomdedesconto`;
+    return `🎉 ${D.numero} SEGUIDORES! 🎉\n\nMigas, chegamos a ${D.numero} e eu tô muito feliz! Obrigada por cada curtida, comentário, compartilhamento e por cada compra feita pelos meus links 💖\n\nAqui vai continuar tendo achadinhos, cupons e promoções com preço de amiga todo dia. ${/^[\d.]+$/.test(String(D.cta2)) ? `Bora juntas rumo aos ${D.cta2}! 🚀` : "Vocês são demais, obrigada por tudo! 🚀"}\n\nMarca aquela miga que ama uma promoção e chama ela pra seguir ${at} 👇\n\n#seguidores #obrigada #achadinhos #promoção #cupomdedesconto`;
   }
   const promptSeguidores = (assunto) => `Você vai escrever os textos de um Reels da Miga Promo (${arroba(config.instagram) || "@migapromo.oficial"}; perfil de achadinhos e promoções para mulheres, tom de amiga, alegre e direto, português do Brasil). O Reels comemora uma marca de seguidores e agradece as seguidoras.
 
@@ -9879,7 +9879,7 @@ Crie também:
 Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
 {"legenda": "Texto da legenda...\\n\\n#tag1 #tag2 #tag3 #tag4 #tag5",
  "numero": "500", "etiqueta": "UHUUL, MIGAS!", "linha1": "Chegamos a", "palavra": "SEGUIDORES", "frase_baixo": "obrigada de *coração*",
- "frase": ["Obrigada por", "cada *curtida*", "e cada", "*comentário*"],
+ "frase": ["Obrigada por", "cada *curtida*,", "*comentário*", "e cada *compra*"],
  "lista_titulo": "Vem muito mais:", "itens": ["Achadinhos", "Cupons", "Promoções", "Novidades"],
  "cta1": "Rumo aos", "cta2": "1.000", "toque": "compartilha com uma miga",
  "capa_esquerda": "trofeu", "capa_direita": "confete", "frase_figurinha": "curtida", "lista_esquerda": "notificacao", "lista_direita": "baloes"}`;
