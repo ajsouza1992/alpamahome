@@ -6964,7 +6964,7 @@
       [["ac", "cp"], ["ac2", "cp2"]].forEach(([k]) => { const n = AC_REAL[E[k]]; if (!n) return; E[k] = n; E.vol[k] = VOL_AC[n] * (k === "ac2" ? 0.8 : 1); });
     }); }
   Object.entries(window.MIGA_MUSICAS_ALIAS || {}).forEach(([v, n]) => { if (MUSICAS[n]) { MUSICAS[v] = MUSICAS[n]; NOMES_MUSICA[v] = NOMES_MUSICA[n]; } });
-  const ABAS_MUS = [["todas", "Todas"], ["minhas", "Minhas"], ...(window.MIGA_MUSICAS_GRUPOS || []), ["app", "Do app"]];
+  const ABAS_MUS = [["minhas", "Minhas"], ["todas", "Todas"], ...(window.MIGA_MUSICAS_GRUPOS || []), ["app", "Do app"]];
   const grupoMus = (k) => (/^meu_/.test(k) ? "minhas" : GRUPO_MUS[k] || "app");
   /* ---------- Minhas músicas: arquivos de música do seu celular, guardados no próprio app (IndexedDB) ---------- */
   const minhasMus = (() => {
@@ -7023,7 +7023,7 @@
     if (lista.previousElementSibling && lista.previousElementSibling.classList.contains("mus-abas")) lista.previousElementSibling.remove();
     const tem = new Set([...lista.querySelectorAll(".mus-linha [data-ouvir]")].map((b) => grupoMus(b.dataset.ouvir)));
     const abas = ABAS_MUS.filter(([k]) => k === "todas" || tem.has(k)); if (abas.length < 3) return;
-    const on = lista.querySelector(".mus-linha.on [data-ouvir]"), atual = on ? grupoMus(on.dataset.ouvir) : "todas";
+    const on = lista.querySelector(".mus-linha.on [data-ouvir]"), atual = tem.has("minhas") ? "minhas" : on ? grupoMus(on.dataset.ouvir) : "todas"; // as suas músicas do celular aparecem primeiro
     lista.insertAdjacentHTML("beforebegin", `<div class="mus-abas" role="tablist">${abas.map(([k, n]) => `<button type="button" data-mus-aba="${k}" class="${k === atual ? "on" : ""}">${esc(n)}</button>`).join("")}</div>`);
     filtrarAbaMus(lista, atual);
     const box = lista.previousElementSibling, b = box.querySelector(".on"); if (b) setTimeout(() => { box.scrollLeft = Math.max(0, b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2); }, 60);
@@ -9712,26 +9712,37 @@ Responda SOMENTE com o bloco abaixo, sem explicação:
   /* ===================== Tema pronto: "Seguidores" (comemorar uma marca de seguidores) ===================== */
   /* Foto da Miga comemorando: você escolhe roupa, fundo e pose, copia o prompt, cria a imagem na IA e anexa (ela entra no vídeo) */
   const SEG_ROUPAS = [["vestido", "Vestido de festa rosa", "um vestido de festa rosa, curto e elegante"], ["dourado", "Vestido dourado brilhante", "um vestido dourado com brilho"], ["blazer", "Blazer rosa", "um blazer rosa com top branco e calça branca"], ["preto", "Look preto chique", "um look preto chique, com blusa de cetim e calça de alfaiataria"], ["paete", "Saia de paetê", "um cropped branco com saia de paetê prateada"], ["casual", "Jeans e cropped", "uma calça jeans e um cropped rosa"], ["foto", "A mesma da imagem", "a mesma roupa da imagem anexada"]];
-  const SEG_FUNDOS = [["festa", "Festa elegante", "uma festa elegante, com luzinhas douradas desfocadas ao fundo"], ["estudio", "Estúdio rosa", "um estúdio rosa claro, limpo e iluminado"], ["palco", "Palco com luzes", "um palco com luzes douradas"], ["sala", "Sala aconchegante", "uma sala aconchegante e chique, com luzinhas"], ["cor", "Cor do vídeo", "um fundo liso na cor {cor}"]];
+  const SEG_FUNDOS = [["cor", "Liso na cor do vídeo", "um fundo de estúdio liso na cor {cor}"], ["festa", "Festa elegante", "uma festa elegante, com luzinhas douradas desfocadas ao fundo, em tons da cor {cor}"], ["palco", "Palco com luzes", "um palco com luzes douradas, com o fundo em tons da cor {cor}"], ["sala", "Sala aconchegante", "uma sala aconchegante e chique, com luzinhas, em tons da cor {cor}"]];
+  /** Código da cor do fundo do vídeo (#rrggbb), para a IA acertar o tom */
+  function hexCor(c) { try { const x = document.createElement("canvas").getContext("2d"); x.fillStyle = "#000"; x.fillStyle = c; return x.fillStyle; } catch (e) { return c; } }
   /** O que o app joga no vídeo (a imagem da IA vem sem nada disso, para não repetir) */
   const SEG_EFEITOS = [["confete", "Confete"], ["bexigas", "Bexigas"], ["nada", "Nenhum"]];
   const SEG_POSES = [["bracos", "Braços pra cima", "comemorando com os braços para cima e um sorriso enorme"], ["beijo", "Mandando beijo", "mandando um beijo para a câmera, feliz"], ["brinde", "Brindando", "brindando com uma taça, feliz"], ["pulo", "Pulando", "dando um pulinho de alegria"], ["celular", "Com o celular", "segurando o celular com carinho e sorrindo, emocionada"], ["coracao", "Coração com as mãos", "fazendo um coração com as mãos e sorrindo"]];
   const segOp = (l, k) => l.find((o) => o[0] === k) || l[0];
   function promptFotoSeg(CH) {
-    const r = segOp(SEG_ROUPAS, CH.segRoupa), f = segOp(SEG_FUNDOS, CH.segFundo), p = segOp(SEG_POSES, CH.segPose), cor = ((CORES_CHAMADA[CH.cor] || {}).nome || "rosa").toLowerCase();
+    const r = segOp(SEG_ROUPAS, CH.segRoupa), f = segOp(SEG_FUNDOS, CH.segFundo), p = segOp(SEG_POSES, CH.segPose), C = CORES_CHAMADA_P[CH.cor] || CORES_CHAMADA.rose, hex = hexCor(C.fundo).toUpperCase(), cor = `${C.nome === "Cor própria" ? "" : C.nome.toLowerCase() + " "}${hex}`.trim();
     return `Crie uma imagem da personagem da imagem anexada (mesmo rosto, cabelo e jeito), usando ${r[2]}, em ${f[2].replace("{cor}", cor)}, ${p[2]}.
 
 Regras:
 - Imagem vertical 9:16, estilo igual ao da personagem anexada.
-- Ela fica na parte de cima, do quadril para cima. O terço de baixo da imagem deve ser só o fundo, liso e limpo (vai receber os textos do vídeo).
+- Cor do fundo: ${hex}. Use exatamente esse código de cor no fundo.
+- Ela centralizada, de corpo inteiro ou dos joelhos para cima, com o rosto na parte de cima da imagem.
 - Clima de comemoração e alegria, luz bonita.
 - Sem confete, serpentina, bexigas ou balões (o vídeo coloca depois).
 - Sem nenhum texto, letra, número ou logo na imagem.`;
   }
   function fotoSegLer() { try { return localStorage.getItem("miga_seg_foto") || ""; } catch (e) { return ""; } }
   function fotoSegImg(CH) { if (!CH.fotoSrc) return null; if (!CH.fotoIm || CH.fotoIm.dataset.src !== CH.fotoSrc.slice(-40)) { const i = new Image(); i.dataset.src = CH.fotoSrc.slice(-40); i.src = CH.fotoSrc; CH.fotoIm = i; } return CH.fotoIm.complete && CH.fotoIm.naturalWidth ? CH.fotoIm : null; }
+  /** Versão bem desfocada da foto (reduz e amplia: funciona em todo navegador, até no iPhone) */
+  function fotoDesfocada(im) {
+    if (im.__bl) return im.__bl; const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    let c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w / 8)); c.height = Math.max(1, Math.round(h / 8)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    const d = document.createElement("canvas"); d.width = Math.max(1, Math.round(w / 28)); d.height = Math.max(1, Math.round(h / 28)); d.getContext("2d").drawImage(c, 0, 0, d.width, d.height);
+    c = document.createElement("canvas"); c.width = Math.round(w / 4); c.height = Math.round(h / 4); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(d, 0, 0, c.width, c.height);
+    return (im.__bl = c);
+  }
   /** Foto cobrindo a área (corta as sobras), com um zoom leve */
-  function fotoCobrir(x, im, X, Y, W, H, z = 1, ay = 0.3) { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z, w = im.naturalWidth * k, h = im.naturalHeight * k; x.drawImage(im, X + (W - w) / 2, Y + (H - h) * ay, w, h); }
+  function fotoCobrir(x, im, X, Y, W, H, z = 1, ay = 0.3) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.max(W / iw, H / ih) * z, w = iw * k, h = ih * k; x.drawImage(im, X + (W - w) / 2, Y + (H - h) * ay, w, h); }
   const numSeg = (v) => { const n = parseInt(String(v || "").replace(/\D/g, ""), 10); return isFinite(n) ? n : 0; };
   const fmtSeg = (n) => n.toLocaleString("pt-BR");
   function metaSeguinte(v) { const n = numSeg(v); const m = [100, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 250000, 500000, 1000000].find((k) => k > n); return m ? fmtSeg(m) : ""; }
@@ -9751,7 +9762,7 @@ Regras:
         const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 0.7; g.gain.value = 0.9; s.connect(f).connect(g).connect(dest); s.start(t);
         [1568, 2093, 2637].forEach((fr, i) => tic(t + 0.05 + i * 0.07, fr, 0.12)); };
       const conta = (ini, fim) => { for (let k = 0, tt = ini; tt < fim; k++, tt += 0.075) tic(t0 + tt, 520 + k * 38); };
-      conta(0.4, 1.6); if (CH.segEfeito !== "nada") estouro(t0 + 1.65);
+      conta(0.4, 1.6); if (CH.segEfeito !== "nada" && !CH.fotoSrc) estouro(t0 + 1.65);
       const D = dadosChamada(CH); if (/^[\d.]+$/.test(String(D.cta2))) conta(9.85, 10.9);
     } catch (e) { /* sem efeitos */ }
   }
@@ -9767,27 +9778,38 @@ Regras:
     for (let i = 0; i < qtd; i++) { const ang = (i / qtd) * Math.PI * 2 + i * 0.37, v = 700 + (i * 53) % 600, px = cx + Math.cos(ang) * v * u, py = cy + Math.sin(ang) * v * u + 900 * u * u;
       x.save(); x.globalAlpha = Math.max(0, 1 - u / 2.2); x.translate(px, py); x.rotate(u * 9 + i); x.fillStyle = cores[i % cores.length]; if (i % 3 === 0) { x.beginPath(); x.arc(0, 0, 12, 0, 7); x.fill(); } else x.fillRect(-18, -8, 36, 16); x.restore(); }
   }
-  /** Bexigas subindo do pé da tela, balançando (as primeiras saem juntas na hora do número) */
-  function bexigasSubindo(x, u, camada = "", foto = false) {
-    if (u < 0) return; const cores = ["#e8336d", "#ffd23f", "#ffffff", "#f59ab8", "#c9a227", "#ff7aa8"];
-    for (let i = 0; i < 34; i++) {
-      const frente = i % 4 === 1; if ((camada === "frente" && !frente) || (camada === "tras" && frente)) continue;
-      const k = u - (i < 10 ? i * 0.09 : 0.9 + (i - 10) * 0.42); if (k < 0) continue;
-      const r = (frente ? 62 : 46) + ((i * 29) % 30), vel = 300 + ((i * 37) % 160), py = 2100 - k * vel; if (py < -r * 4) continue;
-      const base = foto ? (i % 2 ? 30 + (i * 53) % 230 : 820 + (i * 53) % 230) : 40 + (i * 211) % 1000, px = base + Math.sin(k * 1.4 + i) * 30;
-      x.save(); x.translate(px, py); x.rotate(Math.sin(k * 1.1 + i) * 0.12); x.globalAlpha = frente ? 1 : 0.85;
-      x.strokeStyle = "rgba(60,40,50,.35)"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, r * 1.25); for (let q = 1; q <= 6; q++) x.lineTo(Math.sin(q * 1.3 + k * 3) * 10, r * 1.25 + q * 26); x.stroke();
-      const c = cores[i % cores.length], g = x.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.1, 0, 0, r * 1.3); g.addColorStop(0, "#ffffff"); g.addColorStop(0.25, c); g.addColorStop(1, c === "#ffffff" ? "#d9d2d6" : c);
-      x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, r, r * 1.2, 0, 0, 7); x.fill();
-      x.fillStyle = c === "#ffffff" ? "#d9d2d6" : c; x.beginPath(); x.moveTo(-9, r * 1.28); x.lineTo(9, r * 1.28); x.lineTo(0, r * 1.15); x.closePath(); x.fill();
-      x.fillStyle = "rgba(255,255,255,.5)"; x.beginPath(); x.ellipse(-r * 0.4, -r * 0.5, r * 0.16, r * 0.3, -0.5, 0, 7); x.fill(); x.restore();
+  /** Bexigas de festa subindo devagar, brilhantes, com fitinha (ficam atrás dos textos) */
+  function bexigasSubindo(x, u) {
+    if (u < 0) return; const cores = [["#f06a93", "#b8204f"], ["#ffd76a", "#c48e12"], ["#ffffff", "#cfc3c8"], ["#f7a8c0", "#d0587e"], ["#e8c27a", "#a8771f"]];
+    for (let i = 0; i < 16; i++) {
+      const k = u - (i < 6 ? i * 0.18 : 1.1 + (i - 6) * 0.75); if (k < 0) continue;
+      const r = 70 + ((i * 37) % 45), vel = 170 + ((i * 53) % 90), py = 1920 + r * 1.3 - k * vel; if (py < -r * 4) continue;
+      const px = 90 + ((i * 397) % 900) + Math.sin(k * 0.9 + i * 1.7) * 26, [c1, c2] = cores[i % cores.length];
+      x.save(); x.translate(px, py); x.rotate(Math.sin(k * 0.8 + i) * 0.08);
+      x.strokeStyle = "rgba(255,255,255,.85)"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(0, r * 1.22); x.bezierCurveTo(-18, r * 1.22 + 90, 18, r * 1.22 + 170, Math.sin(k * 2 + i) * 14, r * 1.22 + 260); x.stroke();
+      x.fillStyle = c2; x.beginPath(); x.moveTo(-10, r * 1.24); x.lineTo(10, r * 1.24); x.lineTo(0, r * 1.12); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(0, -r * 1.12); x.bezierCurveTo(r * 1.05, -r * 1.12, r * 1.05, r * 0.55, 0, r * 1.15); x.bezierCurveTo(-r * 1.05, r * 0.55, -r * 1.05, -r * 1.12, 0, -r * 1.12); x.closePath();
+      const g = x.createRadialGradient(-r * 0.3, -r * 0.45, r * 0.05, 0, 0, r * 1.2); g.addColorStop(0, c1 === "#ffffff" ? "#ffffff" : "#fff6f8"); g.addColorStop(0.28, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fill();
+      x.globalAlpha = 0.75; x.fillStyle = "#ffffff"; x.beginPath(); x.ellipse(-r * 0.38, -r * 0.5, r * 0.13, r * 0.26, -0.45, 0, 7); x.fill(); x.restore();
     }
   }
-  /** Efeito escolhido (confete, bexigas ou nenhum). Com a foto, nada passa pelo rosto e pelo corpo dela. */
-  function efeitoSeg(x, u, CH, camada, foto = false) {
-    const ef = CH.segEfeito || "confete"; if (ef === "nada") return;
-    if (ef === "bexigas") return bexigasSubindo(x, u, camada, foto);
-    canhaoConfete(x, u, 150, camada, foto);
+  /** Chuva de confete caindo do alto, leve e balançando, que continua de uma tela para a outra */
+  function chuvaConfete(x, u, camada = "") {
+    if (u < 0) return; const cores = ["#e8336d", "#ffd23f", "#ffffff", "#f59ab8", "#e0b44c", "#ff8fb1", "#4f7cff"];
+    for (let i = 0; i < 170; i++) {
+      const frente = i % 5 === 2; if ((camada === "frente" && !frente) || (camada === "tras" && frente)) continue;
+      const r1 = ((i * 97) % 101) / 101, r2 = ((i * 53) % 89) / 89, d = r1 * 1.4 + (i % 3) * 0.25, k = u - d; if (k < 0) continue;
+      const v = 190 + 170 * r2, py = -40 + ((k * v) % 2000); const px = ((i * 211) % 1100) - 10 + Math.sin(k * (1.3 + r2 * 1.8) + i) * (30 + 30 * r1);
+      const tam = (frente ? 1.25 : 0.75 + 0.4 * r2);
+      x.save(); x.translate(px, py); x.rotate(k * (1.5 + r1 * 2.5) + i); x.scale(tam, tam * Math.cos(k * (3 + r2 * 4) + i)); x.globalAlpha = frente ? 1 : 0.9; x.fillStyle = cores[i % cores.length];
+      if (i % 4 === 0) { x.beginPath(); x.arc(0, 0, 9, 0, 7); x.fill(); } else x.fillRect(-14, -6, 28, 12); x.restore();
+    }
+  }
+  /** Efeito escolhido (confete, bexigas ou nenhum). Com a foto ele só começa no fim da primeira tela, caindo do alto, e segue na segunda. */
+  function efeitoSeg(x, t, CH, camada, foto = false) {
+    const ef = CH.segEfeito || "confete"; if (ef === "nada") return; const u = t - (foto ? 2.5 : 1.65);
+    if (ef === "bexigas") { if (camada === "tras") bexigasSubindo(x, u); return; }
+    chuvaConfete(x, u, camada);
   }
   /** Canhão de confete: estoura dos dois cantos de baixo, cruza a tela subindo e cai leve, bem espalhado */
   function canhaoConfete(x, u, qtd = 140, camada = "", foto = false) {
@@ -9831,9 +9853,12 @@ Regras:
   /** Seguidores com a foto da Miga: na primeira tela ela aparece comemorando (em cima) e o número de seguidores entra embaixo, que vira a cor do vídeo. As outras telas seguem só com texto. */
   function segComFoto(x, t, CH, C, D, linha, pilula, foto) {
     const T = C.texto, A = C.d1;
-    x.save(); fotoCobrir(x, foto, 0, 0, 1080, 1920, 1 + 0.05 * Math.min(1, t / 3.2), 0.1);
-    x.fillStyle = C.fundo; for (let q = 0; q < 35; q++) { x.globalAlpha = Math.pow((q + 1) / 35, 1.6); x.fillRect(0, 980 + q * 10, 1080, 10); } x.globalAlpha = 1; x.fillRect(0, 1330, 1080, 600); x.restore(); // a parte de baixo da foto vira a cor do vídeo
-    efeitoSeg(x, t - 1.65, CH, "tras", true);
+    const z = 1 + 0.05 * Math.min(1, t / 3.2), bl = fotoDesfocada(foto);
+    x.save(); fotoCobrir(x, foto, 0, 0, 1080, 1920, z, 0.1);
+    // embaixo, onde entram os textos: a própria foto desfocada e puxada para a cor do vídeo
+    for (let q = 0; q < 30; q++) { const y0 = 900 + q * 10; x.save(); x.beginPath(); x.rect(0, y0, 1080, q === 29 ? 1920 : 10); x.clip(); x.globalAlpha = Math.min(1, (q + 1) / 30); fotoCobrir(x, bl, 0, 0, 1080, 1920, z, 0.1); x.restore(); }
+    x.fillStyle = C.fundo; for (let q = 0; q < 30; q++) { x.globalAlpha = 0.62 * Math.pow((q + 1) / 30, 1.3); x.fillRect(0, 960 + q * 10, 1080, 10); } x.globalAlpha = 0.62; x.fillRect(0, 1260, 1080, 660); x.restore();
+    efeitoSeg(x, t, CH, "tras", true);
     if (t < 3.2) {
       if (D.etiqueta) pilula(D.etiqueta, 540, 1185, "#ffd23f", "#1d1d1f", 42, 0.05, t, -0.04);
       linha(partesDestaque(D.t1, T, A), 1305, 80, 0.2, t);
@@ -9844,13 +9869,13 @@ Regras:
       linha([[D.palavra, A]], 1655, 100, 1.0, t);
       linha(partesDestaque(D.sub, C.suave, A), 1775, 54, 1.6, t);
     }
-    efeitoSeg(x, t - 1.65, CH, "frente", true);
+    efeitoSeg(x, t, CH, "frente", true);
     if (edMarca) x.drawImage(edMarca, 1080 - 170, 40, 130, 130); // selo no canto de cima
   }
   function quadroSeguidores(x, t, CH, C, D, linha, adesivo, pilula, pm = 0) {
     { const fs = t < 3.2 && fotoSegImg(CH); if (fs) { segComFoto(x, t, CH, C, D, linha, pilula, fs); return; } }
-    const tc = t - 1.65, comFoto = !!fotoSegImg(CH);
-    efeitoSeg(x, tc, CH, "tras", comFoto && t < 3.5); // a maioria cai por trás dos textos (até o fim do vídeo)
+    const comFoto = !!fotoSegImg(CH);
+    efeitoSeg(x, t, CH, "tras", comFoto); // a maioria cai por trás dos textos (até o fim do vídeo)
     const T = C.texto, A = C.d1, brilha = (bx, by, r, t0, u) => { const k = (u - t0) % 1.4; if (u < t0 || k > 0.7) return; const s = Math.sin(k / 0.7 * Math.PI); x.save(); x.translate(bx, by); x.scale(s, s); x.beginPath(); for (let i = 0; i < 8; i++) { const g = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * 0.28 : r; x.lineTo(Math.cos(g) * q, Math.sin(g) * q); } x.closePath(); x.fillStyle = "#ffffff"; x.shadowColor = "rgba(255,210,63,.9)"; x.shadowBlur = 18; x.fill(); x.restore(); };
     if (t < 3.2) {
  // estouro de confete só quando bate o número
@@ -9881,7 +9906,7 @@ Regras:
       const at = D.arroba; if (at) pilula(at, 540, 1340, "#ffd23f", "#1d1d1f", 56, 0.8, u, -0.03);
       linha(partesDestaque(D.toque, C.suave, A), at ? 1490 : 1350, 54, 1.1, u);
     }
-    efeitoSeg(x, tc, CH, "frente", comFoto && t < 3.5); // poucos passam pela frente do texto
+    efeitoSeg(x, t, CH, "frente", comFoto); // poucos passam pela frente do texto
   }
   function legendaSeguidores(CH) {
     const D = dadosChamada(CH), at = arroba(config.instagram) || "@migapromo.oficial";
@@ -9934,7 +9959,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         <div class="pe-roupa ch-musica"><span><b>Música:</b> ${esc((NOMES_MUSICA[CH.musica] || [CH.musica])[0])}</span><button type="button" class="mus-play" data-ouvir="${CH.musica}" aria-label="Ouvir">${ICO_PLAY}</button><button type="button" class="btn btn--branco" id="chTrocarMus">Trocar</button></div>
         ${seg ? `<div class="seg-foto">
           <b class="ch-rot">Foto da Miga comemorando</b>
-          <p class="nota">Escolha a roupa, o fundo e a pose, copie o prompt e crie a imagem na IA anexando a foto da Miga. O prompt pede a imagem sem confete e sem bexigas: o efeito quem coloca é o vídeo (escolha lá em cima). Depois anexe aqui: ela aparece na primeira tela, com o número de seguidores embaixo.</p>
+          <p class="nota">Escolha a roupa, o fundo e a pose, copie o prompt e crie a imagem na IA anexando a foto da Miga. O prompt já leva o código da cor do vídeo e pede a imagem sem confete e sem bexigas: o efeito quem coloca é o vídeo (escolha lá em cima). Depois anexe aqui: ela aparece na primeira tela e o app desfoca a parte de baixo para o número de seguidores.</p>
           <b class="ch-rot ch-rot--p">Roupa</b>${chips("data-seg-roupa", SEG_ROUPAS.map(([k, n]) => [k, n]), segOp(SEG_ROUPAS, CH.segRoupa)[0])}
           <b class="ch-rot ch-rot--p">Fundo</b>${chips("data-seg-fundo", SEG_FUNDOS.map(([k, n]) => [k, n]), segOp(SEG_FUNDOS, CH.segFundo)[0])}
           <b class="ch-rot ch-rot--p">Pose</b>${chips("data-seg-pose", SEG_POSES.map(([k, n]) => [k, n]), segOp(SEG_POSES, CH.segPose)[0])}

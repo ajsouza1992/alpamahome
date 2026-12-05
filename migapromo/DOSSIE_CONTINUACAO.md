@@ -270,3 +270,4 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - v482: Seguidores com foto: sem confete do app por cima da foto; o confete estoura só na 2ª tela.
 - v483: Seguidores agradece também as compras (tela 2 e legenda).
 - v484: Seguidores: prompt sem confete/bexigas; novo chip Efeito (Confete/Bexigas/Nenhum) feito pelo app, desviando do corpo dela na tela com foto.
+- v485: Seguidores: chuva de confete que cai no fim da tela 1 e segue na 2; bexigas novas; foto inteira com desfoque embaixo feito pelo app; prompt com código hex da cor e sem espaço vazio; Minhas músicas primeiro (aba abre nelas).
