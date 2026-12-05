@@ -9806,8 +9806,7 @@ Regras:
   function segComFoto(x, t, CH, C, D, linha, pilula, foto) {
     const T = C.texto, A = C.d1;
     x.save(); fotoCobrir(x, foto, 0, 0, 1080, 1920, 1 + 0.05 * Math.min(1, t / 3.2), 0.1);
-    x.fillStyle = C.fundo; for (let q = 0; q < 35; q++) { x.globalAlpha = Math.pow((q + 1) / 35, 1.6); x.fillRect(0, 980 + q * 10, 1080, 10); } x.globalAlpha = 1; x.fillRect(0, 1330, 1080, 600); x.restore(); // a parte de baixo da foto vira a cor do vídeo
-    canhaoConfete(x, t - 1.65, 150, "tras");
+    x.fillStyle = C.fundo; for (let q = 0; q < 35; q++) { x.globalAlpha = Math.pow((q + 1) / 35, 1.6); x.fillRect(0, 980 + q * 10, 1080, 10); } x.globalAlpha = 1; x.fillRect(0, 1330, 1080, 600); x.restore(); // a parte de baixo da foto vira a cor do vídeo (sem confete por cima: a foto já tem o dela)
     if (t < 3.2) {
       if (D.etiqueta) pilula(D.etiqueta, 540, 1185, "#ffd23f", "#1d1d1f", 42, 0.05, t, -0.04);
       linha(partesDestaque(D.t1, T, A), 1305, 80, 0.2, t);
@@ -9818,12 +9817,12 @@ Regras:
       linha([[D.palavra, A]], 1655, 100, 1.0, t);
       linha(partesDestaque(D.sub, C.suave, A), 1775, 54, 1.6, t);
     }
-    canhaoConfete(x, t - 1.65, 150, "frente");
     if (edMarca) x.drawImage(edMarca, 1080 - 170, 40, 130, 130); // selo no canto de cima
   }
   function quadroSeguidores(x, t, CH, C, D, linha, adesivo, pilula, pm = 0) {
     { const fs = t < 3.2 && fotoSegImg(CH); if (fs) { segComFoto(x, t, CH, C, D, linha, pilula, fs); return; } }
-    canhaoConfete(x, t - 1.65, 150, "tras"); // a maioria cai por trás dos textos (até o fim do vídeo)
+    const tc = fotoSegImg(CH) ? t - 3.2 : t - 1.65; // com a foto, o confete só estoura na 2ª tela (a foto já tem o dela)
+    canhaoConfete(x, tc, 150, "tras"); // a maioria cai por trás dos textos (até o fim do vídeo)
     const T = C.texto, A = C.d1, brilha = (bx, by, r, t0, u) => { const k = (u - t0) % 1.4; if (u < t0 || k > 0.7) return; const s = Math.sin(k / 0.7 * Math.PI); x.save(); x.translate(bx, by); x.scale(s, s); x.beginPath(); for (let i = 0; i < 8; i++) { const g = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * 0.28 : r; x.lineTo(Math.cos(g) * q, Math.sin(g) * q); } x.closePath(); x.fillStyle = "#ffffff"; x.shadowColor = "rgba(255,210,63,.9)"; x.shadowBlur = 18; x.fill(); x.restore(); };
     if (t < 3.2) {
  // estouro de confete só quando bate o número
@@ -9854,7 +9853,7 @@ Regras:
       const at = D.arroba; if (at) pilula(at, 540, 1340, "#ffd23f", "#1d1d1f", 56, 0.8, u, -0.03);
       linha(partesDestaque(D.toque, C.suave, A), at ? 1490 : 1350, 54, 1.1, u);
     }
-    canhaoConfete(x, t - 1.65, 150, "frente"); // poucos passam pela frente do texto
+    canhaoConfete(x, tc, 150, "frente"); // poucos passam pela frente do texto
   }
   function legendaSeguidores(CH) {
     const D = dadosChamada(CH), at = arroba(config.instagram) || "@migapromo.oficial";

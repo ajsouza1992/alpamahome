@@ -267,3 +267,4 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Seguidores com foto (`segComFoto`): a foto da Miga fica no vídeo inteiro, parte de baixo vira a cor do vídeo e recebe os textos; círculo do final = logo da Miga; selo no canto de cima. Prompt pede o terço de baixo livre.
 - Usuária ainda NÃO aprovou as músicas ("batida de teclado eletrônico").
 - v481: foto da Miga só na tela 1 dos Seguidores; telas 2-4 voltam a ser só texto.
+- v482: Seguidores com foto: sem confete do app por cima da foto; o confete estoura só na 2ª tela.
