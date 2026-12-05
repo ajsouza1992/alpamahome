@@ -5891,7 +5891,7 @@
   }
 
   /* =========== Músicas com instrumentos de verdade (amostras gravadas do GeneralUser GS, uso livre) =========== */
-  const RAIZES = { piano: [48, 54, 60, 66, 72, 78], ep: [48, 54, 60, 66, 72], metais: [54, 60, 66, 72], synbrass: [48, 54, 60, 66, 72], cordas: [48, 55, 62, 69, 76],
+  const RAIZES = { violino: [55, 62, 69, 76, 83], violao: [48, 54, 60, 66, 72, 78], guitarra: [48, 54, 60, 66, 72], sax: [54, 60, 66, 72, 78], cello: [36, 43, 50, 57], piano: [48, 54, 60, 66, 72, 78], ep: [48, 54, 60, 66, 72], metais: [54, 60, 66, 72], synbrass: [48, 54, 60, 66, 72], cordas: [48, 55, 62, 69, 76],
     pad: [48, 55, 62, 69], poly: [48, 55, 62, 69], serra: [60, 66, 72, 78, 84], quadrada: [60, 66, 72, 78, 84], baixo: [28, 33, 38, 43, 48], slap: [28, 33, 38, 43, 48],
     synbaixo: [28, 33, 38, 43, 48], synbaixo2: [28, 33, 38, 43, 48], orq: [60], glock: [72, 79, 84, 91], orgao: [48, 55, 62, 69], wah: [52, 59, 64],
     kalimba: [60, 67, 72, 79], marimba: [60, 67, 72, 79], voz: [60, 67, 72], coro: [55, 62, 69] };
@@ -6954,6 +6954,15 @@
     NOMES_MUSICA[m.id] = [m.nome, m.desc]; GRUPO_MUS[m.id] = m.grupo; if (!LISTA_MUSICAS.includes(m.id)) LISTA_MUSICAS.unshift(m.id);
   });
   Object.entries(window.MIGA_BATIDAS || {}).forEach(([id, o]) => { const k = MUSICAS["nv_" + id] ? "nv_" + id : MUSICAS[id] ? id : null; if (k) Object.assign(MUSICAS[k], o); }); // cada música com a sua própria batida
+  /* Instrumentos de verdade no lugar dos sons de sintetizador (flautinha, sanfoninha, "joguinho"):
+     melodia → violino, sax, guitarra, violão ou piano; acordes → piano, cordas ou metais. */
+  { const LD_REAL = { super: "violino", serra: "sax", quadrada: "guitarra", orgao: "violao", voz: "sax", coro: "violino", glock: "piano", kalimba: "piano", marimba: "piano", apito: "sax", poly: "violino", pad: "violino", synbrass: "metais" };
+    const AC_REAL = { super: "piano", synbrass: "metais", pad: "cordas", poly: "cordas", orgao: "piano", coro: "cordas", marimba: "piano", kalimba: "piano", glock: "piano", voz: "cordas", serra: "cordas", quadrada: "piano" };
+    const VOL_LD = { violino: 0.24, sax: 0.3, guitarra: 0.34, violao: 0.42, piano: 0.34, metais: 0.3 }, VOL_AC = { piano: 0.22, cordas: 0.15, metais: 0.22 };
+    new Set(Object.values(MUSICAS)).forEach((E) => { if (!E || !E.real || E.instReal) return; E.instReal = true; E.vol = { ...(E.vol || {}) };
+      [["ld", 1], ["ld2", 0.75], ["ld3", 0.7]].forEach(([k, f]) => { const L = E[k], n = L && LD_REAL[L.inst]; if (!n) return; E[k] = { ...L, inst: n, vol: VOL_LD[n] * f }; delete E.vol[k]; });
+      [["ac", "cp"], ["ac2", "cp2"]].forEach(([k]) => { const n = AC_REAL[E[k]]; if (!n) return; E[k] = n; E.vol[k] = VOL_AC[n] * (k === "ac2" ? 0.8 : 1); });
+    }); }
   Object.entries(window.MIGA_MUSICAS_ALIAS || {}).forEach(([v, n]) => { if (MUSICAS[n]) { MUSICAS[v] = MUSICAS[n]; NOMES_MUSICA[v] = NOMES_MUSICA[n]; } });
   const ABAS_MUS = [["todas", "Todas"], ["minhas", "Minhas"], ...(window.MIGA_MUSICAS_GRUPOS || []), ["app", "Do app"]];
   const grupoMus = (k) => (/^meu_/.test(k) ? "minhas" : GRUPO_MUS[k] || "app");
