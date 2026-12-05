@@ -9762,7 +9762,7 @@ Regras:
         const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 0.7; g.gain.value = 0.9; s.connect(f).connect(g).connect(dest); s.start(t);
         [1568, 2093, 2637].forEach((fr, i) => tic(t + 0.05 + i * 0.07, fr, 0.12)); };
       const conta = (ini, fim) => { for (let k = 0, tt = ini; tt < fim; k++, tt += 0.075) tic(t0 + tt, 520 + k * 38); };
-      conta(0.4, 1.6); if (CH.segEfeito !== "nada" && !CH.fotoSrc) estouro(t0 + 1.65);
+      conta(0.4, 1.6); if ((CH.segEfeito || "confete") === "confete") estouro(t0 + 1.65);
       const D = dadosChamada(CH); if (/^[\d.]+$/.test(String(D.cta2))) conta(9.85, 10.9);
     } catch (e) { /* sem efeitos */ }
   }
@@ -9781,10 +9781,11 @@ Regras:
   /** Bexigas de festa subindo devagar, brilhantes, com fitinha (ficam atrás dos textos) */
   function bexigasSubindo(x, u) {
     if (u < 0) return; const cores = [["#f06a93", "#b8204f"], ["#ffd76a", "#c48e12"], ["#ffffff", "#cfc3c8"], ["#f7a8c0", "#d0587e"], ["#e8c27a", "#a8771f"]];
-    for (let i = 0; i < 16; i++) {
-      const k = u - (i < 6 ? i * 0.18 : 1.1 + (i - 6) * 0.75); if (k < 0) continue;
-      const r = 70 + ((i * 37) % 45), vel = 170 + ((i * 53) % 90), py = 1920 + r * 1.3 - k * vel; if (py < -r * 4) continue;
-      const px = 90 + ((i * 397) % 900) + Math.sin(k * 0.9 + i * 1.7) * 26, [c1, c2] = cores[i % cores.length];
+    for (let i = 0; i < 20; i++) {
+      const k = u - (i < 10 ? i * 0.12 : 1.4 + (i - 10) * 0.7); if (k < 0) continue;
+      const r = 70 + ((i * 37) % 45), vel = (i < 10 ? 340 : 170) + ((i * 53) % 90), py = 1920 + r * 1.3 - k * vel; if (py < -r * 4) continue;
+      const base = i < 10 ? (i % 2 ? 70 + ((i * 61) % 220) : 790 + ((i * 61) % 220)) : 90 + ((i * 397) % 900); // a 1ª leva sobe pelos lados, sem cobrir o rosto
+      const px = base + Math.sin(k * 0.9 + i * 1.7) * 26, [c1, c2] = cores[i % cores.length];
       x.save(); x.translate(px, py); x.rotate(Math.sin(k * 0.8 + i) * 0.08);
       x.strokeStyle = "rgba(255,255,255,.85)"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(0, r * 1.22); x.bezierCurveTo(-18, r * 1.22 + 90, 18, r * 1.22 + 170, Math.sin(k * 2 + i) * 14, r * 1.22 + 260); x.stroke();
       x.fillStyle = c2; x.beginPath(); x.moveTo(-10, r * 1.24); x.lineTo(10, r * 1.24); x.lineTo(0, r * 1.12); x.closePath(); x.fill();
@@ -9793,23 +9794,11 @@ Regras:
       x.globalAlpha = 0.75; x.fillStyle = "#ffffff"; x.beginPath(); x.ellipse(-r * 0.38, -r * 0.5, r * 0.13, r * 0.26, -0.45, 0, 7); x.fill(); x.restore();
     }
   }
-  /** Chuva de confete caindo do alto, leve e balançando, que continua de uma tela para a outra */
-  function chuvaConfete(x, u, camada = "") {
-    if (u < 0) return; const cores = ["#e8336d", "#ffd23f", "#ffffff", "#f59ab8", "#e0b44c", "#ff8fb1", "#4f7cff"];
-    for (let i = 0; i < 170; i++) {
-      const frente = i % 5 === 2; if ((camada === "frente" && !frente) || (camada === "tras" && frente)) continue;
-      const r1 = ((i * 97) % 101) / 101, r2 = ((i * 53) % 89) / 89, d = r1 * 1.4 + (i % 3) * 0.25, k = u - d; if (k < 0) continue;
-      const v = 190 + 170 * r2, py = -40 + ((k * v) % 2000); const px = ((i * 211) % 1100) - 10 + Math.sin(k * (1.3 + r2 * 1.8) + i) * (30 + 30 * r1);
-      const tam = (frente ? 1.25 : 0.75 + 0.4 * r2);
-      x.save(); x.translate(px, py); x.rotate(k * (1.5 + r1 * 2.5) + i); x.scale(tam, tam * Math.cos(k * (3 + r2 * 4) + i)); x.globalAlpha = frente ? 1 : 0.9; x.fillStyle = cores[i % cores.length];
-      if (i % 4 === 0) { x.beginPath(); x.arc(0, 0, 9, 0, 7); x.fill(); } else x.fillRect(-14, -6, 28, 12); x.restore();
-    }
-  }
-  /** Efeito escolhido (confete, bexigas ou nenhum). Com a foto ele só começa no fim da primeira tela, caindo do alto, e segue na segunda. */
+  /** Efeito escolhido (confete, bexigas ou nenhum). Estoura quando o número bate, na primeira tela, e o que estourou vai caindo pelas outras telas. */
   function efeitoSeg(x, t, CH, camada, foto = false) {
-    const ef = CH.segEfeito || "confete"; if (ef === "nada") return; const u = t - (foto ? 2.5 : 1.65);
-    if (ef === "bexigas") { if (camada === "tras") bexigasSubindo(x, u); return; }
-    chuvaConfete(x, u, camada);
+    const ef = CH.segEfeito || "confete"; if (ef === "nada") return; const u = t - 1.65;
+    if (ef === "bexigas") { if (camada === "tras") bexigasSubindo(x, t - 0.6); return; } // as bexigas já sobem durante a primeira tela
+    canhaoConfete(x, u, 150, camada, foto && t < 3.2);
   }
   /** Canhão de confete: estoura dos dois cantos de baixo, cruza a tela subindo e cai leve, bem espalhado */
   function canhaoConfete(x, u, qtd = 140, camada = "", foto = false) {
@@ -9825,7 +9814,7 @@ Regras:
       if (u <= ta) { px = ox + vx * u; py = oy - vy * u + 0.5 * g * u * u; }
       else { const d = u - ta, vt = 120 + 140 * r1; px = alvoX + (esq ? 1 : -1) * 60 * d + Math.sin(d * (1.6 + r2 * 2.5) + i) * (50 + 40 * r3); py = apexY + vt * d; } // caindo leve, balançando
       if (py > 1990 || px < -40 || px > 1120) continue;
-      if (foto && Math.pow((px - 540) / 330, 2) + Math.pow((py - 560) / 520, 2) < 1) continue; // passa "por trás" dela
+      if (foto && Math.pow((px - 540) / 200, 2) + Math.pow((py - 560) / 230, 2) < 1) continue; // não passa pelo rosto dela
       x.save(); x.translate(px, py); x.globalAlpha = frente ? 1 : 0.55 + 0.35 * prof; x.rotate(u * (3 + r3 * 5) + i); x.scale(prof, prof * Math.cos(u * 5 + i)); x.fillStyle = cores[i % cores.length];
       if (i % 3 === 0) { x.beginPath(); x.arc(0, 0, 10, 0, 7); x.fill(); } else x.fillRect(-15, -6, 30, 12); x.restore();
     }
