@@ -42,14 +42,14 @@
     ld: L("piano", "D5:2 F5:2 A5:2 D5:2 F5:2 A5:2 D6:2 A5:2 | D5:2 F5:2 A5:2 D5:2 F5:2 A5:2 E5:4 | D5:2 F5:2 Bb5:2 D5:2 F5:2 Bb5:2 D6:2 Bb5:2 | C#5:2 E5:2 A5:2 C#5:2 E5:2 A5:2 E5:4", { vol: 0.32 }) });
 
   /* ================= Suspense ================= */
-  S("gruta", "Na Gruta do Rei da Montanha", "Grieg · suspense que acelera", "suspense", { ...SEM, prato: true, bpm: 128, kit: "room", k: "x...x...x...x...", b: "x...x...x...x...", bx: "baixo", vol: { k: 0.6, ld: 0.34 }, ...H("Bm F# Bm D"),
+  S("gruta", "Na Gruta do Rei da Montanha", "Grieg · suspense que acelera", "suspense", { ganho: 1.5, ...SEM, prato: true, bpm: 128, kit: "room", k: "x...x...x...x...", b: "x...x...x...x...", bx: "baixo", vol: { k: 0.6, ld: 0.34 }, ...H("Bm F# Bm D"),
     ld: L("piano", "B3:2 C#4:2 D4:2 E4:2 F#4:2 D4:2 F#4:4 | E#4:2 C#4:2 E#4:4 E4:2 C4:2 E4:4 | B3:2 C#4:2 D4:2 E4:2 F#4:2 D4:2 F#4:2 B4:2 | A4:2 F#4:2 D4:2 F#4:2 A4:8", { tr: 12 }) });
-  S("tocata", "Tocata e Fuga", "Bach · órgão de filme de terror", "suspense", { ganho: 3.2, ...SEM, bpm: 72, cp: "x---------------", ac: "orgao", vol: { ac: 0.2, ld: 0.4 }, ...H("Dm A Dm A"),
+  S("tocata", "Tocata e Fuga", "Bach · órgão de filme de terror", "suspense", { ganho: 4, ...SEM, bpm: 72, cp: "x---------------", ac: "orgao", vol: { ac: 0.2, ld: 0.4 }, ...H("Dm A Dm A"),
     ld: L("orgao", "A5:1 G5:1 A5:14 | G5:1 F5:1 E5:1 D5:1 C#5:4 D5:8 | A4:1 G4:1 A4:14 | E4:2 F4:2 C#4:4 D4:8") });
   S("drillnoturno", "Drill noturno", "original · suspense pesado com 808", "suspense", { cp: "x---------------", ac: "cordas", cp2: "x---------------", ac2: "pad", vol: { ac: 0.16, ac2: 0.12, ld: 0.3, ld2: 0.2 }, ...H("Cm Ab Fm G"),
     ld: L("piano", "G5:3 Eb5:3 C5:2 D5:4 Eb5:4 | Ab5:3 Eb5:3 C5:2 Bb4:4 C5:4 | F5:3 C5:3 Ab4:2 G4:4 Ab4:4 | G4:3 B4:3 D5:2 F5:4 G5:4"),
     ld2: L("coro", "C5:16 | C5:16 | Ab4:16 | B4:16", { entra: 64 }) }, "drill");
-  S("diesirae", "Dies Irae", "canto antigo · clima de mistério", "suspense", { ganho: 1.4, ...SEM, prato: true, bpm: 96, k: "x.......x.......", cp: "x---------------", ac: "cordas", oh: "x...............", vol: { k: 0.7, ac: 0.22, ld: 0.3 }, ...H("Dm Dm F C Dm Dm"),
+  S("diesirae", "Dies Irae", "canto antigo · clima de mistério", "suspense", { ganho: 1.8, ...SEM, prato: true, bpm: 96, k: "x.......x.......", cp: "x---------------", ac: "cordas", oh: "x...............", vol: { k: 0.7, ac: 0.22, ld: 0.3 }, ...H("Dm Dm F C Dm Dm"),
     ld: L("coro", "F4:4 E4:4 F4:4 D4:4 | E4:4 C4:4 D4:4 D4:4 | F4:4 F4:4 G4:4 F4:4 | E4:4 D4:4 C4:4 E4:4 | F4:4 E4:4 D4:8 | -:16") });
   S("trailer", "Trailer épico", "original · tensão de filme com tambores", "suspense", { kit: "room", prato: true, bpm: 90, virada: true, k: "x.....x.x.....x.", s: "....x.......x...", oh: "x...............", b: "x---------------", bx: "reese", cp: "x.......x.......", ac: "synbrass", cp2: "x---------------", ac2: "cordas", vol: { ac: 0.22, ac2: 0.14, b: 0.4 }, ...H("Dm Bb Gm A"),
     ld: L("cordas", rep("D5:1 A4:1 F4:1 A4:1", 4) + " " + rep("D5:1 Bb4:1 F4:1 Bb4:1", 4) + " " + rep("D5:1 Bb4:1 G4:1 Bb4:1", 4) + " " + rep("E5:1 C#5:1 A4:1 C#5:1", 4), { vol: 0.26 }),
@@ -91,7 +91,7 @@
     ld: L("super", "D5:2 G5:2 B5:2 G5:2 A5:2 G5:2 E5:4 | E5:2 G5:2 B5:2 G5:2 A5:2 B5:2 G5:4 | C5:2 E5:2 G5:2 E5:2 F#5:2 E5:2 C5:4 | D5:2 F#5:2 A5:4 C6:4 B5:4", { vol: 0.13 }) }, "festival");
 
   /* ================= Festa e infantis (melodias livres) ================= */
-  S("parabens", "Parabéns pra Você", "a mais cantada do mundo, em festa", "festa", { ...VALSA, kit: "dance", bpm: 110, s: "....x...x...", p: "....x...x...", h: "x.x.x.x.x.x.", vol: { ac: 0.2, ld: 0.36 }, ...H("C G7 G7 C C F G7 C"),
+  S("parabens", "Parabéns pra Você", "a mais cantada do mundo, em festa", "festa", { ganho: 1.6, ...VALSA, kit: "dance", bpm: 110, s: "....x...x...", p: "....x...x...", h: "x.x.x.x.x.x.", vol: { ac: 0.2, ld: 0.36 }, ...H("C G7 G7 C C F G7 C"),
     ld: L("piano", "A4:4 G4:4 C5:4 | B4:8 G4:3 G4:1 | A4:4 G4:4 D5:4 | C5:8 G4:3 G4:1 | G5:4 E5:4 C5:4 | B4:4 A4:4 F5:3 F5:1 | E5:4 C5:4 D5:4 | C5:8 G4:3 G4:1") });
   S("brilha", "Brilha, Brilha Estrelinha", "fofinha, com caixinha de música", "festa", { ...POP, kit: "room", pump: false, bpm: 104, k: "x.......x.......", p: "", s: "....x.......x...", o: "", vol: { h: 0.2, ld: 0.4 }, ...H("C F C G C G C G C F C C"),
     ld: L("glock", "C5:4 C5:4 G5:4 G5:4 | A5:4 A5:4 G5:8 | F5:4 F5:4 E5:4 E5:4 | D5:4 D5:4 C5:8 | G5:4 G5:4 F5:4 F5:4 | E5:4 E5:4 D5:8 | G5:4 G5:4 F5:4 F5:4 | E5:4 E5:4 D5:8 | C5:4 C5:4 G5:4 G5:4 | A5:4 A5:4 G5:8 | F5:4 F5:4 E5:4 E5:4 | D5:4 D5:4 C5:8") });
@@ -105,17 +105,17 @@
     ld: L("super", "E5:4 B4:2 C5:2 D5:4 C5:2 B4:2 | A4:4 A4:2 C5:2 E5:4 D5:2 C5:2 | B4:6 C5:2 D5:4 E5:4 | C5:4 A4:4 A4:8 | -:2 D5:4 F5:2 A5:4 G5:2 F5:2 | E5:6 C5:2 E5:4 D5:2 C5:2 | B4:4 B4:2 C5:2 D5:4 E5:4 | C5:4 A4:4 A4:8", { vol: 0.13 }) }, "eurodance");
 
   /* ================= Natal e Ano Novo ================= */
-  S("noitefeliz", "Noite Feliz", "Natal · calma e emocionante", "natal", { ganho: 1.4, ...VALSA, bpm: 92, s: "", k: "", ac: "cordas", cp: "x-----------", tri: "", vol: { ac: 0.16, ld: 0.38 }, ...H("C C C C G7 G7 C C F F C C"),
+  S("noitefeliz", "Noite Feliz", "Natal · calma e emocionante", "natal", { ganho: 1.8, ...VALSA, bpm: 92, s: "", k: "", ac: "cordas", cp: "x-----------", tri: "", vol: { ac: 0.16, ld: 0.38 }, ...H("C C C C G7 G7 C C F F C C"),
     ld: L("piano", "G4:6 A4:2 G4:4 | E4:12 | G4:6 A4:2 G4:4 | E4:12 | D5:8 D5:4 | B4:12 | C5:8 C5:4 | G4:12 | A4:8 A4:4 | C5:6 B4:2 A4:4 | G4:6 A4:2 G4:4 | E4:12") });
-  S("wewish", "We Wish You a Merry Christmas", "Natal · alegre, com sininhos", "natal", { ...VALSA, kit: "dance", bpm: 132, h: "x.x.x.x.x.x.", vol: { ac: 0.2, ld: 0.32 }, ...H("G C A D B C D G"),
+  S("wewish", "We Wish You a Merry Christmas", "Natal · alegre, com sininhos", "natal", { ganho: 1.6, ...VALSA, kit: "dance", bpm: 132, h: "x.x.x.x.x.x.", vol: { ac: 0.2, ld: 0.32 }, ...H("G C A D B C D G"),
     ld: L("glock", "G4:4 G4:2 A4:2 G4:2 F#4:2 | E4:4 E4:4 E4:4 | A4:4 A4:2 B4:2 A4:2 G4:2 | F#4:4 D4:4 D4:4 | B4:4 B4:2 C5:2 B4:2 A4:2 | G4:4 E4:4 D4:2 D4:2 | E4:4 A4:4 F#4:4 | G4:8 D4:4", { tr: 12 }) });
   S("deckhalls", "Deck the Halls", "Natal · festa em casa", "natal", { bpm: 120, ...H("G G D G"),
     ld: L("piano", "D5:6 C5:2 B4:4 A4:4 | G4:4 A4:4 B4:4 G4:4 | A4:2 B4:2 C5:2 A4:2 B4:6 A4:2 | G4:4 F#4:4 G4:8", { vol: 0.36 }) }, "dancepop");
-  S("carolbells", "Carol of the Bells", "Natal · sinos com clima de mistério", "natal", { ganho: 1.3, ...VALSA, bpm: 150, k: "x...........", s: "", cp: "x...........", ac: "cordas", vol: { k: 0.5, ac: 0.16, ld: 0.36 }, ...H("Gm Gm Gm Gm Gm Gm Gm Gm"),
+  S("carolbells", "Carol of the Bells", "Natal · sinos com clima de mistério", "natal", { ganho: 1.7, ...VALSA, bpm: 150, k: "x...........", s: "", cp: "x...........", ac: "cordas", vol: { k: 0.5, ac: 0.16, ld: 0.36 }, ...H("Gm Gm Gm Gm Gm Gm Gm Gm"),
     ld: L("glock", rep("Bb4:4 A4:2 Bb4:2 G4:4", 4) + " " + rep("D5:4 C5:2 D5:2 Bb4:4", 4)) });
   S("joyedm", "Joy to the World EDM", "Natal · o hino de Natal com drop de festival", "natal", { b: "..x-..x-..x-..x-", bx: "synbaixo2", vol: { ld: 0.12 }, ...H("D D G D"),
     ld: L("super", "D6:4 C#6:3 B5:1 A5:6 G5:2 | F#5:4 E5:4 D5:6 A5:2 | B5:6 B5:2 C#6:6 C#6:2 | D6:14 -:2", { tr: -12, vol: 0.12 }) }, "festival");
-  S("auldlang", "Auld Lang Syne", "Ano Novo · a da virada do ano", "natal", { bpm: 84, kit: "room", k: "x.......x.......", s: "....x.......x...", h: "x.x.x.x.x.x.x.x.", b: "x.......x.......", bx: "baixo", cp: "x-------x-------", ac: "cordas", vol: { h: 0.2, ac: 0.18, ld: 0.36 }, ...H("F C7 F Bb F C7 Dm F"),
+  S("auldlang", "Auld Lang Syne", "Ano Novo · a da virada do ano", "natal", { ganho: 1.5, bpm: 84, kit: "room", k: "x.......x.......", s: "....x.......x...", h: "x.x.x.x.x.x.x.x.", b: "x.......x.......", bx: "baixo", cp: "x-------x-------", ac: "cordas", vol: { h: 0.2, ac: 0.18, ld: 0.36 }, ...H("F C7 F Bb F C7 Dm F"),
     ld: L("piano", "F4:6 F4:2 F4:4 A4:4 | G4:6 F4:2 G4:4 A4:4 | F4:6 F4:2 A4:4 C5:4 | D5:12 D5:4 | C5:6 A4:2 A4:4 F4:4 | G4:6 F4:2 G4:4 A4:4 | F4:6 D4:2 D4:4 C4:4 | F4:12 C4:4") });
 
   /* ================= Chique e romântico ================= */
@@ -123,13 +123,13 @@
     ld: L("cordas", "F#5:8 E5:8 D5:8 C#5:8 B4:8 A4:8 B4:8 C#5:8") });
   S("deepchique", "Deep house chique", "original · elegante, de vitrine", "chique", { ganho: 1.7, vol: { ld: 0.24 }, ...H("Am7 Dm7 G Cmaj7"),
     ld: L("voz", "-:4 E5:2 G5:2 A5:4 G5:4 | -:4 F5:2 A5:2 C6:4 A5:4 | -:4 D5:2 G5:2 B5:4 A5:4 | G5:6 E5:2 E5:8", { vol: 0.24 }) }, "deephouse");
-  S("gymnopedie", "Gymnopédie", "Satie · piano delicado", "chique", { ganho: 2.8, ...SEM, np: 12, bpm: 70, b: "x...........", bx: "piano", cp: "....x-------", ac: "piano", vol: { b: 0.3, ac: 0.18, ld: 0.32 }, ...H("Gmaj7 Dmaj7"),
+  S("gymnopedie", "Gymnopédie", "Satie · piano delicado", "chique", { ganho: 3.6, ...SEM, np: 12, bpm: 70, b: "x...........", bx: "piano", cp: "....x-------", ac: "piano", vol: { b: 0.3, ac: 0.18, ld: 0.32 }, ...H("Gmaj7 Dmaj7"),
     ld: L("piano", "F#5:4 A5:4 G5:4 | F#5:4 C#5:4 B4:4 | C#5:4 D5:4 A4:4 | A4:12 | -:24", { entra: 24 }) });
   S("afrochique", "Afro house elegante", "original · percussão africana e piano", "chique", { ganho: 1.8, vol: { ld: 0.28 }, ...H("Am Am F G"),
     ld: L("piano", "A5:2 -:2 E5:2 -:2 C5:2 E5:2 A5:2 B5:2 | C6:2 -:2 B5:2 A5:2 E5:4 -:4 | F5:2 -:2 A5:2 C6:2 B5:2 A5:2 F5:4 | G5:2 -:2 B5:2 D6:2 C6:2 B5:2 G5:4", { vol: 0.28 }) }, "afrohouse");
   S("tropicalhouse", "Tropical house", "original · verão, leve e alegre", "chique", { ganho: 2.2, kit: "dance", pump: true, bpm: 104, k: "x...x...x...x...", p: "....x.......x...", h: "..x...x...x...x.", sh: "x.x.x.x.x.x.x.x.", b: "x..x....x.x.....", bx: "synbaixo", cp: "x..x..x...x..x..", ac: "piano", cp2: "x---------------", ac2: "pad", vol: { ac: 0.18, ac2: 0.12, ld: 0.28 }, ...H("F C Dm Bb"),
     ld: L("voz", "A5:2 C6:2 A5:2 G5:2 -:2 F5:2 G5:4 | E5:2 G5:2 E5:2 C5:2 -:2 D5:2 E5:4 | F5:2 A5:2 F5:2 D5:2 -:2 E5:2 F5:4 | D5:2 F5:2 G5:4 A5:8", { vol: 0.28 }) });
-  S("brahms", "Canção de Ninar", "Brahms · suave, de fundo", "chique", { ganho: 1.3, ...VALSA, bpm: 84, k: "", s: "", ac: "ep", vol: { ac: 0.14, ld: 0.34 }, ...H("C C F C G7 G7 G7 C"),
+  S("brahms", "Canção de Ninar", "Brahms · suave, de fundo", "chique", { ganho: 1.8, ...VALSA, bpm: 84, k: "", s: "", ac: "ep", vol: { ac: 0.14, ld: 0.34 }, ...H("C C F C G7 G7 G7 C"),
     ld: L("kalimba", "G4:8 E4:2 E4:2 | G4:8 E4:2 G4:2 | C5:4 B4:6 A4:2 | A4:4 G4:4 D4:2 E4:2 | F4:4 D4:4 D4:2 E4:2 | F4:8 D4:2 F4:2 | B4:2 A4:2 G4:4 B4:4 | C5:8 E4:2 E4:2", { tr: 12 }) });
 
   /* ================= Atuais (originais) ================= */
@@ -151,7 +151,7 @@
     ld: L("metais", "A4:2 D5:2 F#5:2 A5:2 -:2 A5:2 F#5:2 A5:2 | B5:2 G5:2 D5:2 B4:2 -:2 G5:2 B5:2 G5:2 | C#6:2 A5:2 E5:2 C#5:2 -:2 E5:2 G5:2 E5:2 | D5:4 F#5:4 A5:8", { tr: -12 }) });
   S("tropical", "Tropical", "original · marimba de verão", "atuais", { bpm: 108, ...H("F C G Am"),
     ld: L("piano", "A5:2 G5:2 F5:2 C5:2 -:2 C5:2 D5:2 F5:2 | G5:2 E5:2 C5:2 G4:2 -:2 C5:2 E5:2 G5:2 | B5:2 G5:2 D5:2 B4:2 -:2 D5:2 G5:2 B5:2 | C6:2 A5:2 E5:2 C5:2 -:2 E5:2 A5:4", { vol: 0.4 }) }, "dancepop");
-  S("lofi", "Lo-fi", "original · relaxante, de fundo", "atuais", { ...H("Fmaj7 Em7 Dm7 Cmaj7"),
+  S("lofi", "Lo-fi", "original · relaxante, de fundo", "atuais", { ganho: 1.4, ...H("Fmaj7 Em7 Dm7 Cmaj7"),
     ld: L("ep", "A5:4 G5:2 E5:2 -:8 | G5:4 E5:2 D5:2 -:8 | F5:4 E5:2 C5:2 -:8 | E5:4 D5:2 B4:2 C5:8", { vol: 0.34 }) }, "chill");
   S("suspensetiktok", "Suspense de TikTok", "original · pizzicato de \"o que será?\"", "atuais", { kit: "808", bpm: 100, k: "x.......x.......", s: "", h: "", b: "x.......x.......", bx: "808", cp: "x---------------", ac: "pad", vol: { k: 0.7, ac: 0.12, ld: 0.36 }, ...H("Cm Cm"),
     ld: L("piano", "C5:1 -:1 Eb5:1 -:1 C5:1 -:1 Eb5:1 -:1 G5:2 -:2 F#5:2 -:2 | C5:1 -:1 Eb5:1 -:1 C5:1 -:1 Eb5:1 -:1 Ab5:2 -:2 G5:4") });

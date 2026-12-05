@@ -247,3 +247,10 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Motor (`tocarTrilhaReal`): compasso variável `np` (12 = valsa 3/4, 8), até 3 vozes de melodia (`ld`, `ld2`, `ld3`, cada uma com `vol`), pausas (-1), notas longas (`longo`), triângulo do forró (`tri`: x abafado, o aberto), volume por música (`ganho`). `acentosDe` completa as batidas em músicas sem bateria.
 - Listas de música: abas por tipo (`abasMusicas`, `ABAS_MUS`, `grupoMus`), abre na aba da música escolhida.
 - Teste: `val.js` (compassos/instrumentos) e render de cada música com `musicaRenderizada` (volume/silêncio).
+
+## v478 — músicas com batida própria
+- `musicas.js`: aba nova "Comemorar" (Poderosa, Rainha, Conquista, Diva, Mil seguidores, Brilha mulher, Rap de vitória). 13 músicas reprovadas trocadas por batidas atuais (Drill noturno, Trailer épico, Pisadinha, Forró house, São João eletrônico, Funk rave, Axé de trio, Reggaeton de festa, Joy to the World EDM, Deep house chique, Afro house elegante, Tropical house, Sertanejo pop). Ids antigos apontam para as novas via `MIGA_MUSICAS_ALIAS`.
+- `MIGA_BATIDAS`: batida própria (2 compassos) para músicas que repetiam a mesma; vale para novas (procura `nv_` primeiro) e antigas.
+- Motor (`tocarTrilhaReal`): padrões de bateria com mais de 1 compasso (`Q()`), `rolo` (subida de caixa no 8º compasso), `tm` (surdos/tons para axé). Percussão std (pandeiro/chocalho/conga) carrega quando a música usa `sh`/`tb`/`cg`.
+- Leads de "caixinha" trocados: kalimba/marimba/onda quadrada → voz, piano, ep, serra, super.
+- Pendente: área "Projetos" (esboço https://claude.ai/artifact/CFp92MRbY2hqT7tSqaznor) aguardando aprovação.
