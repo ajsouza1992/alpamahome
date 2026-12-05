@@ -266,3 +266,4 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Música: grave `subGrave` (seno+oitava filtrado) no lugar de synbaixo/synbaixo2; instrumentos reais gerados do GeneralUser GS (npm `generaluser`, fluidsynth): violino, violao, guitarra, sax, cello em `sons/`. Remapeamento global (LD_REAL/AC_REAL) troca super/serra/quadrada/orgao/voz/coro/glock/kalimba/marimba/apito/poly/pad/synbrass.
 - Seguidores com foto (`segComFoto`): a foto da Miga fica no vídeo inteiro, parte de baixo vira a cor do vídeo e recebe os textos; círculo do final = logo da Miga; selo no canto de cima. Prompt pede o terço de baixo livre.
 - Usuária ainda NÃO aprovou as músicas ("batida de teclado eletrônico").
+- v481: foto da Miga só na tela 1 dos Seguidores; telas 2-4 voltam a ser só texto.
