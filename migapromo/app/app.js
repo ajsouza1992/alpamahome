@@ -3031,6 +3031,7 @@
     ["reels", "Reels de produtos", "1 a 5 produtos, 10 modelos com música", (n) => n >= 1 && n <= 5, "Marque de 1 a 5 produtos."],
     ["livre", "Colagem", "Arte com o produto, ou montagem com vários", (n) => n >= 1 && n <= 6, "Marque até 6 produtos."],
     ["carrossel", "Carrossel de preços", "Capa no tema e um slide de preço para cada produto", (n) => n >= 1 && n <= 8, "Marque de 1 a 8 produtos."],
+    ["carvid", "Carrossel de vídeos", "Capa, um vídeo de cada produto com o selo da Miga e capa final", (n) => n >= 1 && n <= 5, "Marque de 1 a 5 produtos."],
     ["site", "Pôr no site", "Vitrine pública com filtros, que leva para a loja pelo seu link", (n) => n >= 1, "Marque pelo menos 1 produto."]
   ];
   $("#bsAcoes").addEventListener("click", (e) => {
@@ -3118,6 +3119,7 @@
   }
   async function criarAPartirDaLista(canal, l, camp) {
     if (!l.length) return; if (!(await liberarAfiliado(l))) return;
+    if (canal === "carvid") { abrirCarVideos(l); return; }
     const ids = l.map((x) => x.id), C = CAMPANHAS[camp === undefined ? campanhaEscolhida : camp] || null;
     wz = { canal, passo: null, itemId: ids[0], veioDaLista: true, camp: C ? (camp === undefined ? campanhaEscolhida : camp) : "", formato: "story", modelo: "achadinho", cor: C ? (corCampanha || C.cor) : proximaCor(), idx: 0, res: {}, lugares: lugaresSalvos() };
     if (canal === "reels") { wz.reels = { itens: ids, modelo: "achadinho", cor: C ? (corCampanha || C.cor) : proximaCor(), camp: wz.camp, resultado: null, iniciado: true }; wz.reels.modelo = (CAMPANHAS[wz.camp] ? "achadinho" : modeloAutomatico(l[0])); wz.passo = ids.length > 1 ? "rModelo" : "rModelo"; }
@@ -3455,7 +3457,7 @@
   function pintarCatPp(c) { c = NOME_CAT[c] ? c : "outros"; $("#ppCatNome").textContent = NOME_CAT[c]; $("#ppCatIc").innerHTML = `<svg viewBox="0 0 24 24">${ICONE_CAT[c]}</svg>`; }
   /* ---------- Início ---------- */
   let acaoPendente = null;
-  const ACOES_INICIO = [["roteiro", "Postar", "i-enviar"], ["reels", "Reels", "i-reels"], ["carrossel", "Carrossel", "i-carrossel"], ["video", "Vídeo", "i-rede-video"], ["cupons", "Cupons", "i-etiqueta"], ["chamada", "Corre pros Stories", "i-rede-insta"], ["seguidores", "Seguidores", "i-festa"], ["livre", "Colagem", "i-rede-grade"], ["criacaoia", "Criação IA", "i-brilho"], ["continuar", "Continuar", "i-continuar"]];
+  const ACOES_INICIO = [["roteiro", "Postar", "i-enviar"], ["reels", "Reels", "i-reels"], ["carrossel", "Carrossel", "i-carrossel"], ["video", "Vídeo", "i-rede-video"], ["cupons", "Cupons", "i-etiqueta"], ["chamada", "Corre pros Stories", "i-rede-insta"], ["seguidores", "Seguidores", "i-festa"], ["livre", "Colagem", "i-rede-grade"], ["criacaoia", "Criação IA", "i-brilho"], ["carvid", "Carrossel de vídeos", "i-carrossel"], ["continuar", "Continuar", "i-continuar"]];
   function renderInicio() {
     pintarSiteInicio();
     const h = new Date().getHours(); $("#inOla").textContent = `${h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}, miga! 💖`;
@@ -3517,6 +3519,7 @@
     if (k === "criacaoia") { abrirPersonagem(null); return; }
     if (k === "seguidores") { abrirChamada("seg"); return; }
     if (k === "carrossel") { abrirCartas(); return; }
+    if (k === "carvid") { abrirCarVideos(); return; }
     if (k === "continuar") { continuarProgresso(); return; }
     // precisa escolher os produtos: vai para a Lista já selecionando
     acaoPendente = k; filtroLista = "todas"; limparBusca(); irPara("postar"); marcados.clear(); modoVarios = true; renderFila();
@@ -3710,6 +3713,7 @@
     telegram: { nome: "Telegram", cor: "#229ed9", desc: "Mensagem com link clicável", icone: "i-rede-tg" },
     livre: { nome: "Colagem", cor: "#1d1d1f", desc: "Imagem com vários produtos, do seu jeito", icone: "i-rede-grade" },
     cartas: { nome: "Carrossel", cor: "#e8336d", desc: "Carrossel de dicas, do seu jeito", icone: "i-carrossel" },
+    carvid: { nome: "Carrossel de vídeos", cor: "#e8336d", desc: "Capa, até 5 vídeos com o selo da Miga e capa final", icone: "i-carrossel" },
     personagem: { nome: "Criação IA", cor: "#e8336d", desc: "Ela mostrando o produto, com textos, logo e @", icone: "i-pessoa" },
     chamada: { nome: "Corre pros Stories", cor: "#1d1d1f", desc: "Reels chamando pros seus stories", icone: "i-rede-insta" },
     cupons: { nome: "Postar cupons", cor: "#ffd23f", desc: "Status e grupos só com cupons", icone: "i-etiqueta" },
@@ -3726,7 +3730,7 @@
   const NOME_PASSO = { canal: "Tipo", produto: "Produto", rItens: "Produtos", rOrdem: "Ordem", rModelo: "Arte", rPronto: "Vídeo", rDepois: "Postar", kCarrossel: "Arte", kPronto: "Pronto",
     grade: "Formato", itens: "Produtos", tema: "Arte", livre: "Pronto", vDados: "Dados", vArquivo: "Vídeo", vTema: "Estilo", vPronto: "Pronto", cEscolher: "Cupons", cPronto: "Pronto",
     chEditar: "Editar", chPronto: "Pronto", chInicio: "Assunto", chImg: "Arte", chImgPostar: "Postar", chFim: "Pronto", chRevisar: "Revisar", chPostar: "Postar",
-    peEscolher: "Escolher", peFoto: "Foto", pePrompt: "Vídeo", peMontar: "Montar", peLugares: "Lugares", peRodar: "Postar", peResumo: "Pronto", kaInicio: "Telas", kaRevisar: "Revisar", kaPostar: "Postar", kaPronto: "Pronto",
+    peEscolher: "Escolher", peFoto: "Foto", pePrompt: "Vídeo", peMontar: "Montar", peLugares: "Lugares", peRodar: "Postar", peResumo: "Pronto", kaInicio: "Telas", kaRevisar: "Revisar", kaPostar: "Postar", kaPronto: "Pronto", cvMontar: "Montar", cvAjustes: "Ajustes", cvPronto: "Pronto",
     lugares: "Lugares", mensagem: "Mensagem", rpConferir: "Arte", rodar: "Postar", resumo: "Pronto", montagem: "Arte", postar: "Postar", tipoWhats: "Tipo", enviar: "Enviar", telegram: "Enviar" };
   function passosDe(canal) {
     const l = passosBase(canal);
@@ -3740,6 +3744,7 @@
     if (canal === "personagem") { const t = wz && wz.pe ? wz.pe.tipo : "imagem"; // Foto com produto · Vídeo com produto · Vídeo sem produto
       return t === "chamada" ? ["peEscolher", "pePrompt", "peMontar", "peLugares", "peRodar", "peResumo"] : t === "imagem" ? ["peEscolher", "peFoto", "peMontar", "peLugares", "peRodar", "peResumo"] : ["peEscolher", "peFoto", "pePrompt", "peMontar", "peLugares", "peRodar", "peResumo"]; }
     if (canal === "cartas") return ["kaInicio", "kaRevisar", "kaPostar", "kaPronto"];
+    if (canal === "carvid") return ["cvMontar", "cvAjustes", "cvPronto"];
     if (canal === "reels") return wz.reels && wz.reels.carrossel ? ["canal", "rItens", "kCarrossel", "kPronto", "rDepois"] : ["canal", "rItens", "rModelo", "rPronto", "rDepois"];
     if (canal === "roteiro") return passosRoteiro();
     const base = ["canal", ...(wz.veioDaLista ? [] : ["produto"])];
@@ -3791,7 +3796,7 @@
   function guardarProgresso() {
     try {
       // Terminou (chegou no resumo ou o vídeo/Reels ficou pronto): não tem mais o que continuar
-      if (wz.canal === "chamada" || wz.canal === "cupons" || wz.canal === "cartas" || wz.canal === "personagem") return; // temas prontos não guardam "continuar"
+      if (wz.canal === "chamada" || wz.canal === "cupons" || wz.canal === "cartas" || wz.canal === "carvid" || wz.canal === "personagem") return; // temas prontos não guardam "continuar"
       if (wz.passo === "resumo" || (wz.reels && wz.reels.resultado) || (wz.video && wz.video.resultado)) { localStorage.removeItem("miga_progresso"); return; }
       // Voltar para a lista (ou abrir o app de novo) NÃO apaga onde você parou
       if (!wz.canal || !wz.passo || PASSOS_FINAIS.includes(wz.passo)) return;
@@ -3860,6 +3865,7 @@
     if (wz.canal === "chamada") { telaChamada(c); return; }
     if (wz.canal === "personagem") { telaPersonagem(c); return; }
     if (wz.canal === "cartas") { telaCartas(c); return; }
+    if (wz.canal === "carvid") { telaCarVid(c); return; }
     if (wz.passo === "produto") {
       const l2 = fila().filter((x) => !x.carregando && (wz.filtroCat === undefined || wz.filtroCat === "todas" || (x.categoria || "outros") === wz.filtroCat));
       c.innerHTML = `<h2 class="wz-titulo">Qual produto?</h2>
@@ -5903,6 +5909,7 @@
   async function carregarSons(ac, E) {
     if (!ac) return {};
     let B = sonsDoContexto.get(ac); if (!B) { B = {}; sonsDoContexto.set(ac, B); }
+    if (E && E.minha && !B["minha_" + E.id]) { try { const m = await minhasMus.pegar(E.id); if (m && m.dados) B["minha_" + E.id] = { buf: await new Promise((ok, erro) => { const p = ac.decodeAudioData(m.dados.slice(0), ok, erro); if (p && p.then) p.then(ok, erro); }), off: 0 }; } catch (e) { /* música que não abriu: fica sem */ } }
     await Promise.all(sonsDaMusica(E).map(async (n) => {
       if (B[n]) return; const ab = await baixarSom(n); if (!ab) return;
       try {
@@ -6027,6 +6034,7 @@
   }
   /** A musiquinha do Miga, tocada pelo próprio celular (Web Audio) e gravada junto com o vídeo */
   function tocarTrilha(ac, saida, total, pops, whooshes, meio, E = MUSICAS.house, plim = null) {
+    if (E && E.minha) return tocarTrilhaMinha(ac, saida, total, meio, E, plim);
     if (E && E.real) return tocarTrilhaReal(ac, saida, total, pops, whooshes, meio, E, plim);
     const t0 = ac.currentTime + 0.35, SR = ac.sampleRate; // respiro para o áudio "acordar": as primeiras batidas não encavalam
     const ruido = ac.createBuffer(1, SR, SR), d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -6919,6 +6927,87 @@
   };
   const LISTA_MUSICAS = Object.keys(NOMES_MUSICA);
   Object.entries(ALIAS_MUS).forEach(([v, n]) => { NOMES_MUSICA[v] = NOMES_MUSICA[n]; });
+  /* ---------- Minhas músicas: arquivos de música do seu celular, guardados no próprio app (IndexedDB) ---------- */
+  const minhasMus = (() => {
+    let dbP = null;
+    const abrir = () => dbP || (dbP = new Promise((ok, no) => { const r = indexedDB.open("miga-musicas", 1); r.onupgradeneeded = () => r.result.createObjectStore("m", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+    const tx = async (modo, fn) => { const db = await abrir(); return new Promise((ok, no) => { const t = db.transaction("m", modo), r = fn(t.objectStore("m")); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };
+    return { pegar: (id) => tx("readonly", (s) => s.get(id)), salvar: (m) => tx("readwrite", (s) => s.put(m)), apagar: (id) => tx("readwrite", (s) => s.delete(id)) };
+  })();
+  const chaveMinha = (id) => "meu_" + id;
+  const lerMinhasMeta = () => { try { return JSON.parse(localStorage.getItem("miga_minhas") || "[]") || []; } catch (e) { return []; } };
+  const gravarMinhasMeta = (l) => { try { localStorage.setItem("miga_minhas", JSON.stringify(l)); } catch (e) { /* segue */ } };
+  function registrarMinha(m) {
+    const k = chaveMinha(m.id);
+    MUSICAS[k] = { minha: true, id: m.id, ini: +m.ini || 0, bpm: 120, k: "x...x...x...x...", s: "....x.......x..." };
+    NOMES_MUSICA[k] = [m.nome, `do seu celular${m.ini ? " · começa em " + Math.round(m.ini) + " s" : ""}`];
+    if (!LISTA_MUSICAS.includes(k)) LISTA_MUSICAS.unshift(k);
+    return k;
+  }
+  lerMinhasMeta().forEach(registrarMinha); // na hora: vídeos e Reels guardados com a sua música já acham ela
+  async function adicionarMinhaMusica(arq) {
+    if (!arq) return null;
+    if (arq.size > 30e6) { toast("Música muito grande: escolha uma de até 30 MB"); return null; }
+    const dados = await arq.arrayBuffer();
+    try { const ac = new OfflineAudioContext(1, 1, 44100); await ac.decodeAudioData(dados.slice(0)); } catch (e) { toast("Não consegui abrir esse arquivo de música"); return null; }
+    const m = { id: Date.now().toString(36), nome: arq.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 40) || "Minha música", ini: 0, em: Date.now() };
+    try { await minhasMus.salvar({ ...m, dados }); } catch (e) { toast("Sem espaço para guardar a música neste aparelho"); return null; }
+    gravarMinhasMeta([...lerMinhasMeta(), m]); toast("Música guardada em Minhas músicas");
+    return registrarMinha(m);
+  }
+  async function ajustarMinha(k) {
+    const E = MUSICAS[k]; if (!E || !E.minha) return;
+    const v = await escolherOpcao(NOMES_MUSICA[k][0], [...[0, 5, 10, 15, 20, 30, 40, 50, 60, 75, 90, 120].map((s) => ["ini:" + s, s ? `Começar em ${s} s` : "Começar do início"]), ["apagar", "Apagar esta música"]], "ini:" + Math.round(E.ini || 0));
+    if (!v) return;
+    const meta = lerMinhasMeta(), m = meta.find((x) => x.id === E.id);
+    if (v === "apagar") {
+      if (!(await confirmar({ titulo: "Apagar a música?", texto: NOMES_MUSICA[k][0], ok: "Apagar" }))) return;
+      try { await minhasMus.apagar(E.id); } catch (e) { /* segue */ }
+      gravarMinhasMeta(meta.filter((x) => x.id !== E.id)); const i = LISTA_MUSICAS.indexOf(k); if (i >= 0) LISTA_MUSICAS.splice(i, 1);
+      document.querySelectorAll(`.mus-linha [data-ouvir="${k}"]`).forEach((b) => b.closest(".mus-linha").remove()); toast("Música apagada"); return;
+    }
+    const ini = +v.split(":")[1]; E.ini = ini; if (m) { m.ini = ini; gravarMinhasMeta(meta); registrarMinha(m); }
+    try { const r = await minhasMus.pegar(E.id); if (r) { r.ini = ini; await minhasMus.salvar(r); } } catch (e) { /* segue */ }
+    document.querySelectorAll(`.mus-linha [data-ouvir="${k}"]`).forEach((b) => { const s = b.closest(".mus-linha").querySelector("small"); if (s) s.textContent = NOMES_MUSICA[k][1]; });
+    toast(ini ? `A música vai começar em ${ini} s` : "A música vai começar do início");
+  }
+  /** Em toda lista de músicas: "+ Música do meu celular" e o botão Ajustar nas suas músicas */
+  function ganchoMinhas() {
+    const lista = document.querySelector("#folhaEstCorpo .lista-mod"); if (!lista || !lista.querySelector(".mus-linha [data-ouvir]") || lista.querySelector(".mus-add")) return;
+    const add = `<label class="mus-linha mus-add"><span class="mus-add-b"><b>+ Música do meu celular</b><small>Escolher um arquivo de música (MP3, M4A…)</small></span><input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden data-mus-add></label>`;
+    const p1 = lista.querySelector(".mus-linha"); if (p1 && !p1.querySelector("[data-ouvir]")) p1.insertAdjacentHTML("afterend", add); else lista.insertAdjacentHTML("afterbegin", add);
+    lista.querySelectorAll(".mus-linha").forEach(enfeitarMinha);
+  }
+  function enfeitarMinha(li) { const o = li.querySelector("[data-ouvir]"); if (!o || !/^meu_/.test(o.dataset.ouvir) || li.querySelector("[data-mus-ajustar]")) return; li.classList.add("mus-minha"); o.insertAdjacentHTML("beforebegin", `<button type="button" class="mus-ajustar" data-mus-ajustar="${o.dataset.ouvir}">Ajustar</button>`); }
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-mus-ajustar]"); if (!a) return; e.preventDefault(); e.stopPropagation(); tocarAmostra(""); ajustarMinha(a.dataset.musAjustar); }, true);
+  document.addEventListener("change", async (e) => {
+    const inp = e.target.closest && e.target.closest("[data-mus-add]"); if (!inp) return;
+    const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
+    const k = await adicionarMinhaMusica(f); if (!k) return;
+    const lista = inp.closest(".lista-mod"), modelo = lista && [...lista.querySelectorAll(".mus-linha")].find((x) => x.querySelector("[data-ouvir]"));
+    if (!modelo) return;
+    const k0 = modelo.querySelector("[data-ouvir]").dataset.ouvir, nova = modelo.cloneNode(true);
+    nova.classList.remove("on", "mus-minha"); nova.querySelectorAll("[data-mus-ajustar]").forEach((b) => b.remove());
+    [nova, ...nova.querySelectorAll("*")].forEach((el) => [...el.attributes].forEach((at) => { if (at.value === k0) el.setAttribute(at.name, k); else if (at.name === "aria-label" && at.value.includes(NOMES_MUSICA[k0][0])) el.setAttribute(at.name, at.value.replace(NOMES_MUSICA[k0][0], NOMES_MUSICA[k][0])); }));
+    const b = nova.querySelector("b"), s = nova.querySelector("small"); if (b) b.textContent = NOMES_MUSICA[k][0]; if (s) s.textContent = NOMES_MUSICA[k][1];
+    inp.closest(".mus-add").insertAdjacentElement("afterend", nova); enfeitarMinha(nova);
+    const escolhe = nova.querySelector("button:not(.mus-play):not(.mus-ajustar)"); if (escolhe) escolhe.click(); // já escolhe a música nova
+  });
+  function tocarTrilhaMinha(ac, saida, total, meio, E, plim) {
+    const t0 = ac.currentTime + 0.35, B = sonsDoContexto.get(ac) || {}, x = B["minha_" + E.id];
+    const mestre = ac.createGain(); mestre.gain.value = 0.8; mestre.connect(saida);
+    const musica = ac.createGain(); musica.connect(mestre);
+    if (meio) { const [ini, fim, vol] = meio; musica.gain.setValueAtTime(1, t0 + Math.max(0, ini - 0.3)); musica.gain.linearRampToValueAtTime(vol, t0 + ini); musica.gain.setValueAtTime(vol, t0 + Math.max(ini, fim - 0.3)); musica.gain.linearRampToValueAtTime(1, t0 + fim); }
+    if (x) {
+      const s = ac.createBufferSource(), f = ac.createGain(); s.buffer = x.buf; s.connect(f).connect(musica);
+      const ini = Math.min(Math.max(0, E.ini || 0), Math.max(0, x.buf.duration - 1));
+      f.gain.setValueAtTime(0.0001, t0); f.gain.linearRampToValueAtTime(1, t0 + 0.25); f.gain.setValueAtTime(1, t0 + Math.max(0.3, total - 1.2)); f.gain.linearRampToValueAtTime(0.0001, t0 + total);
+      s.start(t0, ini); s.stop(t0 + total + 0.1);
+    }
+    if (plim != null) { const tp = t0 + plim; musica.gain.setValueAtTime(1, tp - 0.25); musica.gain.linearRampToValueAtTime(0.25, tp + 0.02); musica.gain.setValueAtTime(0.25, tp + 0.8); musica.gain.linearRampToValueAtTime(1, tp + 1.5);
+      const sala = ac.createGain(); sala.gain.value = 0.15; sala.connect(mestre); toqueArroba(ac, B, mestre, sala, tp); }
+    return t0;
+  }
   const MODELOS_REELS = {
     achadinho: { nome: "Achadinho do dia", desc: "Batida house", musica: "house", tag: "Achadinho do dia", titulo: "Achadinho\n*do dia*", sub: (n) => n > 1 ? `${n} achadinhos pra você` : "Olha o que eu achei", icone: "brilho" },
     relampago: { nome: "Oferta relâmpago", desc: "Eletrônica", musica: "eletronica", tag: "Oferta relâmpago", titulo: "Oferta\n*relâmpago*", sub: () => "Corre que acaba rápido!", icone: "raio" },
@@ -10124,6 +10213,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   }
   function folhaEst(titulo, html) {
     $("#folhaEstTitulo").textContent = titulo; $("#folhaEstCorpo").innerHTML = html;
+    try { ganchoMinhas(); } catch (e) { /* segue */ }
     const d = $("#folhaEst"); if (!d.open) d.showModal();
     // não abre o teclado sozinho: o cursor só vai para um campo quando você tocar nele
     if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) document.activeElement.blur();
@@ -10880,6 +10970,274 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       ok: "Sair"
     });
     if (ok) bloquear("");
+  });
+
+  /* =========================== Carrossel de vídeos =========================== */
+  /* Capa (foto) + até 5 vídeos com o selo da Miga no cantinho + capa final. Sai um arquivo por tela, na ordem. */
+  const FORMATOS_CV = { "45": [1080, 1350, "4:5", "carrossel"], "11": [1080, 1080, "1:1", "quadrado"], "916": [1080, 1920, "9:16", "tela cheia"] };
+  const CANTOS_CV = [["se", "Em cima, à esquerda"], ["sd", "Em cima, à direita"], ["ie", "Embaixo, à esquerda"], ["id", "Embaixo, à direita"]];
+  const cvd = () => wz.cv;
+  const prefCv = () => { try { return JSON.parse(localStorage.getItem("miga_carvid") || "{}") || {}; } catch (e) { return {}; } };
+  const guardarPrefCv = () => { const C = cvd(); try { localStorage.setItem("miga_carvid", JSON.stringify({ canto: C.canto, formato: C.formato, encaixe: C.encaixe, somVideo: C.somVideo, musica: C.musica, musIni: C.musIni })); } catch (e) { /* segue */ } };
+  const segMin = (s) => { s = Math.round(s || 0); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  function abrirCarVideos(itens = []) {
+    const p = prefCv();
+    wz = { canal: "carvid", passo: "cvMontar", veioDaLista: !!itens.length, cv: {
+      titulo: "", capa: null, final: null, videos: Array.from({ length: 5 }, (_, i) => ({ m: null, itemId: itens[i] ? itens[i].id : null })),
+      canto: p.canto || "id", formato: FORMATOS_CV[p.formato] ? p.formato : "45", encaixe: p.encaixe || "cheio", somVideo: !!p.somVideo,
+      musica: p.musica && MUSICAS[p.musica] ? p.musica : "", musIni: +p.musIni || 0, res: null, legenda: "", legEditada: false } };
+    marcados.clear(); modoVarios = false; irPara("criar"); mostrarPasso();
+  }
+  const telasCv = (C) => [...(C.capa ? [{ m: C.capa, tipo: "capa" }] : []), ...C.videos.filter((v) => v.m).map((v) => ({ m: v.m, tipo: "video", itemId: v.itemId })), ...(C.final ? [{ m: C.final, tipo: "final" }] : [])];
+  function midiaCv(f) {
+    const m = { arq: f, url: URL.createObjectURL(f), tipo: /^video/.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name) ? "video" : "imagem", dur: 0 };
+    if (m.tipo !== "video") return Promise.resolve(m);
+    return new Promise((ok) => { const v = document.createElement("video"); v.preload = "metadata"; v.muted = true; const fim = () => { m.dur = isFinite(v.duration) ? v.duration : 0; m.w = v.videoWidth; m.h = v.videoHeight; ok(m); }; v.onloadedmetadata = fim; v.onerror = () => ok(m); setTimeout(() => ok(m), 5000); v.src = m.url; });
+  }
+  function slotCv(n, rot, m, sub, chave, aceita, extra = "") {
+    const th = m ? (m.tipo === "video" ? `<video src="${m.url}#t=0.3" muted playsinline preload="metadata"></video><i class="cv-play"></i>${chave.startsWith("v:") ? '<i class="cv-mg"></i>' : ""}` : `<img src="${m.url}" alt="">`) : "";
+    return `<div class="cv-slot${m ? "" : " cv-slot--vazio"}"><span class="cv-n">${n}</span><span class="cv-th${m ? "" : " vazio"}">${th}</span>
+      <span class="cv-tx"><b>${esc(rot)}</b><small>${esc(sub)}</small>${extra}</span>
+      <span class="cv-acs"><label class="cv-ac">${m ? "Trocar" : chave.startsWith("v:") ? "+ Vídeo" : "+ Foto"}<input type="file" accept="${aceita}" hidden data-cv-arq="${chave}"></label>${m ? `<button type="button" class="cv-tirar" data-cv-op="tirar:${chave}">Tirar</button>` : ""}</span></div>`;
+  }
+  function legendaCv(C) {
+    const at = arroba(config.instagram), nomes = C.videos.filter((v) => v.m).map((v) => { const it = v.itemId ? itemPorId(v.itemId) : null; return it ? limparNome(it.nome).slice(0, 60) : ""; });
+    const tit = (C.titulo || "").trim() || `${nomes.length} achadinhos que você precisa ter`;
+    return `${tit} 💖\n\n${nomes.map((n, i) => `${i + 1}. ${n || "Achadinho " + (i + 1)}`).join("\n")}\n\nComenta EU QUERO que eu te mando o link 💬\nOu pega no link da bio${at ? " " + at : ""} 🔗\n\nSalva pra não perder 📌`;
+  }
+  function telaCarVid(c) {
+    const C = cvd(), [W, H] = FORMATOS_CV[C.formato], nv = C.videos.filter((v) => v.m).length;
+    if (wz.passo === "cvMontar") {
+      c.innerHTML = `<div class="ka2 cv">
+        <label class="ka2-campo"><span>Título (só para você achar depois)</span><input id="cvTitulo" maxlength="80" placeholder="Ex.: 5 achadinhos para sua cozinha" value="${esc(C.titulo)}"></label>
+        <div class="cv-fila">
+          ${slotCv(1, "Capa", C.capa, C.capa ? "foto da capa" : "foto da Miga", "capa", "image/*")}
+          ${C.videos.map((v, i) => { const it = v.itemId ? itemPorId(v.itemId) : null;
+            return slotCv(i + 2, "Vídeo " + (i + 1), v.m, v.m ? (v.m.dur ? segMin(v.m.dur) : "vídeo") : "escolher do celular", "v:" + i, "video/*,.mp4,.mov,.m4v",
+              `<button type="button" class="cv-prod${it ? " on" : ""}" data-cv-prod="${i}">${it ? esc(limparNome(it.nome).slice(0, 30)) : "Ligar a um produto"}</button>${v.m ? `<span class="cv-ord"><button type="button" data-cv-op="sobe:${i}"${i === 0 ? " disabled" : ""} aria-label="Subir"><svg><use href="#i-seta-baixo"/></svg></button><button type="button" data-cv-op="desce:${i}"${i === 4 ? " disabled" : ""} aria-label="Descer"><svg><use href="#i-seta-baixo"/></svg></button></span>` : ""}`); }).join("")}
+          ${slotCv(7, "Capa final", C.final, C.final ? "foto do final" : "ex.: \"Link na bio\"", "final", "image/*")}
+        </div>
+        <p class="nota">Use as setinhas para mudar a ordem. Ligar o vídeo a um produto coloca o nome dele na legenda.</p></div>
+        <div class="wz-rodape pr-rodape rp-rod2"><button type="button" class="btn btn--rosa wz-continuar" id="cvSeguir"${nv ? "" : " disabled"}>${nv ? "Continuar" : "Escolha pelo menos 1 vídeo"}</button></div>`;
+      return;
+    }
+    if (wz.passo === "cvAjustes") {
+      const N = telasCv(C).length, mu = C.musica && NOMES_MUSICA[C.musica] ? NOMES_MUSICA[C.musica][0] : "Sem música";
+      c.innerHTML = `<div class="ka2 cv">
+        <div class="cv-prev"><canvas id="cvPrev" width="540" height="${Math.round((540 * H) / W)}"></canvas></div>
+        <b class="ch-rot">Selo da Miga em todos os vídeos</b>
+        <div class="cv-cantos-l"><div class="cv-cantos">${CANTOS_CV.map(([k, n]) => `<button type="button" data-cv-canto="${k}" class="${C.canto === k ? "on" : ""}" aria-label="${n}" title="${n}"></button>`).join("")}</div><small>Toque no canto.<br>Mesmo canto nos ${nv} ${nv === 1 ? "vídeo" : "vídeos"}.</small></div>
+        <b class="ch-rot">Formato</b><div class="pe-seg">${Object.entries(FORMATOS_CV).map(([k, f]) => `<button type="button" data-cv-fmt="${k}" class="${C.formato === k ? "on" : ""}">${f[2]}<small>${f[3]}</small></button>`).join("")}</div>
+        <b class="ch-rot">Encaixe</b><div class="pe-seg cv-seg2"><button type="button" data-cv-enc="cheio" class="${C.encaixe !== "inteiro" ? "on" : ""}">Preencher<small>corta as sobras</small></button><button type="button" data-cv-enc="inteiro" class="${C.encaixe === "inteiro" ? "on" : ""}">Inteiro<small>com fundo desfocado</small></button></div>
+        <b class="ch-rot">Som</b>
+        <div class="pe-roupa"><label class="aj-chave cv-chave"><span>Manter o som dos vídeos</span><input type="checkbox" id="cvSom"${C.somVideo ? " checked" : ""}><i></i></label></div>
+        <div class="pe-roupa ch-musica"><span><b>Música:</b> ${esc(mu)}</span><button type="button" class="btn btn--branco" id="cvMusica">Trocar</button></div>
+        ${C.musica ? `<label class="pe-passo pe-trecho"><span class="pe-trecho-cab"><b>Música começa em</b><i id="cvMusIniTxt">${Math.round(C.musIni || 0)} s</i></span><input type="range" id="cvMusIni" min="0" max="60" step="1" value="${Math.round(C.musIni || 0)}"></label>` : ""}
+        <p class="nota">Dica: no carrossel, a música fica melhor escolhida dentro do Instagram.</p></div>
+        <div class="wz-rodape pr-rodape rp-rod2"><button type="button" class="btn btn--rosa wz-continuar" id="cvPreparar">Preparar os ${N} arquivos</button></div>`;
+      pintarPrevCv();
+      return;
+    }
+    if (wz.passo === "cvPronto") {
+      const R = C.res || []; if (!C.legEditada) C.legenda = legendaCv(C);
+      c.innerHTML = `<div class="ka2 cv"><p class="rt-etapa">Carrossel · ${R.length} ${R.length === 1 ? "arquivo" : "arquivos"}</p>
+        <div class="cv-grade">${R.map((r, i) => `<span class="cv-g">${r.tipo === "video" ? `<video src="${r.url}" muted playsinline loop autoplay></video>` : `<img src="${r.url}" alt="">`}<i>${i + 1}</i></span>`).join("")}</div>
+        <button type="button" class="btn btn--rosa" id="cvSalvar">Salvar os ${R.length} no celular</button>
+        <button type="button" class="btn btn--branco" id="cvPostar">Compartilhar no Instagram</button>
+        <label class="ka2-campo"><span>Legenda (toque para editar)</span><textarea id="cvLegenda" rows="8">${esc(C.legenda)}</textarea></label>
+        <button type="button" class="btn btn--branco" id="cvCopiarLeg">Copiar legenda</button>
+        <p class="nota">No Instagram: toque em + , Post, escolha os arquivos na ordem (1, 2, 3…) e cole a legenda.</p></div>
+        <div class="wz-rodape pr-rodape rp-rod2"><button type="button" class="btn btn--rosa wz-continuar" id="cvNovo">Começar outro carrossel</button><button type="button" class="rp-link" id="cvInicio">Voltar para o início</button></div>`;
+      return;
+    }
+  }
+  /** Foto/vídeo no tamanho do carrossel: "cheio" corta as sobras; "inteiro" mostra tudo com o próprio vídeo desfocado atrás */
+  function desenharEncaixe(ctx, src, fw, fh, W, H, enc, mini) {
+    if (!fw || !fh) return;
+    if (enc === "inteiro") {
+      const mx = mini.getContext("2d"); mx.drawImage(src, 0, 0, mini.width, mini.height);
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(mini, -W * 0.08, -H * 0.08, W * 1.16, H * 1.16); ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(0, 0, W, H);
+      const k = Math.min(W / fw, H / fh); ctx.drawImage(src, (W - fw * k) / 2, (H - fh * k) / 2, fw * k, fh * k);
+    } else { const k = Math.max(W / fw, H / fh); ctx.drawImage(src, (W - fw * k) / 2, (H - fh * k) / 2, fw * k, fh * k); }
+  }
+  function seloCv(ctx, W, H, canto) {
+    if (!edMarca) return; const s = Math.round(W * 0.15), m = Math.round(W * 0.018);
+    ctx.drawImage(edMarca, canto[1] === "e" ? m : W - s - m, canto[0] === "s" ? m : H - s - m, s, s);
+  }
+  const telaCv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+  const miniCv = (W, H) => telaCv(16, Math.max(8, Math.round((16 * H) / W)));
+  let prevCvVid = null;
+  async function pintarPrevCv() {
+    const C = cvd(), cv = $("#cvPrev"); if (!cv) return; const [W, H] = FORMATOS_CV[C.formato], x = cv.getContext("2d"), esc2 = cv.width / W;
+    await carregarMarca(); if ($("#cvPrev") !== cv) return;
+    const v0 = C.videos.find((v) => v.m); let src = null, fw = 0, fh = 0;
+    if (v0) {
+      if (!prevCvVid || prevCvVid.dataset.url !== v0.m.url) {
+        prevCvVid = document.createElement("video"); prevCvVid.dataset.url = v0.m.url; prevCvVid.muted = true; prevCvVid.playsInline = true; prevCvVid.preload = "auto";
+        await new Promise((ok) => { prevCvVid.onloadeddata = ok; prevCvVid.onerror = ok; setTimeout(ok, 4000); prevCvVid.src = v0.m.url; });
+        await new Promise((ok) => { prevCvVid.onseeked = ok; setTimeout(ok, 1500); try { prevCvVid.currentTime = Math.min(0.5, (prevCvVid.duration || 1) / 2); } catch (e) { ok(); } });
+        if ($("#cvPrev") !== cv) return;
+      }
+      src = prevCvVid; fw = prevCvVid.videoWidth; fh = prevCvVid.videoHeight;
+    }
+    x.save(); x.scale(esc2, esc2);
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2f6b45"); g.addColorStop(1, "#1d4b31"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    if (src && fw) desenharEncaixe(x, src, fw, fh, W, H, C.encaixe, miniCv(W, H));
+    seloCv(x, W, H, C.canto); x.restore();
+  }
+  /** Música do carrossel (cada vídeo começa no trecho escolhido), em WAV */
+  async function musicaCv(C, dur) {
+    if (!C.musica || !MUSICAS[C.musica] || !(dur > 0)) return null;
+    const SR = 44100, b = await musicaRenderizada({ musica: C.musica, musIni: C.musIni || 0 }, dur + 0.4, SR); if (!b) return null;
+    const n = Math.ceil(dur * SR), out = new AudioBuffer({ numberOfChannels: 2, length: n, sampleRate: SR }), pula = Math.round(0.35 * SR); // a trilha começa 0,35 s depois
+    for (let ch = 0; ch < 2; ch++) { const o = out.getChannelData(ch), d = b.getChannelData(Math.min(ch, b.numberOfChannels - 1)).subarray(pula, pula + n); o.set(d);
+      const f = Math.min(n, Math.round(0.8 * SR)); for (let i = 0; i < f; i++) o[n - 1 - i] *= i / f; }
+    return wavDe(out);
+  }
+  async function videoCvWC(m, C, aviso) {
+    if (!window.VideoEncoder || !window.VideoDecoder || !window.VideoFrame) throw new Error("sem WebCodecs");
+    const [W, H] = FORMATOS_CV[C.formato], bruto = await m.arq.arrayBuffer();
+    const [{ trilha, amostras, description }, ff] = await Promise.all([lerAmostras(bruto), ffPronto()]); ff._aviso = null;
+    if (trilha.matrix && (trilha.matrix[1] || trilha.matrix[3])) throw new Error("vídeo girado"); // o ffmpeg desvira sozinho
+    const n = amostras.length; if (n < 5) throw new Error("poucos quadros");
+    const durSeg = amostras.reduce((t, x) => t + x.duration, 0) / amostras[0].timescale, fps = Math.min(60, Math.max(15, Math.round(n / durSeg))), dt = 1e6 / fps;
+    const dcfg = { codec: trilha.codec, codedWidth: trilha.video.width, codedHeight: trilha.video.height, description };
+    if (!(await VideoDecoder.isConfigSupported(dcfg)).supported) throw new Error("decodificador não suporta " + trilha.codec);
+    let cfg = null;
+    for (const codec of ["avc1.640033", "avc1.640028", "avc1.4d0028", "avc1.42e028"]) { for (const hw of ["prefer-hardware", "no-preference"]) {
+      const c = { codec, width: W, height: H, bitrate: 10e6, framerate: fps, avc: { format: "annexb" }, latencyMode: "quality", hardwareAcceleration: hw };
+      try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) { /* tenta outro */ } } if (cfg) break; }
+    if (!cfg) throw new Error("sem H.264");
+    const pedacos = []; let erro = null;
+    const enc = new VideoEncoder({ output: (ch) => { const b = new Uint8Array(ch.byteLength); ch.copyTo(b); pedacos.push(b); }, error: (e) => { erro = e; } });
+    enc.configure(cfg);
+    await carregarMarca(); const cam = telaCv(W, H); seloCv(cam.getContext("2d"), W, H, C.canto);
+    const tela = telaCv(W, H), ctx = tela.getContext("2d"), mini = miniCv(W, H); ctx.imageSmoothingQuality = "high";
+    const chunk = (a) => new EncodedVideoChunk({ type: a.is_sync ? "key" : "delta", timestamp: Math.round((a.cts * 1e6) / a.timescale), duration: Math.round((a.duration * 1e6) / a.timescale), data: a.data });
+    let j = 0;
+    const dec = new VideoDecoder({ output: (fr) => { try {
+      desenharEncaixe(ctx, fr, fr.displayWidth, fr.displayHeight, W, H, C.encaixe, mini); ctx.drawImage(cam, 0, 0);
+      const vf = new VideoFrame(tela, { timestamp: Math.round(j * dt), duration: Math.round(dt) }); enc.encode(vf, { keyFrame: j % (fps * 2) === 0 }); vf.close();
+    } finally { j++; fr.close(); } }, error: (e) => { erro = e; } });
+    dec.configure(dcfg);
+    const espera = async () => { while ((dec.decodeQueueSize > 6 || enc.encodeQueueSize > 6) && !erro) await new Promise((ok) => setTimeout(ok, 4)); };
+    try {
+      for (let i = 0; i < n && !erro; i++) { dec.decode(chunk(amostras[i])); await espera(); if (aviso && i % 10 === 0) aviso(Math.round((i / n) * 88)); }
+      await dec.flush(); dec.close(); await enc.flush(); enc.close(); if (erro) throw erro;
+      if (j < fps * 0.3) throw new Error("poucos quadros decodificados");
+      let tam = 0; pedacos.forEach((p) => { tam += p.length; }); const h264 = new Uint8Array(tam); tam = 0; pedacos.forEach((p) => { h264.set(p, tam); tam += p.length; });
+      const D = (j / fps).toFixed(3), wav = await musicaCv(C, j / fps);
+      await ff.writeFile("v.mp4", new Uint8Array(bruto)); await ff.writeFile("v.h264", h264); if (wav) await ff.writeFile("a.wav", wav);
+      const ent = ["-framerate", String(fps), "-i", "v.h264", "-i", "v.mp4", ...(wav ? ["-i", "a.wav"] : [])], fim = ["-t", D, "-movflags", "+faststart", "s.mp4"], aac = ["-c:a", "aac", "-b:a", "160k"];
+      const d = await execCv(ff, [
+        ...(C.somVideo && wav ? [[...ent, "-filter_complex", "[1:a]volume=1[v0];[2:a]volume=0.35[m0];[v0][m0]amix=inputs=2:duration=longest:normalize=0[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy", ...aac, ...fim]] : []),
+        ...(C.somVideo ? [[...ent, "-map", "0:v", "-map", "1:a", "-c:v", "copy", ...aac, ...fim]] : []),
+        ...(wav ? [[...ent, "-map", "0:v", "-map", "2:a", "-c:v", "copy", ...aac, ...fim]] : []),
+        [...ent, "-map", "0:v", "-c:v", "copy", "-an", ...fim]]);
+      ["v.mp4", "v.h264", "a.wav"].forEach((x) => ff.deleteFile(x).catch(() => {}));
+      if (aviso) aviso(100); return d;
+    } finally { try { if (dec.state !== "closed") dec.close(); } catch (e) { /* ok */ } try { if (enc.state !== "closed") enc.close(); } catch (e) { /* ok */ } }
+  }
+  /** Tenta os jeitos de juntar o som em ordem (o vídeo pode não ter som): devolve o primeiro que deu certo */
+  async function execCv(ff, tentativas) {
+    for (const a of tentativas) { try { await ff.deleteFile("s.mp4"); } catch (e) { /* não tinha */ }
+      try { await ff.exec(a); const d = await ff.readFile("s.mp4").catch(() => null); if (d && d.length > 2000) { ff.deleteFile("s.mp4").catch(() => {}); return new Blob([d.buffer], { type: "video/mp4" }); } } catch (e) { /* tenta o próximo */ } }
+    throw new Error("não consegui juntar o vídeo");
+  }
+  async function videoCvFF(m, C, aviso) {
+    const [W, H] = FORMATOS_CV[C.formato], ff = await ffPronto();
+    await carregarMarca(); const cam = telaCv(W, H); seloCv(cam.getContext("2d"), W, H, C.canto);
+    const png = await new Promise((ok) => cam.toBlob(ok, "image/png"));
+    await ff.writeFile("e.mp4", new Uint8Array(await m.arq.arrayBuffer())); await ff.writeFile("s.png", new Uint8Array(await png.arrayBuffer()));
+    const wav = await musicaCv(C, m.dur || 30); if (wav) await ff.writeFile("a.wav", wav);
+    const mw = Math.round(W / 20), mh = Math.round(H / 20);
+    const vf = C.encaixe === "inteiro"
+      ? `[0:v]split[a][c];[a]scale=${mw}:${mh}:force_original_aspect_ratio=increase,crop=${mw}:${mh},boxblur=3,scale=${W}:${H},setsar=1,eq=brightness=-0.08[f];[c]scale=${W}:${H}:force_original_aspect_ratio=decrease,setsar=1[p];[f][p]overlay=(W-w)/2:(H-h)/2,fps=30[b];[b][1:v]overlay=0:0,format=yuv420p[o]`
+      : `[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,fps=30[b];[b][1:v]overlay=0:0,format=yuv420p[o]`;
+    const ent = ["-i", "e.mp4", "-i", "s.png", ...(wav ? ["-i", "a.wav"] : [])], v = ["-filter_complex", vf, "-map", "[o]", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "21", "-r", "30"], fim = ["-movflags", "+faststart", "s.mp4"], aac = ["-c:a", "aac", "-b:a", "160k"];
+    ff._aviso = (pc) => aviso && aviso(Math.min(99, pc));
+    try {
+      return await execCv(ff, [
+        ...(C.somVideo && wav ? [[...ent, "-filter_complex", vf + ";[0:a]volume=1[v0];[2:a]volume=0.35[m0];[v0][m0]amix=inputs=2:duration=first:normalize=0[a]", "-map", "[o]", "-map", "[a]", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "21", "-r", "30", ...aac, ...fim]] : []),
+        ...(C.somVideo ? [[...ent, ...v, "-map", "0:a", ...aac, ...fim]] : []),
+        ...(wav ? [[...ent, ...v, "-map", "2:a", ...aac, "-shortest", ...fim]] : []),
+        [...ent, ...v, "-an", ...fim]]);
+    } finally { ff._aviso = null; ["e.mp4", "s.png", "a.wav"].forEach((x) => ff.deleteFile(x).catch(() => {})); }
+  }
+  async function imagemCv(m, C, nome) {
+    const [W, H] = FORMATOS_CV[C.formato], img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = m.url; });
+    const cv = telaCv(W, H), x = cv.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = "high";
+    desenharEncaixe(x, img, img.naturalWidth, img.naturalHeight, W, H, C.encaixe, miniCv(W, H));
+    return telaParaJpeg(cv, nome);
+  }
+  async function prepararCv(btn) {
+    const C = cvd(), T = telasCv(C), base = nomeArquivo(C.titulo || "carrossel").replace(/\.jpe?g$/i, ""), res = [];
+    const pinta = (i, pc) => { btn.textContent = `Preparando ${i + 1} de ${T.length}… ${pc}%`; const tot = Math.round(((i + pc / 100) / T.length) * 100); btn.style.background = `linear-gradient(90deg, #e8336d ${tot}%, #f39bb9 ${tot}%)`; };
+    btn.disabled = true; guardarPrefCv(); let nv = 0;
+    try {
+      for (let i = 0; i < T.length; i++) {
+        const t = T[i], num = String(i + 1).padStart(2, "0"); pinta(i, 0);
+        if (t.tipo !== "video") { const f = await imagemCv(t.m, C, `${base}-${num}-${t.tipo}.jpg`); res.push({ arq: f, url: URL.createObjectURL(f), tipo: "imagem" }); continue; }
+        nv++; let blob = null;
+        if (t.m.tipo !== "video") throw new Error("não é vídeo");
+        try { blob = await videoCvWC(t.m, C, (pc) => pinta(i, pc)); } catch (e1) { console.warn("montagem rápida indisponível, usando ffmpeg", e1); pinta(i, 0); blob = await videoCvFF(t.m, C, (pc) => pinta(i, pc)); }
+        const f = new File([blob], `${base}-${num}-video-${nv}.mp4`, { type: "video/mp4" }); res.push({ arq: f, url: URL.createObjectURL(f), tipo: "video" });
+      }
+    } catch (e) {
+      console.warn(e); btn.disabled = false; btn.style.background = ""; btn.textContent = `Preparar os ${T.length} arquivos`;
+      toast(`Não consegui preparar o arquivo ${res.length + 1}. Tente de novo ou troque esse vídeo`); return;
+    }
+    (C.res || []).forEach((r) => URL.revokeObjectURL(r.url)); C.res = res; wz.passo = "cvPronto"; mostrarPasso(); toast("Carrossel pronto");
+  }
+  $("#wzCorpo").addEventListener("change", async (e) => {
+    if (wz.canal !== "carvid") return; const C = cvd(), t = e.target;
+    const a = t.closest("[data-cv-arq]");
+    if (a) { const f = a.files && a.files[0]; a.value = ""; if (!f) return; const k = a.dataset.cvArq, m = await midiaCv(f);
+      if (k.startsWith("v:")) { if (m.tipo !== "video") { toast("Escolha um vídeo"); return; } C.videos[+k.slice(2)].m = m; if (k === "v:0" || !C.videos.some((v, i) => i < +k.slice(2) && v.m)) prevCvVid = null; }
+      else { if (m.tipo !== "imagem") { toast("Escolha uma foto"); return; } C[k] = m; }
+      C.res = null; const y = scrollY; mostrarPasso(); scrollTo(0, y); return; }
+    if (t.id === "cvSom") { C.somVideo = t.checked; C.res = null; guardarPrefCv(); return; }
+    if (t.id === "cvMusIni") { C.musIni = +t.value; C.res = null; guardarPrefCv(); return; }
+  });
+  $("#wzCorpo").addEventListener("input", (e) => {
+    if (wz.canal !== "carvid") return; const C = cvd();
+    if (e.target.id === "cvTitulo") { C.titulo = e.target.value; return; }
+    if (e.target.id === "cvLegenda") { C.legenda = e.target.value; C.legEditada = true; return; }
+    if (e.target.id === "cvMusIni") { const s = $("#cvMusIniTxt"); if (s) s.textContent = e.target.value + " s"; }
+  });
+  $("#wzCorpo").addEventListener("click", async (e) => {
+    if (wz.canal !== "carvid") return; const C = cvd(), t = e.target, re = () => { const y = scrollY; mostrarPasso(); scrollTo(0, y); };
+    const op = t.closest("[data-cv-op]");
+    if (op) { const [o, k] = op.dataset.cvOp.split(/:(.+)/); C.res = null;
+      if (o === "tirar") { if (k === "capa" || k === "final") C[k] = null; else C.videos[+k.slice(2)].m = null; prevCvVid = null; }
+      else { const i = +k, j = o === "sobe" ? i - 1 : i + 1; if (j >= 0 && j < 5) { [C.videos[i], C.videos[j]] = [C.videos[j], C.videos[i]]; prevCvVid = null; } }
+      re(); return; }
+    const pr = t.closest("[data-cv-prod]");
+    if (pr) { const i = +pr.dataset.cvProd, l = fila().filter((x) => !x.carregando);
+      if (!l.length) { toast("Sua lista de produtos está vazia"); return; }
+      const v = await escolherOpcao(`Produto do vídeo ${i + 1}`, [["nenhum", "Nenhum produto"], ...l.slice(0, 150).map((x) => [x.id, limparNome(x.nome || "Sem nome").slice(0, 60)])], C.videos[i].itemId || "nenhum");
+      if (!v) return; C.videos[i].itemId = v === "nenhum" ? null : v; C.legEditada = false; re(); return; }
+    if (t.closest("#cvSeguir")) { if (!C.videos.some((v) => v.m)) { toast("Escolha pelo menos 1 vídeo"); return; } if (!C.capa && !C.final) toast("Sem capa: o carrossel começa direto no vídeo"); wz.passo = "cvAjustes"; mostrarPasso(); return; }
+    const ca = t.closest("[data-cv-canto]"); if (ca) { C.canto = ca.dataset.cvCanto; C.res = null; guardarPrefCv(); document.querySelectorAll("[data-cv-canto]").forEach((b) => b.classList.toggle("on", b === ca)); pintarPrevCv(); return; }
+    const fm = t.closest("[data-cv-fmt]"); if (fm) { C.formato = fm.dataset.cvFmt; C.res = null; guardarPrefCv(); re(); return; }
+    const en = t.closest("[data-cv-enc]"); if (en) { C.encaixe = en.dataset.cvEnc; C.res = null; guardarPrefCv(); document.querySelectorAll("[data-cv-enc]").forEach((b) => b.classList.toggle("on", b === en)); pintarPrevCv(); return; }
+    if (t.closest("#cvMusica")) { tocarAmostra("");
+      folhaEst("Música", `<p class="nota">Toque no ▶ para ouvir antes de escolher.</p><div class="lista-mod"><div class="mus-linha${!C.musica ? " on" : ""}"><button type="button" data-cv-mus=""><b>Sem música</b><small>coloco a música no Instagram</small></button></div>${LISTA_MUSICAS.filter((k) => MUSICAS[k]).map((k) => [k, NOMES_MUSICA[k]]).map(([k, [n, d]]) => `<div class="mus-linha${C.musica === k ? " on" : ""}"><button type="button" data-cv-mus="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(n)}">${ICO_PLAY}</button></div>`).join("")}</div>`); return; }
+    if (t.closest("#cvPreparar")) { prepararCv(t.closest("#cvPreparar")); return; }
+    const arqs = () => (C.res || []).map((r) => r.arq);
+    if (t.closest("#cvSalvar")) { arqs().forEach((f, i) => setTimeout(() => baixarBlob(f, f.name), i * 500)); toast("Salvando: no Instagram, escolha os arquivos na ordem"); return; }
+    if (t.closest("#cvCopiarLeg")) { if (await copiarTexto(C.legenda)) toast("Legenda copiada"); return; }
+    if (t.closest("#cvPostar")) {
+      if (C.legenda) await copiarTexto(C.legenda); const l = arqs();
+      if (navigator.canShare && navigator.canShare({ files: l })) { try { await navigator.share({ files: l }); toast("A legenda já está copiada: é só colar"); return; } catch (err) { if (err.name === "AbortError") return; } }
+      l.forEach((f, i) => setTimeout(() => baixarBlob(f, f.name), i * 500)); toast("Arquivos salvos: no Instagram, escolha na ordem. A legenda já está copiada"); return;
+    }
+    if (t.closest("#cvNovo")) { abrirCarVideos(); return; }
+    if (t.closest("#cvInicio")) { irPara("inicio"); scrollTo(0, 0); return; }
+  });
+  $("#folhaEst").addEventListener("click", (e) => {
+    if (wz.canal !== "carvid") return; const m = e.target.closest("[data-cv-mus]"); if (!m) return;
+    tocarAmostra(""); const C = cvd(); C.musica = m.dataset.cvMus; C.res = null; guardarPrefCv(); $("#folhaEst").close(); const y = scrollY; mostrarPasso(); scrollTo(0, y);
   });
 
   /* =========================== Instalar (PWA) =========================== */

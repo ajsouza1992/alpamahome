@@ -232,3 +232,11 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Extensão 1.11.0: bolinha do celular = imagem da logo (`logo-miga.png`, web_accessible_resources); quadradinho de marcar só em cartões pequenos (não no link do próprio produto nem em blocos com h1/>8 imagens/altura >90% da tela) — evita "Página indisponível" da Shopee no celular.
 - Extensão 1.12.0: bolinha redonda com o ícone redondo do app (favicon-redondo → logo-miga.png como fundo `--miga-logo`), número fora do corte; ícone "Marcar todos" redondo.
 - Extensão 1.13.0: bolinha = círculo rosa com o "Miga" da logo (texto extraído do logo.png) + selinho amarelo % (`.miga-fab-pct`).
+
+## v476 · Carrossel de vídeos + Minhas músicas
+- **Carrossel de vídeos** (`wz.canal = "carvid"`, passos `cvMontar` → `cvAjustes` → `cvPronto`): entra pelo Início (`data-in="carvid"`) ou marcando 1 a 5 produtos (OPCOES_CRIAR `carvid`). Capa (foto) + até 5 vídeos + capa final, setinhas para a ordem, "Ligar a um produto" (vai para a legenda).
+  - Ajustes: canto do selo (`edMarca`, 15% da largura, margem 1,8%), formato 4:5 / 1:1 / 9:16 (`FORMATOS_CV`), encaixe Preencher/Inteiro (fundo desfocado), manter som dos vídeos, música + "começa em". Preferências em `localStorage.miga_carvid`.
+  - Montagem: `videoCvWC` (WebCodecs, igual à Criação IA, desvia para o ffmpeg se o vídeo vier girado) e plano B `videoCvFF` (ffmpeg.wasm). Som juntado por `execCv` (tenta: som+música → som → música → mudo). Fotos em `imagemCv` (JPEG).
+  - Pronto: salvar todos, compartilhar (Web Share com vários arquivos) e legenda automática (`legendaCv`).
+- **Minhas músicas**: "+ Música do meu celular" aparece em toda lista de músicas (`ganchoMinhas`, chamado no `folhaEst`). Arquivo guardado no IndexedDB `miga-musicas`, lista em `localStorage.miga_minhas`, chave `meu_<id>` em MUSICAS/NOMES_MUSICA/LISTA_MUSICAS. Botão "Ajustar" (começar em X s / apagar). Tocada por `tocarTrilhaMinha` (carregada em `carregarSons`).
+- Teste local sem servidor: Playwright com `route` servindo os arquivos em https://miga.test e o CDN pelos pacotes do npm.
