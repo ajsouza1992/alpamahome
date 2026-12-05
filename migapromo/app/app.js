@@ -5900,7 +5900,7 @@
     const l = new Set(["m-glock-72", "m-glock-79", "m-glock-84", "m-glock-91", "d-std-prato"]);
     if (!E || !E.real) return [...l];
     PECAS_KIT.forEach((p) => l.add(`d-${E.kit}-${p}`));
-    if (E.kit === "std" || E.perc) ["pandeiro", "chocalho", "conga", "congaB"].forEach((p) => l.add(`d-std-${p}`));
+    if (E.kit === "std" || E.perc || E.sh || E.tb || E.cg) ["pandeiro", "chocalho", "conga", "congaB"].forEach((p) => l.add(`d-std-${p}`));
     if (E.sc) { l.add("d-sfx-scratch1"); l.add("d-sfx-scratch2"); }
     [E.bx, E.ac, E.ac2, E.ld && E.ld.inst, E.ld2 && E.ld2.inst, E.ld3 && E.ld3.inst, E.oh ? "orq" : null, E.ck ? "wah" : null].forEach((i) => { if (i && RAIZES[i]) RAIZES[i].forEach((r) => l.add(`m-${i}-${r}`)); });
     if (E.gt) GUITARRA.forEach((r) => { l.add(`g-${E.gtTipo || "dist"}-${r}`); l.add(`g-muda-${r}`); });
@@ -5992,21 +5992,25 @@
       const i = st % NP, bar = Math.floor(st / NP), bc = bar % nb, sw = i % 2 ? (E.balanco || 0) * passo : 0;
       const tt = t0 + st * passo + sw, j = () => tt + (Math.random() - 0.5) * 0.008 * hum, vel = (v) => v * (1 - hum * 0.14 * Math.random());
       const b8 = bar % 8, virada = E.virada && NP === 16 && b8 === 7 && i >= 12;
+      const Q = (p) => (!p ? "." : p.length > NP ? p[st % p.length] || "." : p[i] || "."); // batidas de 2 ou mais compassos
+      const rolo = E.rolo && NP === 16 && b8 === 7 && i >= 8; // subida antes do refrão: caixa acelerando e bumbo some
+      if (rolo && (i % 2 === 0 || i >= 12)) som(kit("caixa"), tt, (V.s ?? 0.85) * (0.25 + (i - 8) * 0.08), { sala: 0.2 });
       if (i === 0 && (b8 === 0 || (E.pratoTodo && bar % 4 === 0)) && E.prato !== false) som(kit("prato"), tt, vel(V.prato ?? 0.42), { pan: 0.25 });
-      if (P(E.k, i) === "x") { if (E.kd) bumboDuro(tt, vel(V.k ?? 0.9)); else som(kit("bumbo"), j(), vel(V.k ?? 1)); if (E.pump) { bomba.gain.setValueAtTime(0.25, tt); bomba.gain.linearRampToValueAtTime(1, tt + passo * 3); } }
-      if (P(E.s, i) === "x" && !virada) som(kit("caixa"), j(), vel(V.s ?? 0.85), { sala: E.gate ? 0 : 0.25, portao: E.gate ? 0.9 : 0 });
-      if (P(E.s, i) === "g") som(kit("caixa"), j(), vel(0.22)); // nota fantasma
-      if (P(E.p, i) === "x") som(kit("palma"), j(), vel(V.p ?? 0.7), { sala: 0.3, pan: 0.05 });
-      const h = P(E.h, i); if (h === "x" || h === "X") som(kit("chimbal"), j(), vel((V.h ?? 0.38) * (h === "X" ? 1.25 : i % 4 === 0 ? 1 : 0.8)), { pan: 0.2 });
+      if (Q(E.k) === "x" && !rolo) { if (E.kd) bumboDuro(tt, vel(V.k ?? 0.9)); else som(kit("bumbo"), j(), vel(V.k ?? 1)); if (E.pump) { bomba.gain.setValueAtTime(0.25, tt); bomba.gain.linearRampToValueAtTime(1, tt + passo * 3); } }
+      if (Q(E.s) === "x" && !virada) som(kit("caixa"), j(), vel(V.s ?? 0.85), { sala: E.gate ? 0 : 0.25, portao: E.gate ? 0.9 : 0 });
+      if (Q(E.s) === "g") som(kit("caixa"), j(), vel(0.22)); // nota fantasma
+      if (Q(E.p) === "x") som(kit("palma"), j(), vel(V.p ?? 0.7), { sala: 0.3, pan: 0.05 });
+      const h = Q(E.h); if (h === "x" || h === "X") som(kit("chimbal"), j(), vel((V.h ?? 0.38) * (h === "X" ? 1.25 : i % 4 === 0 ? 1 : 0.8)), { pan: 0.2 });
       else if (h === "r") for (let q = 0; q < 3; q++) som(kit("chimbal"), tt + q * passo / 3, vel((V.h ?? 0.38) * 0.75), { pan: 0.2 });
-      if (P(E.o, i) === "o") som(kit("aberto"), j(), vel(V.o ?? 0.33), { pan: 0.2, dur: passo * 1.8, rel: 0.05 });
-      if (P(E.r, i) === "x") som(kit("conducao"), j(), vel(V.r ?? 0.32), { pan: -0.2 });
-      if (P(E.aro, i) === "x") som(kit("aro"), j(), vel(0.45));
-      if (P(E.cb, i) === "x") som(kit("cowbell"), j(), vel(0.3), { pan: -0.3 });
-      if (P(E.sh, i) === "x") som("d-std-chocalho", j(), vel(0.3), { pan: -0.35 });
-      { const tr = P(E.tri, i); if (tr === "x" || tr === "o") triangulo(j(), tr === "o", vel((V.tri ?? 0.1) * (tr === "o" ? 1.2 : 0.8))); }
-      if (P(E.tb, i) === "x") som("d-std-pandeiro", j(), vel(0.32), { pan: 0.35 });
-      const cg = P(E.cg, i); if (cg === "x" || cg === "X") som(cg === "X" ? "d-std-conga" : "d-std-congaB", j(), vel(0.45), { pan: -0.2 });
+      if (Q(E.o) === "o") som(kit("aberto"), j(), vel(V.o ?? 0.33), { pan: 0.2, dur: passo * 1.8, rel: 0.05 });
+      if (Q(E.r) === "x") som(kit("conducao"), j(), vel(V.r ?? 0.32), { pan: -0.2 });
+      if (Q(E.aro) === "x") som(kit("aro"), j(), vel(0.45));
+      { const tm = Q(E.tm); if (tm === "a" || tm === "m" || tm === "g") som(kit({ a: "tomA", m: "tomM", g: "tomG" }[tm]), j(), vel((V.tm ?? 0.6) * (tm === "g" ? 1.2 : 1)), { sala: 0.2, pan: tm === "a" ? 0.25 : tm === "m" ? 0 : -0.2 }); } // surdos e tambores (axé)
+      if (Q(E.cb) === "x") som(kit("cowbell"), j(), vel(0.3), { pan: -0.3 });
+      if (Q(E.sh) === "x") som("d-std-chocalho", j(), vel(0.3), { pan: -0.35 });
+      { const tr = Q(E.tri); if (tr === "x" || tr === "o") triangulo(j(), tr === "o", vel((V.tri ?? 0.1) * (tr === "o" ? 1.2 : 0.8))); }
+      if (Q(E.tb) === "x") som("d-std-pandeiro", j(), vel(0.32), { pan: 0.35 });
+      const cg = Q(E.cg); if (cg === "x" || cg === "X") som(cg === "X" ? "d-std-conga" : "d-std-congaB", j(), vel(0.45), { pan: -0.2 });
       if (virada) som(kit(["tomA", "tomM", "tomG", "tomG"][i - 12]), j(), vel(0.8), { sala: 0.2, pan: [0.3, 0.1, -0.2, -0.3][i - 12] });
       const sc = P(E.sc, i); if ((sc === "1" || sc === "2") && bar % 2 === 1) som(`d-sfx-scratch${sc}`, tt, 0.7);
       // baixo
@@ -6873,7 +6877,7 @@
     rocktreino: { real: true, bpm: 140, kit: "rock", virada: true, k: "xxxx..xxx.xx..xx", s: "....x.......x...", r: "x.x.x.x.x.x.x.x.", gt: "m.m.m.m.x-m.m.m.", b: "x.x.x.x.x-x.x.x.", bx: "baixo", raiz: [40, 40, 43, 38], vol: { k: 0.8 } },
     // eletrônicas de agora
     afrohouse: { real: true, bpm: 122, kit: "std", perc: true, k: "x...x...x...x...", aro: "...x..x....x..x.", sh: "xxxxxxxxxxxxxxxx", cg: "x..X..x...X.x..X", h: "..x...x...x...x.", b: "x..x....x..x....", bx: "synbaixo", raiz: [33, 33, 29, 31],
-      cp2: "x---------------", ac2: "pad", acordes: EM, ld: { inst: "kalimba", entra: 16, notas: [76, 0, 72, 0, 69, 0, 72, 0, 76, 0, 79, 0, 76, 0, 72, 0, 74, 0, 71, 0, 67, 0, 71, 0, 74, 0, 76, 0, 74, 0, 71, 0] }, vol: { ac2: 0.14, ld: 0.3 } },
+      cp2: "x---------------", ac2: "pad", acordes: EM, ld: { inst: "voz", entra: 16, notas: [76, 0, 72, 0, 69, 0, 72, 0, 76, 0, 79, 0, 76, 0, 72, 0, 74, 0, 71, 0, 67, 0, 71, 0, 74, 0, 76, 0, 74, 0, 71, 0] }, vol: { ac2: 0.14, ld: 0.3 } },
     amapiano: { real: true, bpm: 112, kit: "room", perc: true, balanco: 0.12, k: "x...x...x...x...", aro: "..x...x...x..x..", sh: "xxxxxxxxxxxxxxxx", h: "..x...x...x...x.", b: "x..x..x...x.x...", bx: "logdrum", raiz: [45, 45, 41, 43],
       cp: "x-------x-------", ac: "ep", acordes: [[57, 60, 64, 67], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]], vol: { k: 0.7, b: 0.55 } },
     techno: { real: true, bpm: 124, kit: "ele", k: "x...x...x...x...", h: "..x...x...x...x.", p: "....x.......x...", b: "xxx.xxx.xxx.xxx.", bx: "synbaixo", raiz: [33, 33, 36, 31], cp2: "x---------------", ac2: "pad", acordes: EM, vol: { b: 0.45, ac2: 0.16 } },
@@ -6892,7 +6896,7 @@
     deephouse: { real: true, bpm: 120, kit: "808", k: "x...x...x...x...", p: "....x.......x...", h: "..x...x...x...x.", sh: "x.x.x.x.x.x.x.x.", b: "x..x....x..x....", bx: "baixo", raiz: [45, 38, 43, 40],
       cp: "x..x....x..x....", ac: "ep", acordes: [[57, 60, 64, 67], [50, 53, 57, 60], [55, 59, 62, 65], [52, 55, 59, 62]], vol: { ac: 0.26 } },
     afrobeats: { real: true, bpm: 104, kit: "std", perc: true, balanco: 0.08, k: "x..x..x.x..x..x.", aro: "...x..x....x..x.", sh: "x.xxx.xxx.xxx.xx", cg: "..X...x...X..x..", b: "x..x....x..x.x..", bx: "baixo", raiz: [36, 41, 43, 45],
-      cp: "x...x...x...x...", ac: "marimba", acordes: [[60, 64, 67], [60, 65, 69], [59, 62, 67], [57, 60, 64]], vol: { ac: 0.24 } },
+      cp: "x...x...x...x...", ac: "ep", acordes: [[60, 64, 67], [60, 65, 69], [59, 62, 67], [57, 60, 64]], vol: { ac: 0.24 } },
     funkautomotivo: { real: true, bpm: 130, kit: "808", sujo: true, k: "x..x..x.x..x..x.", s: "....x.......x...", p: "....x.......x...", h: "x.x.x.x.x.x.x.x.", b: "x..x..x.x..x..x.", bx: "808", raiz: [28, 28, 31, 26],
       cp: "x...............", ac: "synbrass", oh: "........x.......", acordes: FM, vol: { ac: 0.3 } },
     popeletronico: { real: true, bpm: 118, kit: "dance", pump: true, k: "x...x...x...x...", p: "....x.......x...", h: "..x...x...x...x.", b: "x..x..x.x..x..x.", bx: "synbaixo", raiz: [45, 41, 48, 43], acordes: AM,
@@ -6939,6 +6943,8 @@
     MUSICAS[m.id] = { ...base, ...m.e, real: true, vol: { ...(base.vol || {}), ...(m.e.vol || {}) } };
     NOMES_MUSICA[m.id] = [m.nome, m.desc]; GRUPO_MUS[m.id] = m.grupo; if (!LISTA_MUSICAS.includes(m.id)) LISTA_MUSICAS.unshift(m.id);
   });
+  Object.entries(window.MIGA_BATIDAS || {}).forEach(([id, o]) => { const k = MUSICAS["nv_" + id] ? "nv_" + id : MUSICAS[id] ? id : null; if (k) Object.assign(MUSICAS[k], o); }); // cada música com a sua própria batida
+  Object.entries(window.MIGA_MUSICAS_ALIAS || {}).forEach(([v, n]) => { if (MUSICAS[n]) { MUSICAS[v] = MUSICAS[n]; NOMES_MUSICA[v] = NOMES_MUSICA[n]; } });
   const ABAS_MUS = [["todas", "Todas"], ["minhas", "Minhas"], ...(window.MIGA_MUSICAS_GRUPOS || []), ["app", "Do app"]];
   const grupoMus = (k) => (/^meu_/.test(k) ? "minhas" : GRUPO_MUS[k] || "app");
   /* ---------- Minhas músicas: arquivos de música do seu celular, guardados no próprio app (IndexedDB) ---------- */
