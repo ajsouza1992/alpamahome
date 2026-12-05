@@ -5983,6 +5983,11 @@
       if (prox) { o.frequency.setValueAtTime(f, t + dur * 0.6); o.frequency.exponentialRampToValueAtTime(440 * Math.pow(2, (prox - 69) / 12), t + dur * 0.9); }
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.3, t + 0.006); g.gain.setValueAtTime(0.26, t + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.08); o.connect(g).connect(dist); o.start(t); o.stop(t + dur + 0.1); };
     const kit = (p) => `d-${E.kit}-${p}`, V = E.vol || {}, hum = E.humano ?? 0.5;
+    /** Grave de sub (seno + um pouco de oitava, filtrado): pesado e limpo, como nas músicas de hoje */
+    const subGrave = (m, t, dur, vol) => { const f = 440 * Math.pow(2, (m - 69) / 12) * (m > 40 ? 0.5 : 1), o = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(), lp = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = f; o2.type = "triangle"; o2.frequency.value = f * 2; g2.gain.value = 0.22; lp.type = "lowpass"; lp.frequency.value = 320; lp.Q.value = 0.4;
+      const v = 0.34 * Math.min(1.2, vol / 0.75), d = Math.max(dur, 0.12); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.setValueAtTime(v, t + d * 0.85); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.06);
+      o.connect(lp); o2.connect(g2).connect(lp); lp.connect(g).connect(E.pump ? bomba : musica); [o, o2].forEach((q) => { q.start(t); q.stop(t + d + 0.1); }); };
     /** Bumbo "duro" distorcido (hardstyle, techno pesado, festival) */
     const kdDist = ac.createWaveShaper(); { const c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; c[i] = Math.tanh(x * 6); } kdDist.curve = c; } const kdG = ac.createGain(); kdG.gain.value = 0.55; kdDist.connect(kdG).connect(musica);
     const bumboDuro = (t, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(52, t + 0.07); o.frequency.exponentialRampToValueAtTime(45, t + 0.3);
@@ -6022,6 +6027,7 @@
       if (bx === "x" || bx === "X" || bx === "o") {
         const len = longo(E.b, i), m = E.raiz[bc] + (bx === "X" ? 12 : bx === "o" ? 7 : 0), dur = passo * Math.max(1, len) * 0.92;
         if (E.bx === "808") { const prox = E.raiz[(bc + (i + len >= 16 ? 1 : 0)) % nb]; b808(m, tt, Math.max(dur, passo * 2), prox !== m ? prox : null); }
+        else if (E.bx === "synbaixo" || E.bx === "synbaixo2" || E.bx === "sub") subGrave(m, tt, dur, V.b ?? 0.75); // grave moderno, liso (sem o "toim" do baixo de sintetizador anos 80)
         else nota(E.bx || "baixo", m, tt, V.b ?? 0.75, { dur, rel: 0.05, destino: E.pump ? bomba : musica });
       }
       // acordes (piano, teclado, cordas, metais…)
