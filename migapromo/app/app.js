@@ -8167,7 +8167,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   }
   function altChamada(CH) {
     const D = dadosChamada(CH), cor = (CORES_CHAMADA_P[CH.cor] || CORES_CHAMADA.preto).nome.toLowerCase();
-    if (CH.tipo === "seg") return `Vídeo de comemoração com fundo ${cor} e confetes. Tela 1: etiqueta "${D.etiqueta}", o texto "${semDestaque(D.t1)}", o número ${D.numero} em dourado e a palavra ${D.palavra}, com figurinhas de ${NOME_FIG[D.ic[0]] || ""} e ${NOME_FIG[D.ic[1]] || ""}, e "${semDestaque(D.sub)}". Tela 2: "${D.frase.map(semDestaque).join(" ")}". Tela 3: "${semDestaque(D.lista)}" ${D.itens.filter(Boolean).join(", ")}. Tela 4: "${semDestaque(D.cta1)} ${D.cta2}", o logo da Miga${D.arroba ? `, ${D.arroba}` : ""} e "${semDestaque(D.toque)}".`.replace(/ ,/g, ",");
+    if (CH.tipo === "seg") return `Vídeo de comemoração com fundo ${cor}${{ bexigas: " e bexigas subindo", nada: "" }[CH.segEfeito] ?? " e confetes"}. Tela 1: etiqueta "${D.etiqueta}", o texto "${semDestaque(D.t1)}", o número ${D.numero} em dourado e a palavra ${D.palavra}, com figurinhas de ${NOME_FIG[D.ic[0]] || ""} e ${NOME_FIG[D.ic[1]] || ""}, e "${semDestaque(D.sub)}". Tela 2: "${D.frase.map(semDestaque).join(" ")}". Tela 3: "${semDestaque(D.lista)}" ${D.itens.filter(Boolean).join(", ")}. Tela 4: "${semDestaque(D.cta1)} ${D.cta2}", o logo da Miga${D.arroba ? `, ${D.arroba}` : ""} e "${semDestaque(D.toque)}".`.replace(/ ,/g, ",");
     return `Vídeo de fundo ${cor}. Tela 1: etiqueta "${D.etiqueta}" e o texto "${semDestaque(D.t1)} ${semDestaque(D.t2)} ${D.palavra}", com figurinhas de ${NOME_FIG[D.ic[0]] || ""} e ${NOME_FIG[D.ic[1]] || ""}, e "${D.sub}". Tela 2: "${D.frase.map(semDestaque).join(" ")}". Tela 3: "${semDestaque(D.lista)}" ${D.itens.filter(Boolean).join(", ")}. Tela 4: "${semDestaque(D.cta1)} ${D.cta2}"${D.arroba ? `, ${D.arroba}` : ""} e "${D.toque}".`.replace(/ ,/g, ",");
   }
   /** Aceita a resposta da IA mesmo com quebras de linha dentro dos textos */
@@ -9712,8 +9712,10 @@ Responda SOMENTE com o bloco abaixo, sem explicação:
   /* ===================== Tema pronto: "Seguidores" (comemorar uma marca de seguidores) ===================== */
   /* Foto da Miga comemorando: você escolhe roupa, fundo e pose, copia o prompt, cria a imagem na IA e anexa (ela entra no vídeo) */
   const SEG_ROUPAS = [["vestido", "Vestido de festa rosa", "um vestido de festa rosa, curto e elegante"], ["dourado", "Vestido dourado brilhante", "um vestido dourado com brilho"], ["blazer", "Blazer rosa", "um blazer rosa com top branco e calça branca"], ["preto", "Look preto chique", "um look preto chique, com blusa de cetim e calça de alfaiataria"], ["paete", "Saia de paetê", "um cropped branco com saia de paetê prateada"], ["casual", "Jeans e cropped", "uma calça jeans e um cropped rosa"], ["foto", "A mesma da imagem", "a mesma roupa da imagem anexada"]];
-  const SEG_FUNDOS = [["baloes", "Festa com balões", "uma festa com balões rosa, dourados e brancos, sem números"], ["confete", "Estúdio com confete", "um estúdio rosa claro com confetes caindo"], ["palco", "Palco com luzes", "um palco com luzes douradas e confetes no ar"], ["sala", "Sala decorada", "uma sala aconchegante decorada para festa, com balões e luzinhas"], ["cor", "Cor do vídeo", "um fundo liso na cor {cor}, com alguns confetes"]];
-  const SEG_POSES = [["bracos", "Braços pra cima", "comemorando com os braços para cima e um sorriso enorme"], ["confete", "Jogando confete", "jogando confete para o alto, rindo"], ["brinde", "Brindando", "brindando com uma taça, feliz"], ["pulo", "Pulando", "dando um pulinho de alegria"], ["celular", "Com o celular", "segurando o celular com carinho e sorrindo, emocionada"], ["coracao", "Coração com as mãos", "fazendo um coração com as mãos e sorrindo"]];
+  const SEG_FUNDOS = [["festa", "Festa elegante", "uma festa elegante, com luzinhas douradas desfocadas ao fundo"], ["estudio", "Estúdio rosa", "um estúdio rosa claro, limpo e iluminado"], ["palco", "Palco com luzes", "um palco com luzes douradas"], ["sala", "Sala aconchegante", "uma sala aconchegante e chique, com luzinhas"], ["cor", "Cor do vídeo", "um fundo liso na cor {cor}"]];
+  /** O que o app joga no vídeo (a imagem da IA vem sem nada disso, para não repetir) */
+  const SEG_EFEITOS = [["confete", "Confete"], ["bexigas", "Bexigas"], ["nada", "Nenhum"]];
+  const SEG_POSES = [["bracos", "Braços pra cima", "comemorando com os braços para cima e um sorriso enorme"], ["beijo", "Mandando beijo", "mandando um beijo para a câmera, feliz"], ["brinde", "Brindando", "brindando com uma taça, feliz"], ["pulo", "Pulando", "dando um pulinho de alegria"], ["celular", "Com o celular", "segurando o celular com carinho e sorrindo, emocionada"], ["coracao", "Coração com as mãos", "fazendo um coração com as mãos e sorrindo"]];
   const segOp = (l, k) => l.find((o) => o[0] === k) || l[0];
   function promptFotoSeg(CH) {
     const r = segOp(SEG_ROUPAS, CH.segRoupa), f = segOp(SEG_FUNDOS, CH.segFundo), p = segOp(SEG_POSES, CH.segPose), cor = ((CORES_CHAMADA[CH.cor] || {}).nome || "rosa").toLowerCase();
@@ -9723,6 +9725,7 @@ Regras:
 - Imagem vertical 9:16, estilo igual ao da personagem anexada.
 - Ela fica na parte de cima, do quadril para cima. O terço de baixo da imagem deve ser só o fundo, liso e limpo (vai receber os textos do vídeo).
 - Clima de comemoração e alegria, luz bonita.
+- Sem confete, serpentina, bexigas ou balões (o vídeo coloca depois).
 - Sem nenhum texto, letra, número ou logo na imagem.`;
   }
   function fotoSegLer() { try { return localStorage.getItem("miga_seg_foto") || ""; } catch (e) { return ""; } }
@@ -9748,7 +9751,7 @@ Regras:
         const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 0.7; g.gain.value = 0.9; s.connect(f).connect(g).connect(dest); s.start(t);
         [1568, 2093, 2637].forEach((fr, i) => tic(t + 0.05 + i * 0.07, fr, 0.12)); };
       const conta = (ini, fim) => { for (let k = 0, tt = ini; tt < fim; k++, tt += 0.075) tic(t0 + tt, 520 + k * 38); };
-      conta(0.4, 1.6); estouro(t0 + 1.65);
+      conta(0.4, 1.6); if (CH.segEfeito !== "nada") estouro(t0 + 1.65);
       const D = dadosChamada(CH); if (/^[\d.]+$/.test(String(D.cta2))) conta(9.85, 10.9);
     } catch (e) { /* sem efeitos */ }
   }
@@ -9764,8 +9767,30 @@ Regras:
     for (let i = 0; i < qtd; i++) { const ang = (i / qtd) * Math.PI * 2 + i * 0.37, v = 700 + (i * 53) % 600, px = cx + Math.cos(ang) * v * u, py = cy + Math.sin(ang) * v * u + 900 * u * u;
       x.save(); x.globalAlpha = Math.max(0, 1 - u / 2.2); x.translate(px, py); x.rotate(u * 9 + i); x.fillStyle = cores[i % cores.length]; if (i % 3 === 0) { x.beginPath(); x.arc(0, 0, 12, 0, 7); x.fill(); } else x.fillRect(-18, -8, 36, 16); x.restore(); }
   }
+  /** Bexigas subindo do pé da tela, balançando (as primeiras saem juntas na hora do número) */
+  function bexigasSubindo(x, u, camada = "", foto = false) {
+    if (u < 0) return; const cores = ["#e8336d", "#ffd23f", "#ffffff", "#f59ab8", "#c9a227", "#ff7aa8"];
+    for (let i = 0; i < 34; i++) {
+      const frente = i % 4 === 1; if ((camada === "frente" && !frente) || (camada === "tras" && frente)) continue;
+      const k = u - (i < 10 ? i * 0.09 : 0.9 + (i - 10) * 0.42); if (k < 0) continue;
+      const r = (frente ? 62 : 46) + ((i * 29) % 30), vel = 300 + ((i * 37) % 160), py = 2100 - k * vel; if (py < -r * 4) continue;
+      const base = foto ? (i % 2 ? 30 + (i * 53) % 230 : 820 + (i * 53) % 230) : 40 + (i * 211) % 1000, px = base + Math.sin(k * 1.4 + i) * 30;
+      x.save(); x.translate(px, py); x.rotate(Math.sin(k * 1.1 + i) * 0.12); x.globalAlpha = frente ? 1 : 0.85;
+      x.strokeStyle = "rgba(60,40,50,.35)"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, r * 1.25); for (let q = 1; q <= 6; q++) x.lineTo(Math.sin(q * 1.3 + k * 3) * 10, r * 1.25 + q * 26); x.stroke();
+      const c = cores[i % cores.length], g = x.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.1, 0, 0, r * 1.3); g.addColorStop(0, "#ffffff"); g.addColorStop(0.25, c); g.addColorStop(1, c === "#ffffff" ? "#d9d2d6" : c);
+      x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, r, r * 1.2, 0, 0, 7); x.fill();
+      x.fillStyle = c === "#ffffff" ? "#d9d2d6" : c; x.beginPath(); x.moveTo(-9, r * 1.28); x.lineTo(9, r * 1.28); x.lineTo(0, r * 1.15); x.closePath(); x.fill();
+      x.fillStyle = "rgba(255,255,255,.5)"; x.beginPath(); x.ellipse(-r * 0.4, -r * 0.5, r * 0.16, r * 0.3, -0.5, 0, 7); x.fill(); x.restore();
+    }
+  }
+  /** Efeito escolhido (confete, bexigas ou nenhum). Com a foto, nada passa pelo rosto e pelo corpo dela. */
+  function efeitoSeg(x, u, CH, camada, foto = false) {
+    const ef = CH.segEfeito || "confete"; if (ef === "nada") return;
+    if (ef === "bexigas") return bexigasSubindo(x, u, camada, foto);
+    canhaoConfete(x, u, 150, camada, foto);
+  }
   /** Canhão de confete: estoura dos dois cantos de baixo, cruza a tela subindo e cai leve, bem espalhado */
-  function canhaoConfete(x, u, qtd = 140, camada = "") {
+  function canhaoConfete(x, u, qtd = 140, camada = "", foto = false) {
     if (u < 0) return; const cores = ["#e8336d", "#ffd23f", "#ffffff", "#4f7cff", "#2fa35a", "#f59ab8"];
     for (let i = 0; i < qtd; i++) {
       const frente = i % 4 === 1; if ((camada === "frente" && !frente) || (camada === "tras" && frente)) continue; // 1 em cada 4 passa pela frente do texto
@@ -9778,6 +9803,7 @@ Regras:
       if (u <= ta) { px = ox + vx * u; py = oy - vy * u + 0.5 * g * u * u; }
       else { const d = u - ta, vt = 120 + 140 * r1; px = alvoX + (esq ? 1 : -1) * 60 * d + Math.sin(d * (1.6 + r2 * 2.5) + i) * (50 + 40 * r3); py = apexY + vt * d; } // caindo leve, balançando
       if (py > 1990 || px < -40 || px > 1120) continue;
+      if (foto && Math.pow((px - 540) / 330, 2) + Math.pow((py - 560) / 520, 2) < 1) continue; // passa "por trás" dela
       x.save(); x.translate(px, py); x.globalAlpha = frente ? 1 : 0.55 + 0.35 * prof; x.rotate(u * (3 + r3 * 5) + i); x.scale(prof, prof * Math.cos(u * 5 + i)); x.fillStyle = cores[i % cores.length];
       if (i % 3 === 0) { x.beginPath(); x.arc(0, 0, 10, 0, 7); x.fill(); } else x.fillRect(-15, -6, 30, 12); x.restore();
     }
@@ -9806,7 +9832,8 @@ Regras:
   function segComFoto(x, t, CH, C, D, linha, pilula, foto) {
     const T = C.texto, A = C.d1;
     x.save(); fotoCobrir(x, foto, 0, 0, 1080, 1920, 1 + 0.05 * Math.min(1, t / 3.2), 0.1);
-    x.fillStyle = C.fundo; for (let q = 0; q < 35; q++) { x.globalAlpha = Math.pow((q + 1) / 35, 1.6); x.fillRect(0, 980 + q * 10, 1080, 10); } x.globalAlpha = 1; x.fillRect(0, 1330, 1080, 600); x.restore(); // a parte de baixo da foto vira a cor do vídeo (sem confete por cima: a foto já tem o dela)
+    x.fillStyle = C.fundo; for (let q = 0; q < 35; q++) { x.globalAlpha = Math.pow((q + 1) / 35, 1.6); x.fillRect(0, 980 + q * 10, 1080, 10); } x.globalAlpha = 1; x.fillRect(0, 1330, 1080, 600); x.restore(); // a parte de baixo da foto vira a cor do vídeo
+    efeitoSeg(x, t - 1.65, CH, "tras", true);
     if (t < 3.2) {
       if (D.etiqueta) pilula(D.etiqueta, 540, 1185, "#ffd23f", "#1d1d1f", 42, 0.05, t, -0.04);
       linha(partesDestaque(D.t1, T, A), 1305, 80, 0.2, t);
@@ -9817,12 +9844,13 @@ Regras:
       linha([[D.palavra, A]], 1655, 100, 1.0, t);
       linha(partesDestaque(D.sub, C.suave, A), 1775, 54, 1.6, t);
     }
+    efeitoSeg(x, t - 1.65, CH, "frente", true);
     if (edMarca) x.drawImage(edMarca, 1080 - 170, 40, 130, 130); // selo no canto de cima
   }
   function quadroSeguidores(x, t, CH, C, D, linha, adesivo, pilula, pm = 0) {
     { const fs = t < 3.2 && fotoSegImg(CH); if (fs) { segComFoto(x, t, CH, C, D, linha, pilula, fs); return; } }
-    const tc = fotoSegImg(CH) ? t - 3.2 : t - 1.65; // com a foto, o confete só estoura na 2ª tela (a foto já tem o dela)
-    canhaoConfete(x, tc, 150, "tras"); // a maioria cai por trás dos textos (até o fim do vídeo)
+    const tc = t - 1.65, comFoto = !!fotoSegImg(CH);
+    efeitoSeg(x, tc, CH, "tras", comFoto && t < 3.5); // a maioria cai por trás dos textos (até o fim do vídeo)
     const T = C.texto, A = C.d1, brilha = (bx, by, r, t0, u) => { const k = (u - t0) % 1.4; if (u < t0 || k > 0.7) return; const s = Math.sin(k / 0.7 * Math.PI); x.save(); x.translate(bx, by); x.scale(s, s); x.beginPath(); for (let i = 0; i < 8; i++) { const g = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * 0.28 : r; x.lineTo(Math.cos(g) * q, Math.sin(g) * q); } x.closePath(); x.fillStyle = "#ffffff"; x.shadowColor = "rgba(255,210,63,.9)"; x.shadowBlur = 18; x.fill(); x.restore(); };
     if (t < 3.2) {
  // estouro de confete só quando bate o número
@@ -9853,7 +9881,7 @@ Regras:
       const at = D.arroba; if (at) pilula(at, 540, 1340, "#ffd23f", "#1d1d1f", 56, 0.8, u, -0.03);
       linha(partesDestaque(D.toque, C.suave, A), at ? 1490 : 1350, 54, 1.1, u);
     }
-    canhaoConfete(x, tc, 150, "frente"); // poucos passam pela frente do texto
+    efeitoSeg(x, tc, CH, "frente", comFoto && t < 3.5); // poucos passam pela frente do texto
   }
   function legendaSeguidores(CH) {
     const D = dadosChamada(CH), at = arroba(config.instagram) || "@migapromo.oficial";
@@ -9900,12 +9928,13 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         <div class="wz-previa"><canvas id="chQuadro" width="540" height="960"></canvas></div>
         <button type="button" class="btn btn--branco btn-previa" id="chPrevia">▶ Ver prévia com música</button>
         ${seg ? `<b class="ch-rot">Seguidores</b>${chips("data-ch-num", nums.map((n) => [n, n]), nums.includes(CH.numero) ? CH.numero : "")}<label class="ch-campo"><span>Outro número</span><input id="chNumero" inputmode="numeric" maxlength="12" value="${nums.includes(CH.numero) ? "" : esc(CH.numero)}" placeholder="Ex.: 2.500"></label>` : `<b class="ch-rot">Nicho</b>${chips("data-ch-nicho", nichos, CH.nicho)}`}
+        ${seg ? `<b class="ch-rot">Efeito</b>${chips("data-seg-efeito", SEG_EFEITOS, segOp(SEG_EFEITOS, CH.segEfeito)[0])}` : ""}
         <b class="ch-rot">Cor</b>${chips("data-ch-cor", Object.entries(CORES_CHAMADA).map(([k, v]) => [k, v.nome]), CH.cor)}
         <div class="cor-propria cor-propria--ch${corPropria(CH.cor) ? " on" : ""}"><span>Ou deslize a barrinha e faça na cor que quiser:</span>${barraCor("chBarra", CH.cor)}</div>
         <div class="pe-roupa ch-musica"><span><b>Música:</b> ${esc((NOMES_MUSICA[CH.musica] || [CH.musica])[0])}</span><button type="button" class="mus-play" data-ouvir="${CH.musica}" aria-label="Ouvir">${ICO_PLAY}</button><button type="button" class="btn btn--branco" id="chTrocarMus">Trocar</button></div>
         ${seg ? `<div class="seg-foto">
           <b class="ch-rot">Foto da Miga comemorando</b>
-          <p class="nota">Escolha a roupa, o fundo e a pose, copie o prompt e crie a imagem na IA anexando a foto da Miga. Depois anexe aqui: ela aparece na primeira tela, com o número de seguidores embaixo.</p>
+          <p class="nota">Escolha a roupa, o fundo e a pose, copie o prompt e crie a imagem na IA anexando a foto da Miga. O prompt pede a imagem sem confete e sem bexigas: o efeito quem coloca é o vídeo (escolha lá em cima). Depois anexe aqui: ela aparece na primeira tela, com o número de seguidores embaixo.</p>
           <b class="ch-rot ch-rot--p">Roupa</b>${chips("data-seg-roupa", SEG_ROUPAS.map(([k, n]) => [k, n]), segOp(SEG_ROUPAS, CH.segRoupa)[0])}
           <b class="ch-rot ch-rot--p">Fundo</b>${chips("data-seg-fundo", SEG_FUNDOS.map(([k, n]) => [k, n]), segOp(SEG_FUNDOS, CH.segFundo)[0])}
           <b class="ch-rot ch-rot--p">Pose</b>${chips("data-seg-pose", SEG_POSES.map(([k, n]) => [k, n]), segOp(SEG_POSES, CH.segPose)[0])}
@@ -10280,8 +10309,8 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     const nu = t.closest("[data-ch-num]"); if (nu) { CH.numero = nu.dataset.chNum; CH.legenda = null; CH.legendaIA = null; if (CH.tx) { delete CH.tx.cta2; } mostrarPasso(); return; }
     const n = t.closest("[data-ch-nicho]"); if (n) { CH.nicho = n.dataset.chNicho; CH.tx = null; CH.legenda = null; CH.legendaIA = null; mostrarPasso(); return; }
     if (t.closest("#chEditarTx")) { folhaTextosChamada(); return; }
-    { const so = t.closest("[data-seg-roupa],[data-seg-fundo],[data-seg-pose]"); if (so) { if (so.dataset.segRoupa) CH.segRoupa = so.dataset.segRoupa; if (so.dataset.segFundo) CH.segFundo = so.dataset.segFundo; if (so.dataset.segPose) CH.segPose = so.dataset.segPose;
-      try { localStorage.setItem("miga_seg_op", JSON.stringify({ segRoupa: CH.segRoupa, segFundo: CH.segFundo, segPose: CH.segPose })); } catch (err) { /* sem espaço */ }
+    { const so = t.closest("[data-seg-roupa],[data-seg-fundo],[data-seg-pose],[data-seg-efeito]"); if (so) { if (so.dataset.segEfeito) CH.segEfeito = so.dataset.segEfeito; if (so.dataset.segRoupa) CH.segRoupa = so.dataset.segRoupa; if (so.dataset.segFundo) CH.segFundo = so.dataset.segFundo; if (so.dataset.segPose) CH.segPose = so.dataset.segPose;
+      try { localStorage.setItem("miga_seg_op", JSON.stringify({ segRoupa: CH.segRoupa, segFundo: CH.segFundo, segPose: CH.segPose, segEfeito: CH.segEfeito })); } catch (err) { /* sem espaço */ }
       so.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === so)); return; } }
     if (t.closest("#segCopPrompt")) { if (await copiarTexto(promptFotoSeg(CH))) toast("Prompt copiado: cole na IA junto com a foto da Miga"); return; }
     if (t.closest("#segFotoTirar")) { CH.fotoSrc = ""; CH.fotoIm = null; try { localStorage.removeItem("miga_seg_foto"); } catch (err) { /* ok */ } mostrarPasso(); return; }

@@ -269,3 +269,4 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - v481: foto da Miga só na tela 1 dos Seguidores; telas 2-4 voltam a ser só texto.
 - v482: Seguidores com foto: sem confete do app por cima da foto; o confete estoura só na 2ª tela.
 - v483: Seguidores agradece também as compras (tela 2 e legenda).
+- v484: Seguidores: prompt sem confete/bexigas; novo chip Efeito (Confete/Bexigas/Nenhum) feito pelo app, desviando do corpo dela na tela com foto.
