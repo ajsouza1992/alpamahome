@@ -3121,3 +3121,37 @@ html, body { overflow-x: clip; }
 .trecho .link-sel { justify-self: center; }
 /* Chrome preenche sozinho e pinta o campo de azul: todos os campos ficam com a mesma cor */
 input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px var(--campo) inset !important; box-shadow: 0 0 0 1000px var(--campo) inset !important; -webkit-text-fill-color: var(--preto) !important; caret-color: currentColor; transition: background-color 9999s ease 0s; }
+/* ---------- Seguidores: tela em passos (v491) ---------- */
+.sg-topo { display: grid; grid-template-columns: 132px 1fr; gap: 14px; align-items: center; margin: 4px 0 6px; }
+.sg-previa { padding: 6px; border-radius: 18px; }
+.sg-previa canvas { width: 120px !important; height: auto !important; max-width: 120px; max-height: none; border-radius: 12px; }
+.sg-topo__bt { display: grid; gap: 8px; }
+.sg-topo__bt .nota { margin: 0; }
+.sg-topo__bt .btn { margin: 0; padding: 11px 12px; font-size: 14px; }
+.sg-card { background: var(--campo); border-radius: 20px; padding: 14px; margin: 12px 0; display: grid; gap: 8px; }
+.sg-card .nota { margin: 0; }
+.sg-card .ch-chips { margin: 0; }
+.sg-tit { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font-size: 16px; }
+.sg-n { width: 26px; height: 26px; border-radius: 50%; background: var(--rosa); color: #fff; font-size: 13px; display: inline-grid; place-items: center; flex: none; }
+.sg-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sg-duas .ch-campo { margin: 0; min-width: 0; }
+.sg-duas .btn { margin: 0; }
+.sg-card .ch-campo input, .sg-leg { background: var(--branco); }
+.sg-leg { width: 100%; box-sizing: border-box; border: 0; border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 15px; resize: vertical; }
+.sg-bolas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.sg-bola { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; padding: 4px 0; line-height: 1.15; text-align: center; background: none; border: 0; font: inherit; font-size: 11px; font-weight: 600; color: var(--cinza); cursor: pointer; }
+.sg-bola i { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--linha); box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
+.sg-bola.on i { outline: 3px solid var(--rosa); outline-offset: 2px; }
+.sg-bola.on span { color: var(--rosa-escuro); }
+.sg-barra { margin: 0; background: var(--branco); }
+.sg-mus { margin: 0; background: var(--branco); }
+.sg-linha { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--branco); font: inherit; font-size: 14px; text-align: left; cursor: pointer; color: var(--preto); }
+.sg-linha span { color: var(--cinza); }
+.sg-linha b { margin-left: auto; font-weight: 600; text-align: right; }
+.sg-linha svg { width: 18px; height: 18px; transform: rotate(-90deg); flex: none; }
+.sg-card .seg-foto__tem { background: var(--branco); border-radius: 14px; padding: 8px; }
+.sg-rodape { padding-top: 4px; }
+.sg-rodape .btn { width: 100%; }
+.sg-rodape .nota { text-align: center; margin: 4px 0 0; }
+.sg-duas .btn { padding-left: 8px; padding-right: 8px; white-space: nowrap; font-size: 14px; }
+.sg-card .ch-chips button { padding-left: 12px; padding-right: 12px; }

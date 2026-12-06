@@ -10072,6 +10072,33 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       const chips = (attr, lista, atual) => `<div class="ed-chips ch-chips">${lista.map(([k, n]) => `<button type="button" ${attr}="${k}" class="${k === atual ? "on" : ""}">${esc(n)}</button>`).join("")}</div>`;
       const nichos = Object.keys(NICHOS_CHAMADA).map((k) => [k, k === "geral" ? "Promoções gerais" : NOME_CAT[k] || k]);
       const seg = CH.tipo === "seg", nums = ["100", "500", "1.000", "5.000", "10.000"];
+      if (seg) {
+        const passo = (n, t, h) => `<section class="sg-card"><h3 class="sg-tit">${n ? `<span class="sg-n">${n}</span>` : ""}${t}</h3>${h}</section>`;
+        const linhaEsc = (q, rot, L, v) => `<button type="button" class="sg-linha" data-seg-esc="${q}"><span>${rot}</span><b>${esc(segOp(L, v)[1])}</b><svg class="ic-mono" aria-hidden="true"><use href="#i-seta-baixo"/></svg></button>`;
+        const bolas = Object.entries(CORES_CHAMADA).map(([k, v]) => `<button type="button" class="sg-bola${CH.cor === k ? " on" : ""}" data-ch-cor="${k}" aria-label="${esc(v.nome)}"><i style="background:${v.fundo}"></i><span>${esc(v.nome)}</span></button>`).join("");
+        c.innerHTML = `<h2 class="wz-titulo">Comemorar seguidores</h2>
+        <p class="nota">Monte em 4 passos. A prévia muda na hora.</p>
+        <div class="sg-topo"><div class="wz-previa sg-previa"><canvas id="chQuadro" width="540" height="960"></canvas></div>
+          <div class="sg-topo__bt"><span class="nota">Prévia do vídeo</span><button type="button" class="btn btn--branco" id="chPrevia">▶ Ver com música</button><button type="button" class="btn btn--branco btn-ic" id="chEditarTx"><svg class="ic-mono"><use href="#i-lapis"/></svg>Editar textos</button></div></div>
+        ${passo(1, "Número", `${chips("data-ch-num", nums.map((n) => [n, n]), nums.includes(CH.numero) ? CH.numero : "")}
+          <div class="sg-duas"><label class="ch-campo"><span>Outro número</span><input id="chNumero" inputmode="numeric" autocomplete="off" maxlength="12" value="${nums.includes(CH.numero) ? "" : esc(CH.numero)}" placeholder="Ex.: 2.500"></label><label class="ch-campo"><span>Meta "Rumo aos"</span><input id="chMeta" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(dadosChamada(CH).cta2)}" placeholder="Ex.: 5.000"></label></div>`)}
+        ${passo(2, "Cor e efeito", `<div class="sg-bolas">${bolas}</div>
+          <div class="cor-propria cor-propria--ch sg-barra${corPropria(CH.cor) ? " on" : ""}"><span>Ou a cor que quiser</span>${barraCor("chBarra", CH.cor)}</div>
+          <b class="ch-rot ch-rot--p">Efeito</b>${chips("data-seg-efeito", SEG_EFEITOS, segOp(SEG_EFEITOS, CH.segEfeito)[0])}`)}
+        ${passo(3, "Música", `<div class="pe-roupa ch-musica sg-mus"><button type="button" class="mus-play" data-ouvir="${CH.musica}" aria-label="Ouvir">${ICO_PLAY}</button><span><b>${esc((NOMES_MUSICA[CH.musica] || [CH.musica])[0])}</b></span><button type="button" class="btn btn--branco" id="chTrocarMus">Trocar</button></div>`)}
+        ${passo(4, "Foto da Miga (opcional)", `<p class="nota">Escolha, copie o prompt, crie a imagem na IA anexando a foto da Miga e anexe aqui. O efeito e o fundo desfocado embaixo quem faz é o app.</p>
+          ${linhaEsc("roupa", "Roupa", SEG_ROUPAS, CH.segRoupa)}${linhaEsc("fundo", "Fundo", SEG_FUNDOS, CH.segFundo)}${linhaEsc("pose", "Pose", SEG_POSES, CH.segPose)}
+          ${CH.fotoSrc ? `<div class="seg-foto__tem"><img src="${CH.fotoSrc}" alt="Foto da Miga anexada"><div><b>Foto anexada</b><label class="btn btn--branco">Trocar<input type="file" accept="image/*" id="segFotoArq" hidden></label><button type="button" class="link-sel" id="segFotoTirar">Tirar a foto</button></div></div>
+            <button type="button" class="btn btn--branco" id="segCopPrompt">Copiar prompt</button>`
+            : `<div class="sg-duas"><button type="button" class="btn btn--branco" id="segCopPrompt">Copiar prompt</button><label class="btn btn--rosa seg-foto__anexar">Anexar foto<input type="file" accept="image/*" id="segFotoArq" hidden></label></div>`}`)}
+        ${passo(0, "Legenda do Reels", `<textarea id="chLegendaEd" class="sg-leg" rows="6" aria-label="Legenda do Reels">${esc(CH.legenda || CH.legendaIA || legendaChamada(CH))}</textarea>
+          <div class="sg-duas"><button type="button" class="btn btn--branco" id="chCopiarEd">Copiar</button><button type="button" class="btn btn--rosa" id="chSalvarLeg">Salvar</button></div>`)}
+        ${arroba(config.instagram) ? "" : '<p class="nota">Dica: coloque o seu @ do Instagram em Ajustes para ele aparecer no final.</p>'}
+        <div class="sg-rodape"><div class="vd-progresso" id="chProgresso" hidden><i></i></div><button type="button" class="btn btn--rosa" id="chGerar">Criar o vídeo (${Math.round(T_CHAMADA)} s)</button>
+        <p class="nota">Gravado em tempo real: deixe o app aberto até terminar.</p></div>`;
+        carregarMarca().then(() => loopChamada());
+        return;
+      }
       c.innerHTML = `<h2 class="wz-titulo">${seg ? "Comemorar seguidores" : "Corre pros Stories"}</h2>
         <p class="nota">${seg ? "Um Reels pronto agradecendo as migas pela marca de seguidores. Escolha o número, a cor e a música." : "Um Reels pronto chamando a galera pros seus stories. Escolha o nicho, a cor e a música."}</p>
         <div class="wz-previa"><canvas id="chQuadro" width="540" height="960"></canvas></div>
@@ -10462,9 +10489,13 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     { const so = t.closest("[data-seg-roupa],[data-seg-fundo],[data-seg-pose],[data-seg-efeito]"); if (so) { if (so.dataset.segEfeito) CH.segEfeito = so.dataset.segEfeito; if (so.dataset.segRoupa) CH.segRoupa = so.dataset.segRoupa; if (so.dataset.segFundo) CH.segFundo = so.dataset.segFundo; if (so.dataset.segPose) CH.segPose = so.dataset.segPose;
       try { localStorage.setItem("miga_seg_op", JSON.stringify({ segRoupa: CH.segRoupa, segFundo: CH.segFundo, segPose: CH.segPose, segEfeito: CH.segEfeito })); } catch (err) { /* sem espaço */ }
       so.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === so)); return; } }
+    { const q = t.closest("[data-seg-esc]"); if (q) { const L = { roupa: [SEG_ROUPAS, "segRoupa", "Roupa"], fundo: [SEG_FUNDOS, "segFundo", "Fundo"], pose: [SEG_POSES, "segPose", "Pose"] }[q.dataset.segEsc];
+      const v = await escolherOpcao(L[2], L[0].map(([k, n]) => [k, n]), segOp(L[0], CH[L[1]])[0]); if (!v) return; CH[L[1]] = v;
+      try { localStorage.setItem("miga_seg_op", JSON.stringify({ segRoupa: CH.segRoupa, segFundo: CH.segFundo, segPose: CH.segPose, segEfeito: CH.segEfeito })); } catch (err) { /* sem espaço */ }
+      const y = scrollY; mostrarPasso(); scrollTo(0, y); return; } }
     if (t.closest("#segCopPrompt")) { if (await copiarTexto(promptFotoSeg(CH))) toast("Prompt copiado: cole na IA junto com a foto da Miga"); return; }
     if (t.closest("#segFotoTirar")) { CH.fotoSrc = ""; CH.fotoIm = null; try { localStorage.removeItem("miga_seg_foto"); } catch (err) { /* ok */ } mostrarPasso(); return; }
-    const co = t.closest("[data-ch-cor]"); if (co) { CH.cor = co.dataset.chCor; mostrarPasso(); return; }
+    const co = t.closest("[data-ch-cor]"); if (co) { CH.cor = co.dataset.chCor; const y = scrollY; mostrarPasso(); scrollTo(0, y); return; }
     const ouv = t.closest("[data-ouvir]"); if (ouv) { tocarAmostra(ouv.dataset.ouvir); return; }
     if (t.closest("#chTrocarMus") || t.closest('[data-est="chMusica"]')) { tocarAmostra(""); folhaEst("Música", `<p class="nota">Toque no ▶ para ouvir antes de escolher.</p><div class="lista-mod" data-at="data-ch-escolhe-mus">${LISTA_MUSICAS.filter((k) => MUSICAS[k]).map((k) => [k, NOMES_MUSICA[k]]).map(([k, [n, d]]) => `<div class="mus-linha${(ALIAS_MUS[CH.musica] || CH.musica) === k ? " on" : ""}"><button type="button" data-ch-escolhe-mus="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(n)}">${ICO_PLAY}</button></div>`).join("")}</div>`); return; }
     const mu = t.closest("[data-ch-mus]"); if (mu) {

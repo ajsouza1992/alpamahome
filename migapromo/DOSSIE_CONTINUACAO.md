@@ -284,3 +284,6 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Campos "Outro número" e "Meta" com a mesma cor: autocomplete="off" e CSS que tira o azul do preenchimento automático do Chrome.
 - Contagem dos seguidores fluida: cada algarismo numa casa de largura fixa (o número não pula de lado) e contagem com freio suave (`contaSuave`).
 - Começo limpo uma vez (marca "miga_limpo_490"): apaga músicas salvas (IndexedDB + miga_minhas + miga_trechos) e a foto antiga. O Seguidores sempre abre sem foto (a foto não fica mais guardada; rascunhos de projeto continuam guardando).
+
+## v491
+- Tela do Seguidores reorganizada (esboço aprovado): prévia pequena ao lado de "Ver com música" e "Editar textos"; cartões numerados 1 Número (chips + Outro número e Meta lado a lado), 2 Cor e efeito (bolinhas de cor com nome, barrinha, efeito), 3 Música, 4 Foto da Miga (Roupa/Fundo/Pose em linhas que abrem a lista `escolherOpcao`, Copiar prompt + Anexar foto lado a lado), Legenda (Copiar/Salvar) e "Criar o vídeo" no fim. Classes `.sg-*`. A tela do "Corre pros Stories" não mudou.
