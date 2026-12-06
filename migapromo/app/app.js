@@ -3834,6 +3834,10 @@
       if (ta.tagName !== "TEXTAREA" || ta.dataset.legOk) return; ta.dataset.legOk = "1"; ta.classList.add("leg-caixa");
       if (!(ta.previousElementSibling && ta.previousElementSibling.classList.contains("leg-rot"))) ta.insertAdjacentHTML("beforebegin", '<b class="leg-rot">Legenda <small>toque no texto para editar</small></b>');
     });
+    if (creditoGravada) document.querySelectorAll("#wzCorpo " + SEL_LEG.split(", ").join(", #wzCorpo ")).forEach((ta) => { // crédito da música gravada no fim da legenda
+      if (ta.tagName !== "TEXTAREA") return; const linha = "🎵 Música: " + creditoGravada, v = ta.value.replace(/\n*🎵 Música: .*$/m, "").trimEnd();
+      if (ta.value.includes(linha)) return; ta.value = v + "\n\n" + linha; ta.dispatchEvent(new Event("input", { bubbles: true }));
+    });
   }
   function mostrarPasso() {
     mostrarPasso0(); try { padronizarLegendas(); } catch (e) { /* segue */ }
@@ -5914,7 +5918,8 @@
   async function carregarSons(ac, E) {
     if (!ac) return {};
     let B = sonsDoContexto.get(ac); if (!B) { B = {}; sonsDoContexto.set(ac, B); }
-    if (E && E.minha && !B["minha_" + E.id]) { try { const m = await minhasMus.pegar(E.id); if (m && m.dados) B["minha_" + E.id] = { buf: await new Promise((ok, erro) => { const p = ac.decodeAudioData(m.dados.slice(0), ok, erro); if (p && p.then) p.then(ok, erro); }), off: 0 }; } catch (e) { /* música que não abriu: fica sem */ } }
+    if (E && E.gravada && !B["minha_" + E.id]) { try { const r = await fetch(E.arq); if (r.ok) { const ab = await r.arrayBuffer(); B["minha_" + E.id] = { buf: await new Promise((ok, erro) => { const p = ac.decodeAudioData(ab, ok, erro); if (p && p.then) p.then(ok, erro); }), off: 0 }; } } catch (e) { /* sem internet: fica sem música */ } }
+    else if (E && E.minha && !B["minha_" + E.id]) { try { const m = await minhasMus.pegar(E.id); if (m && m.dados) B["minha_" + E.id] = { buf: await new Promise((ok, erro) => { const p = ac.decodeAudioData(m.dados.slice(0), ok, erro); if (p && p.then) p.then(ok, erro); }), off: 0 }; } catch (e) { /* música que não abriu: fica sem */ } }
     await Promise.all(sonsDaMusica(E).map(async (n) => {
       if (B[n]) return; const ab = await baixarSom(n); if (!ab) return;
       try {
@@ -6053,6 +6058,7 @@
   }
   /** A musiquinha do Miga, tocada pelo próprio celular (Web Audio) e gravada junto com o vídeo */
   function tocarTrilha(ac, saida, total, pops, whooshes, meio, E = MUSICAS.house, plim = null) {
+    if (total > 8.5) creditoGravada = E && E.gravada ? E.credito : null; // vídeo (não a amostra de 8 s): guarda o crédito da música para a legenda
     if (E && E.minha) return tocarTrilhaMinha(ac, saida, total, meio, E, plim);
     if (E && E.real) return tocarTrilhaReal(ac, saida, total, pops, whooshes, meio, E, plim);
     const t0 = ac.currentTime + 0.35, SR = ac.sampleRate; // respiro para o áudio "acordar": as primeiras batidas não encavalam
@@ -6964,8 +6970,23 @@
       [["ac", "cp"], ["ac2", "cp2"]].forEach(([k]) => { const n = AC_REAL[E[k]]; if (!n) return; E[k] = n; E.vol[k] = VOL_AC[n] * (k === "ac2" ? 0.8 : 1); });
     }); }
   Object.entries(window.MIGA_MUSICAS_ALIAS || {}).forEach(([v, n]) => { if (MUSICAS[n]) { MUSICAS[v] = MUSICAS[n]; NOMES_MUSICA[v] = NOMES_MUSICA[n]; } });
-  const ABAS_MUS = [["minhas", "Minhas"], ["todas", "Todas"], ...(window.MIGA_MUSICAS_GRUPOS || []), ["app", "Do app"]];
-  const grupoMus = (k) => (/^meu_/.test(k) ? "minhas" : GRUPO_MUS[k] || "app");
+  /* ---------- Músicas gravadas de verdade (licença livre CC BY / CC0, arquivo gravadas.js e pasta musicas/) ----------
+     Ficam no começo da lista. As batidas antigas montadas pelo app (house, trap, disco…) passam a tocar a gravada do mesmo estilo. */
+  const GRUPOS_GRAV = [["g_campanhas", "Datas e campanhas"], ["g_comemorar", "Comemoração"], ["g_moda", "Moda"], ["g_eletronica", "Eletrônicas"]];
+  (window.MIGA_GRAVADAS || []).slice().reverse().forEach((m) => {
+    const k = "gr_" + m.id;
+    MUSICAS[k] = { minha: true, gravada: true, id: k, arq: "musicas/" + m.id + ".mp3", ini: 0, bpm: m.bpm || 120, k: "x...x...x...x...", s: "....x.......x...", credito: `${m.titulo} – ${m.autor} (${m.lic})` };
+    NOMES_MUSICA[k] = [m.nome, m.desc]; GRUPO_MUS[k] = m.grupo; if (!LISTA_MUSICAS.includes(k)) LISTA_MUSICAS.unshift(k);
+  });
+  if (MUSICAS.gr_house) {
+    const TROCA = { boombap: "trap", gfunk: "funkphonk", oldschool: "trap", drill: "trap", crunk: "funkphonk", poprap: "trap", chill: "quarto", trap: "trap", traparabe: "trap", dancepop: "kpop", eurodance: "dance", disco: "disco", housepiano: "house", funk80: "funkypop", synthpop: "neon", poprock80: "pais", italo: "neon", dance80: "disco", rock: "pais", hardrock: "pais", rockalegre: "pais", indie: "quarto", phonkdrift: "funkphonk", funkphonk: "funkphonk", treinotrap: "trap", hardstyle: "circuito", technopesado: "circuito", treinoedm: "energia", dnb: "circuito", rocktreino: "pais", afrohouse: "afrohouse", amapiano: "afrohouse", techno: "meianoite", techhouse: "house", ukgarage: "house", jerseyclub: "funkphonk", futurebass: "futurebass", trance: "voar", slaphouse: "house", deephouse: "deepsunset", afrobeats: "afrobeats", funkautomotivo: "funkphonk", popeletronico: "corrida", liquiddnb: "voar", festival: "voar", synthwave: "neon", basshouse: "house", natalpop: "natal", anonovo: "anonovo",
+      house: "house", balada: "kpop", tropical: "tropical", reggaetonpop: "afrobeats", latinpop: "carnaval", cumbiapop: "carnaval", eletronica: "dance", electro: "circuito", eletrodrop: "voar", bigroom: "anonovo", progressive: "anonovo", moombahton: "afrobeats", housegrave: "house", afrobeat: "afrobeats", funk: "funkphonk", funkmandela: "funkphonk", brazilianbass: "funkphonk", lofi: "quarto", reggaetonromantico: "namorados", perreosuave: "namorados", reggaetonnoite: "namorados", bachata: "namorados", futurehouse: "futurebass", dembow: "afrobeats", reggaetonmoderno: "afrobeats", reggaetonflauta: "afrobeats", violaograve: "pascoa", trappesado: "trap", phonk: "funkphonk", poppunk: "pais", latintrap: "trap", trapmelodico: "trap", trapflauta: "trap", natalreggaeton: "natal", natallofi: "natal" };
+    Object.entries(TROCA).forEach(([v, n]) => { const g = MUSICAS["gr_" + n]; if (!g) return; MUSICAS[v] = g; NOMES_MUSICA[v] = NOMES_MUSICA["gr_" + n]; const i = LISTA_MUSICAS.indexOf(v); if (i >= 0) LISTA_MUSICAS.splice(i, 1); });
+  }
+  /** Música gravada usada no último vídeo: o crédito do autor vai sozinho no fim da legenda (exigência da licença CC BY) */
+  let creditoGravada = null;
+  const ABAS_MUS = [["minhas", "Minhas"], ["todas", "Todas"], ...GRUPOS_GRAV, ["app", "Antigas do app"]];
+  const grupoMus = (k) => (/^meu_/.test(k) ? "minhas" : /^gr_/.test(k) ? GRUPO_MUS[k] : "app");
   /* ---------- Minhas músicas: arquivos de música do seu celular, guardados no próprio app (IndexedDB) ---------- */
   const minhasMus = (() => {
     let dbP = null;
@@ -7052,6 +7073,7 @@
     if (meio) { const [ini, fim, vol] = meio; musica.gain.setValueAtTime(1, t0 + Math.max(0, ini - 0.3)); musica.gain.linearRampToValueAtTime(vol, t0 + ini); musica.gain.setValueAtTime(vol, t0 + Math.max(ini, fim - 0.3)); musica.gain.linearRampToValueAtTime(1, t0 + fim); }
     if (x) {
       const s = ac.createBufferSource(), f = ac.createGain(); s.buffer = x.buf; s.connect(f).connect(musica);
+      if (E.gravada) s.loop = true; // trecho de 40 s: em vídeo mais longo ele recomeça
       const ini = Math.min(Math.max(0, E.ini || 0), Math.max(0, x.buf.duration - 1));
       f.gain.setValueAtTime(0.0001, t0); f.gain.linearRampToValueAtTime(1, t0 + 0.25); f.gain.setValueAtTime(1, t0 + Math.max(0.3, total - 1.2)); f.gain.linearRampToValueAtTime(0.0001, t0 + total);
       s.start(t0, ini); s.stop(t0 + total + 0.1);
@@ -9662,7 +9684,7 @@ Responda SOMENTE com o bloco abaixo, sem explicação:
   const partesDestaque = (s, cor, corD) => String(s || "").split("*").map((p, i) => [p, i % 2 ? corD : cor]).filter(([p]) => p);
   const ch = () => wz.ch;
   function abrirChamada(tipo) {
-    wz = { canal: "chamada", passo: tipo === "seg" ? "chEditar" : "chInicio", veioDaLista: true, ch: tipo === "seg" ? { tipo: "seg", numero: "500", nicho: "geral", cor: "rose", musica: "nv_seguidores", resultado: null, legenda: null, fotoSrc: fotoSegLer(), ...((() => { try { return JSON.parse(localStorage.getItem("miga_seg_op") || "{}"); } catch (e) { return {}; } })()) } : { nicho: "perfumes", modo: "video", cor: "preto", musica: "traparabe", resultado: null, legenda: null } };
+    wz = { canal: "chamada", passo: tipo === "seg" ? "chEditar" : "chInicio", veioDaLista: true, ch: tipo === "seg" ? { tipo: "seg", numero: "500", nicho: "geral", cor: "rose", musica: MUSICAS.gr_motivacao ? "gr_motivacao" : "nv_seguidores", resultado: null, legenda: null, fotoSrc: fotoSegLer(), ...((() => { try { return JSON.parse(localStorage.getItem("miga_seg_op") || "{}"); } catch (e) { return {}; } })()) } : { nicho: "perfumes", modo: "video", cor: "preto", musica: "traparabe", resultado: null, legenda: null } };
     marcados.clear(); irPara("criar"); mostrarPasso();
   }
   const easeC = (t) => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);

@@ -4,9 +4,9 @@
  * para conviver com outros apps no mesmo domínio (ClockFit, Sort.IA...).
  * Estratégia "rede primeiro": pega a versão nova e, offline, usa a cópia.
  */
-const VERSAO = "miga-promo-v486";
+const VERSAO = "miga-promo-v487";
 const BASE = new URL("./", self.location).pathname; // ex.: "/miga/"
-const ARQUIVOS = ["./", "index.html", "style.css?v=483", "musicas.js?v=483", "app.js?v=483", "firebase-config.js?v=483", "manifest.json", "favicon-redondo.png", "logo.png?v=483", "icone-192.png?v=483", "icone-512.png?v=483", "apple-touch-icon.png"];
+const ARQUIVOS = ["./", "index.html", "style.css?v=484", "musicas.js?v=484", "gravadas.js?v=484", "app.js?v=484", "firebase-config.js?v=484", "manifest.json", "favicon-redondo.png", "logo.png?v=484", "icone-192.png?v=484", "icone-512.png?v=484", "apple-touch-icon.png"];
 
 self.addEventListener("install", (evento) => {
   evento.waitUntil(caches.open(VERSAO).then((cache) => cache.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
