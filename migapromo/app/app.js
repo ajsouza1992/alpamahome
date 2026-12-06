@@ -8130,15 +8130,71 @@
     x.restore();
   }
   /** Capa/final com foto: fundo na cor da foto, foto posicionada e o título no topo com a cor que dá leitura */
+  /* Onde a pessoa começa na foto (fotos de fundo liso): topo (de cima) e esquerda, em fração da foto */
+  const areaFotoCache = new WeakMap();
+  function areaFotoKa(im) {
+    if (!im || !im.naturalWidth) return null; if (areaFotoCache.has(im)) return areaFotoCache.get(im);
+    let r = null;
+    try {
+      const W = 120, H = Math.max(1, Math.round(120 * im.naturalHeight / im.naturalWidth)), c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H);
+      const d = g.getImageData(0, 0, W, H).data; let br = 0, bg = 0, bb = 0, n = 0;
+      for (let y = 0; y < 6; y++) for (let xx = 0; xx < 6; xx++) { const o = (y * W + xx) * 4; br += d[o]; bg += d[o + 1]; bb += d[o + 2]; n++; }
+      br /= n; bg /= n; bb /= n; const tem = (xx, y) => { const o = (y * W + xx) * 4; return Math.abs(d[o] - br) + Math.abs(d[o + 1] - bg) + Math.abs(d[o + 2] - bb) > 60; };
+      let topo = 0, esq = 0;
+      for (let y = 0; y < H; y++) { let k = 0; for (let xx = Math.round(W * 0.2); xx < W * 0.8; xx++) if (tem(xx, y)) k++; if (k > W * 0.6 * 0.04) { topo = y / H; break; } }
+      for (let xx = 0; xx < W; xx++) { let k = 0; for (let y = Math.round(H * 0.08); y < H; y++) if (tem(xx, y)) k++; if (k > H * 0.92 * 0.04) { esq = xx / W; break; } }
+      r = { topo, esq, w: im.naturalWidth, h: im.naturalHeight };
+    } catch (e) { r = null; }
+    areaFotoCache.set(im, r); return r;
+  }
+  /** Arrumação automática da tela com foto: o texto ganha o espaço livre (em cima ou do lado esquerdo) e a foto se afasta sozinha quando precisa */
+  const autoKa = new WeakMap();
+  /** Quando ela mexe na foto, a foto sai do automático começando de onde estava (o texto continua se arrumando sozinho) */
+  function soltarFotoAuto(t) { const F = t && t.foto; if (!F || F.mexeu) return; const au = autoKa.get(t); if (au && au.F !== F) { F.x = au.F.x || 0; F.y = au.F.y || 0; F.z = au.F.z || 1; } F.mexeu = true; }
+  function layoutAutoKa(x, tela) {
+    if (tela.tpMexeu || (tela.tp && !tela.lugar)) return null;
+    const F = tela.foto, fotoLivre = !F.mexeu && !F.x && !F.y && (F.z || 1) === 1, A = fotoLivre ? areaFotoKa(imgCarta(F.src)) : null;
+    const medir = (wt) => { x.font = "900 96px Poppins"; const lt = quebrarCarta(x, tela.titulo, wt); let larg = Math.max(0, ...lt.map((l) => x.measureText(l.replace(/\*/g, "")).width));
+      x.font = "600 44px Poppins"; const lp = tela.texto ? quebrarCarta(x, tela.texto, wt) : []; larg = Math.max(larg, ...lp.map((l) => x.measureText(l.replace(/\*/g, "")).width));
+      if (tela.botao) { x.font = "800 42px Poppins"; larg = Math.max(larg, x.measureText(tela.botao).width + 110); }
+      // palavra curta sozinha numa linha (ex.: "e") fica feia: conta como não coube
+      const orfa = lt.some((l, j) => { const p = l.replace(/\*/g, "").trim(); return lt.length > 1 && !/\s/.test(p) && p.length <= 3 && !/^\d/.test(p); });
+      return { h: lt.length * 100 + (lp.length ? 22 + lp.length * 56 : 0) + (tela.botao ? 130 : 0), larg, orfa }; };
+    let Fd = F, r;
+    const dims = A ? (() => { const s0 = Math.min(1080 / A.w, 1080 / A.h); return { w: A.w * s0, h: A.h * s0 }; })() : null;
+    if (tela.lugar === "esquerda") {
+      let livre = 540, fx = 0;
+      if (A) { livre = (540 - dims.w / 2) + A.esq * dims.w; if (livre < 520) { fx = Math.min(0.22, (520 - livre) / 1080); livre += fx * 1080; } }
+      livre = Math.max(440, Math.min(680, livre)); const col = livre - 70; let sc = 1, m;
+      let m1 = null; for (; sc > 0.5; sc -= 0.03) { m = medir(col / sc); if (m.larg * sc <= col + 2 && m.h * sc <= 960) { if (!m1) m1 = { sc, m }; if (!m.orfa) break; } }
+      if (m.orfa && m1) { sc = m1.sc; m = m1.m; }
+      if (fx) Fd = { ...F, x: fx };
+      r = { wt: col / sc, sc, dx: 40 + col / 2 - 540, dy: Math.max(-20, (1080 - m.h * sc) / 2 - 60) };
+    } else {
+      let sc = 1, m; for (; sc > 0.6; sc -= 0.03) { m = medir(940 / sc); if (m.h * sc <= 400 && !m.orfa) break; }
+      const precisa = 50 + m.h * sc + 34;
+      if (A) {
+        const topo0 = (540 - dims.h / 2) + A.topo * dims.h;
+        if (topo0 < precisa) {
+          const resto = dims.h * (1 - A.topo); let z = Math.max(0.86, Math.min(1, (1080 - precisa) / resto)); const hz = dims.h * z;
+          let fy = (1080 - hz / 2 - 540) / 1080; const topoZ = 540 + fy * 1080 - hz / 2 + A.topo * hz; if (topoZ < precisa) fy += (precisa - topoZ) / 1080;
+          Fd = { ...F, z, y: fy };
+        }
+      }
+      r = { wt: 940 / sc, sc, dx: 0, dy: -10 };
+    }
+    r.F = Fd; autoKa.set(tela, r); return r;
+  }
   function cartaComFoto(x, S, tela) {
     const F = tela.foto, fundo = F.auto !== false ? (F.fundo || "#ffffff") : (CORES_CARTA[tela.cor] || CORES_CARTA.branco).fundo;
     x.fillStyle = fundo; x.fillRect(0, 0, 1080, 1080);
-    const im = quadroKa && quadroKa.F === F ? quadroKa.fr : imgCarta(F.src); if (im) fotoNaCarta(x, im, F, Math.min(1, S / 1080 * 1.25));
-    x.font = "900 96px Poppins"; const lt = quebrarCarta(x, tela.titulo, 940);
-    x.font = "600 44px Poppins"; const lp = tela.texto ? quebrarCarta(x, tela.texto, 900) : [];
+    const im = quadroKa && quadroKa.F === F ? quadroKa.fr : imgCarta(F.src), AU = layoutAutoKa(x, tela);
+    if (im) fotoNaCarta(x, im, AU ? AU.F : F, Math.min(1, S / 1080 * 1.25));
+    x.font = "900 96px Poppins"; const lt = quebrarCarta(x, tela.titulo, AU ? AU.wt : 940);
+    x.font = "600 44px Poppins"; const lp = tela.texto ? quebrarCarta(x, tela.texto, AU ? AU.wt : 900) : [];
     const hT = lt.length * 100, hP = lp.length ? 22 + lp.length * 56 : 0, hB = tela.botao ? 30 + 100 : 0;
-    // posição e tamanho do texto (barrinhas): para os lados, para baixo e tamanho
-    const TP = tela.tp || {}, sc = Math.max(0.6, Math.min(1.4, TP.s || 1)), altB = (hT + hP + hB) * sc, dx = (TP.x || 0) * 320, dy = Math.max(0, Math.min(1080 - 80 - altB, (TP.y || 0) * 1000));
+    // posição e tamanho do texto: automático (abre espaço sozinho) ou pelas barrinhas (para os lados, para baixo e tamanho)
+    const TP = tela.tp || {}, sc = AU ? AU.sc : Math.max(0.6, Math.min(1.4, TP.s || 1)), altB = (hT + hP + hB) * sc, dx = AU ? AU.dx : (TP.x || 0) * 320, dy = AU ? AU.dy : Math.max(0, Math.min(1080 - 80 - altB, (TP.y || 0) * 1000));
     // A cor muda por palavra inteira: palavra em cima de parte escura fica clara; em cima de parte clara fica escura
     const P = Math.round(S), k = S / 1080; let luzPx = null;
     try { luzPx = x.getImageData(0, 0, P, P).data; } catch (e) { luzPx = null; }
@@ -8285,7 +8341,6 @@ Regras:
 - Clima alegre, luz bonita e quentinha.
 - Sem nenhum texto, letra, número ou logo na imagem nem nos produtos.`;
   }
-  const TP_LUGAR = { esquerda: { x: -0.84, y: 0.32, s: 0.55 }, cima: { x: 0, y: 0, s: 0.82 } };
   function telaCartas(c) { if (telaCartasNova(c)) return; telaCartasAntiga(c); }
   function telaCartasAntiga(c) {
     const K = car(), T = K.telas, s = T[K.sel] || T[0];
@@ -8502,7 +8557,7 @@ Regras:
       if (!r) { folhaEst("Colar resposta da IA", `<p class="nota">Cole aqui a resposta inteira da IA (o bloco que começa com { ).</p><label class="ch-campo"><span>Resposta</span><textarea id="kaResp" rows="9"></textarea></label><button type="button" class="btn btn--rosa" id="ka2Aplicar">Usar esta resposta</button>`); return; }
       K.resp = r; toast(`${r.telas.length} telas prontas: “${semDestaque(r.telas[0].titulo).slice(0, 40)}”. Toque em Montar o carrossel`); re(); return;
     }
-    if (t.closest("#ka2Montar")) { if (!K.resp) { K.telas = K.padrao.map((x, i) => ({ ...x, cor: corTelaCarta(K, i) })); K.legenda = ""; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; } /* sem a IA: telas prontas para escrever */ K.telas = K.resp.telas.map((x, i) => ({ ...x, ...(K.corBase && K.corBase !== "alterna" ? { cor: K.corBase } : {}), ...(TP_LUGAR[x.lugar] ? { tp: { ...TP_LUGAR[x.lugar] } } : {}) })); K.legenda = K.resp.legenda || ""; K.resp = null; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; }
+    if (t.closest("#ka2Montar")) { if (!K.resp) { K.telas = K.padrao.map((x, i) => ({ ...x, cor: corTelaCarta(K, i) })); K.legenda = ""; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; } /* sem a IA: telas prontas para escrever */ K.telas = K.resp.telas.map((x, i) => ({ ...x, ...(K.corBase && K.corBase !== "alterna" ? { cor: K.corBase } : {}), tp: undefined, tpMexeu: false })); K.legenda = K.resp.legenda || ""; K.resp = null; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; }
     if (t.closest("#ka2Zero")) { K.telas = K.padrao.map((x, i) => ({ ...x, cor: corTelaCarta(K, i) })); K.resp = null; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; }
     const ca = t.closest("[data-ka2-copalt]"); if (ca) { const i = +ca.dataset.ka2Copalt; if (await copiarTexto(T[i].alt || altCarta(T[i], i, T.length))) toast(`Texto alternativo da tela ${i + 1} copiado`); return; }
     const fa = t.closest("[data-ka2-fauto]"); if (fa) { const i = +fa.dataset.ka2Fauto; if (T[i].foto) T[i].foto.auto = true; fa.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === fa)); guardarCartas(); redesenharTelaKa(i); return; }
@@ -8541,21 +8596,21 @@ Regras:
     if (wz.canal !== "cartas" || !e.target.dataset || e.target.dataset.ka2Foto == null) return;
     const K = car(), i = +e.target.dataset.ka2Foto, arq = e.target.files && e.target.files[0]; if (!arq || !K.telas[i]) return;
     const video = /^video\//.test(arq.type) || /\.(mp4|mov|webm|m4v)$/i.test(arq.name);
-    try { const F = video ? await lerVideoCarta(arq) : await lerFotoCarta(arq), velha = K.telas[i].foto; K.telas[i].foto = velha ? { ...F, z: velha.z, x: velha.x, y: velha.y } : F; }
+    try { const F = video ? await lerVideoCarta(arq) : await lerFotoCarta(arq), velha = K.telas[i].foto; K.telas[i].foto = velha ? { ...F, z: velha.z, x: velha.x, y: velha.y, mexeu: velha.mexeu } : F; }
     catch (err) { toast(video ? "Não consegui abrir esse vídeo" : "Não consegui abrir essa foto"); return; }
     guardarCartas(); const y = scrollY; mostrarPasso(); scrollTo(0, y); toast(video ? "Vídeo colocado: arraste para posicionar. No post esta tela vira vídeo" : "Foto colocada: arraste para posicionar");
   });
   $("#wzCorpo").addEventListener("input", (e) => {
-    if (wz.canal === "cartas" && e.target.dataset && e.target.dataset.ka2Tp) { const [i0, eixo] = e.target.dataset.ka2Tp.split(":"), T2 = car().telas[+i0]; if (!T2) return; T2.tp = T2.tp || {}; T2.tp[eixo] = +e.target.value / 100; redesenharTelaKa(+i0); clearTimeout(car()._tg); car()._tg = setTimeout(guardarCartas, 400); return; }
+    if (wz.canal === "cartas" && e.target.dataset && e.target.dataset.ka2Tp) { const [i0, eixo] = e.target.dataset.ka2Tp.split(":"), T2 = car().telas[+i0]; if (!T2) return; if (!T2.tpMexeu) { const au = autoKa.get(T2); T2.tp = au ? { x: au.dx / 320, y: Math.max(0, au.dy / 1000), s: au.sc } : (T2.tp || {}); T2.tpMexeu = true; } T2.tp = T2.tp || {}; T2.tp[eixo] = +e.target.value / 100; redesenharTelaKa(+i0); clearTimeout(car()._tg); car()._tg = setTimeout(guardarCartas, 400); return; }
     if (wz.canal !== "cartas" || !e.target.dataset || e.target.dataset.ka2Zoom == null) return;
-    const K = car(), i = +e.target.dataset.ka2Zoom; if (!K.telas[i] || !K.telas[i].foto) return; K.telas[i].foto.z = +e.target.value / 100; redesenharTelaKa(i); clearTimeout(K._tg); K._tg = setTimeout(guardarCartas, 400);
+    const K = car(), i = +e.target.dataset.ka2Zoom; if (!K.telas[i] || !K.telas[i].foto) return; soltarFotoAuto(K.telas[i]); K.telas[i].foto.z = +e.target.value / 100; redesenharTelaKa(i); clearTimeout(K._tg); K._tg = setTimeout(guardarCartas, 400);
   });
   { // arrastar a foto na prévia para posicionar
     let arr = null;
     $("#wzCorpo").addEventListener("pointerdown", (e) => {
       if (wz.canal !== "cartas" || wz.passo !== "kaRevisar") return; const cv = e.target.closest && e.target.closest("canvas[data-ka2-cv]"); if (!cv) return;
       const i = +cv.dataset.ka2Cv, F = car().telas[i] && car().telas[i].foto; if (!F) return;
-      e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* segue */ }
+      e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* segue */ } soltarFotoAuto(car().telas[i]);
       arr = { cv, i, F, px: e.clientX, py: e.clientY, x0: F.x || 0, y0: F.y || 0, w: cv.getBoundingClientRect().width || 1 };
     });
     $("#wzCorpo").addEventListener("pointermove", (e) => { if (!arr) return; arr.F.x = Math.max(-1, Math.min(1, arr.x0 + (e.clientX - arr.px) / arr.w)); arr.F.y = Math.max(-1, Math.min(1, arr.y0 + (e.clientY - arr.py) / arr.w)); if (!arr.raf) arr.raf = requestAnimationFrame(() => { if (arr) { arr.raf = 0; redesenharTelaKa(arr.i); } }); });

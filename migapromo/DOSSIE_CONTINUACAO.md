@@ -318,3 +318,8 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - O pedido da IA agora pede por tela: "imagem" (cena da Miga) e "lugar_texto" (cima/esquerda). lerRespostaCartas guarda t.cena e t.lugar.
 - Revisar: cartão "Imagem da personagem" (copiar prompt / ver prompt) feito por promptImagemCarta (quadrada 1:1, código da cor, espaço livre, sem letras).
 - Ao montar, TP_LUGAR põe o texto no lugar certo quando a foto entra (esquerda: x -0.84, y 0.32, s 0.55; cima: s 0.82).
+
+## v499
+- Telas com foto se arrumam sozinhas (layoutAutoKa): o texto ocupa o espaço livre (cima ou esquerda), escolhe o tamanho para caber sem deixar palavra curta sozinha na linha, e a foto desce/encolhe ou vai para a direita quando precisa (areaFotoKa acha onde a pessoa começa na foto de fundo liso).
+- Mexer nas barrinhas do texto (tpMexeu) ou arrastar/zoom da foto (foto.mexeu, soltarFotoAuto) sai do automático começando de onde estava.
+- TP_LUGAR removido.
