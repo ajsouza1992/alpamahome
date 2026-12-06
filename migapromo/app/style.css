@@ -3106,3 +3106,16 @@ html, body { overflow-x: clip; }
 .pj-capa { width: 90px; border-radius: 10px; }
 .pj-apagar { color: #b3261e; justify-self: center; }
 .pj-slot__acs button.cv-ac { border: 0; background: none; font: inherit; font-weight: 700; font-size: 13px; }
+/* Escolher o trecho da música (igual no Instagram) */
+.trecho-ov { position: fixed; inset: 0; z-index: 400; display: grid; align-items: end; justify-items: center; background: rgba(20, 12, 16, .45); }
+.trecho { width: min(560px, 100%); display: grid; gap: 10px; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: #fff; }
+.trecho__tit { font-size: 18px; }
+.trecho .nota { margin: 0; }
+.trecho__onda { position: relative; height: 110px; border-radius: 14px; background: #faf5f6; overflow: hidden; touch-action: none; cursor: grab; }
+.trecho__onda canvas { width: 100%; height: 100%; display: block; }
+.trecho__jan { position: absolute; top: 0; bottom: 0; border-radius: 10px; box-shadow: inset 0 0 0 3px #e8336d; background: rgba(232, 51, 109, .08); pointer-events: none; }
+.trecho__agulha { position: absolute; top: 0; bottom: 0; width: 2px; background: #1d1d1f; opacity: 0; pointer-events: none; }
+.trecho__barra { width: 100%; accent-color: #e8336d; }
+.trecho__info { font-size: 14px; font-weight: 600; color: var(--cinza); text-align: center; }
+.trecho .duas { margin: 0; }
+.trecho .link-sel { justify-self: center; }

@@ -3835,7 +3835,7 @@
       if (!(ta.previousElementSibling && ta.previousElementSibling.classList.contains("leg-rot"))) ta.insertAdjacentHTML("beforebegin", '<b class="leg-rot">Legenda <small>toque no texto para editar</small></b>');
     });
     if (creditoGravada) document.querySelectorAll("#wzCorpo " + SEL_LEG.split(", ").join(", #wzCorpo ")).forEach((ta) => { // crédito da música gravada no fim da legenda
-      if (ta.tagName !== "TEXTAREA") return; const linha = "🎵 Música: " + creditoGravada, v = ta.value.replace(/\n*🎵 Música: .*$/m, "").trimEnd();
+      if (ta.tagName !== "TEXTAREA") return; const linha = "🎵 " + creditoGravada, v = ta.value.replace(/\n*🎵 (Música|Music): .*$/m, "").trimEnd();
       if (ta.value.includes(linha)) return; ta.value = v + "\n\n" + linha; ta.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
@@ -6058,7 +6058,7 @@
   }
   /** A musiquinha do Miga, tocada pelo próprio celular (Web Audio) e gravada junto com o vídeo */
   function tocarTrilha(ac, saida, total, pops, whooshes, meio, E = MUSICAS.house, plim = null) {
-    if (total > 8.5) creditoGravada = E && E.gravada ? E.credito : null; // vídeo (não a amostra de 8 s): guarda o crédito da música para a legenda
+    if (total > 8.5) creditoGravada = E && E.gravada && E.credito ? E.credito : null; // vídeo (não a amostra de 8 s): guarda o crédito da música para a legenda
     if (E && E.minha) return tocarTrilhaMinha(ac, saida, total, meio, E, plim);
     if (E && E.real) return tocarTrilhaReal(ac, saida, total, pops, whooshes, meio, E, plim);
     const t0 = ac.currentTime + 0.35, SR = ac.sampleRate; // respiro para o áudio "acordar": as primeiras batidas não encavalam
@@ -6970,23 +6970,30 @@
       [["ac", "cp"], ["ac2", "cp2"]].forEach(([k]) => { const n = AC_REAL[E[k]]; if (!n) return; E[k] = n; E.vol[k] = VOL_AC[n] * (k === "ac2" ? 0.8 : 1); });
     }); }
   Object.entries(window.MIGA_MUSICAS_ALIAS || {}).forEach(([v, n]) => { if (MUSICAS[n]) { MUSICAS[v] = MUSICAS[n]; NOMES_MUSICA[v] = NOMES_MUSICA[n]; } });
-  /* ---------- Músicas gravadas de verdade (licença livre CC BY / CC0, arquivo gravadas.js e pasta musicas/) ----------
-     Ficam no começo da lista. As batidas antigas montadas pelo app (house, trap, disco…) passam a tocar a gravada do mesmo estilo. */
-  const GRUPOS_GRAV = [["g_campanhas", "Datas e campanhas"], ["g_comemorar", "Comemoração"], ["g_moda", "Moda"], ["g_eletronica", "Eletrônicas"]];
-  (window.MIGA_GRAVADAS || []).slice().reverse().forEach((m) => {
+  /* ---------- Músicas do app: só as gravadas que vêm no app (gravadas.js e pasta musicas/) + as que você adiciona ----------
+     As batidas antigas montadas pelo app saíram da lista: quem ainda aponta para elas (modelos, vídeos guardados) toca a gravada mais parecida. */
+  const lerTrechos = () => { try { return JSON.parse(localStorage.getItem("miga_trechos") || "{}") || {}; } catch (e) { return {}; } };
+  const TRECHOS = lerTrechos();
+  const GRAV = (window.MIGA_GRAVADAS || []).map((m) => {
     const k = "gr_" + m.id;
-    MUSICAS[k] = { minha: true, gravada: true, id: k, arq: "musicas/" + m.id + ".mp3", ini: 0, bpm: m.bpm || 120, k: "x...x...x...x...", s: "....x.......x...", credito: `${m.titulo} – ${m.autor} (${m.lic})` };
-    NOMES_MUSICA[k] = [m.nome, m.desc]; GRUPO_MUS[k] = m.grupo; if (!LISTA_MUSICAS.includes(k)) LISTA_MUSICAS.unshift(k);
+    MUSICAS[k] = { minha: true, gravada: true, id: k, arq: "musicas/" + m.id + ".mp3", ini: TRECHOS[k] != null ? +TRECHOS[k] : +m.ini || 0, bpm: m.bpm || 120, k: "x...x...x...x...", s: "....x.......x...", credito: m.credito || "" };
+    NOMES_MUSICA[k] = [m.nome, m.desc]; GRUPO_MUS[k] = "app"; return k;
   });
-  if (MUSICAS.gr_house) {
-    const TROCA = { boombap: "trap", gfunk: "funkphonk", oldschool: "trap", drill: "trap", crunk: "funkphonk", poprap: "trap", chill: "quarto", trap: "trap", traparabe: "trap", dancepop: "kpop", eurodance: "dance", disco: "disco", housepiano: "house", funk80: "funkypop", synthpop: "neon", poprock80: "pais", italo: "neon", dance80: "disco", rock: "pais", hardrock: "pais", rockalegre: "pais", indie: "quarto", phonkdrift: "funkphonk", funkphonk: "funkphonk", treinotrap: "trap", hardstyle: "circuito", technopesado: "circuito", treinoedm: "energia", dnb: "circuito", rocktreino: "pais", afrohouse: "afrohouse", amapiano: "afrohouse", techno: "meianoite", techhouse: "house", ukgarage: "house", jerseyclub: "funkphonk", futurebass: "futurebass", trance: "voar", slaphouse: "house", deephouse: "deepsunset", afrobeats: "afrobeats", funkautomotivo: "funkphonk", popeletronico: "corrida", liquiddnb: "voar", festival: "voar", synthwave: "neon", basshouse: "house", natalpop: "natal", anonovo: "anonovo",
-      house: "house", balada: "kpop", tropical: "tropical", reggaetonpop: "afrobeats", latinpop: "carnaval", cumbiapop: "carnaval", eletronica: "dance", electro: "circuito", eletrodrop: "voar", bigroom: "anonovo", progressive: "anonovo", moombahton: "afrobeats", housegrave: "house", afrobeat: "afrobeats", funk: "funkphonk", funkmandela: "funkphonk", brazilianbass: "funkphonk", lofi: "quarto", reggaetonromantico: "namorados", perreosuave: "namorados", reggaetonnoite: "namorados", bachata: "namorados", futurehouse: "futurebass", dembow: "afrobeats", reggaetonmoderno: "afrobeats", reggaetonflauta: "afrobeats", violaograve: "pascoa", trappesado: "trap", phonk: "funkphonk", poppunk: "pais", latintrap: "trap", trapmelodico: "trap", trapflauta: "trap", natalreggaeton: "natal", natallofi: "natal" };
-    Object.entries(TROCA).forEach(([v, n]) => { const g = MUSICAS["gr_" + n]; if (!g) return; MUSICAS[v] = g; NOMES_MUSICA[v] = NOMES_MUSICA["gr_" + n]; const i = LISTA_MUSICAS.indexOf(v); if (i >= 0) LISTA_MUSICAS.splice(i, 1); });
+  if (GRAV.length) {
+    const tem = (k) => MUSICAS[k] ? k : GRAV[0];
+    const parecida = (k, E) => { const t = k + " " + ((NOMES_MUSICA[k] || [])[0] || "");
+      if (/chill|lofi|roman|bachata|perreo|noite|gymno|brahms|piano|calm|suave|sereno|ninar|gruta|lullaby|dreams/i.test(t) || (E && E.bpm && E.bpm < 92)) return tem("gr_dreams");
+      if (/seguid|comemor|festa|party|conquista|vitoria|diva|rainha|poderosa|brilha|parabens|anonovo|natal|carnaval|aniver|celebra/i.test(t)) return tem("gr_oceancelebration");
+      if (/tropical|verao|summer|reggaeton|praia|axe|forro|pisadinha|sertanejo|samba|latin|cumbia|afro|dembow/i.test(t)) return tem("gr_waveofsummer");
+      return tem("gr_elevate"); };
+    "natal anonovo carnaval pascoa mulher maes namorados junina pais criancas halloween blackfriday motivacao confete decolou sorriso confiante energia aniversario partygirls piscina conquista vitoria corrida afropop desfile fashionweek lookdodia runway deepsunset sussurro electroswing disco lavanda quarto neon funkypop kpop futurebass tropical verao house afrohouse afrobeats funkphonk trap voar meianoite circuito dance".split(" ").forEach((id) => { const k = "gr_" + id; if (!MUSICAS[k]) { MUSICAS[k] = {}; NOMES_MUSICA[k] = [id]; } }); // as 50 da versão 487 (vídeos guardados com elas)
+    Object.keys(MUSICAS).forEach((k) => { if (/^meu_/.test(k) || GRAV.includes(k)) return; const n = parecida(k, MUSICAS[k]); MUSICAS[k] = MUSICAS[n]; NOMES_MUSICA[k] = NOMES_MUSICA[n]; });
+    LISTA_MUSICAS.length = 0; GRAV.forEach((k) => LISTA_MUSICAS.push(k));
   }
   /** Música gravada usada no último vídeo: o crédito do autor vai sozinho no fim da legenda (exigência da licença CC BY) */
   let creditoGravada = null;
-  const ABAS_MUS = [["minhas", "Minhas"], ["todas", "Todas"], ...GRUPOS_GRAV, ["app", "Antigas do app"]];
-  const grupoMus = (k) => (/^meu_/.test(k) ? "minhas" : /^gr_/.test(k) ? GRUPO_MUS[k] : "app");
+  const ABAS_MUS = [["minhas", "Minhas"], ["todas", "Todas"], ["app", "Do app"]];
+  const grupoMus = (k) => (/^meu_/.test(k) ? "minhas" : "app");
   /* ---------- Minhas músicas: arquivos de música do seu celular, guardados no próprio app (IndexedDB) ---------- */
   const minhasMus = (() => {
     let dbP = null;
@@ -7015,9 +7022,9 @@
     gravarMinhasMeta([...lerMinhasMeta(), m]); toast("Música guardada em Minhas músicas");
     return registrarMinha(m);
   }
-  async function ajustarMinha(k) {
-    const E = MUSICAS[k]; if (!E || !E.minha) return;
-    const v = await escolherOpcao(NOMES_MUSICA[k][0], [...[0, 5, 10, 15, 20, 30, 40, 50, 60, 75, 90, 120].map((s) => ["ini:" + s, s ? `Começar em ${s} s` : "Começar do início"]), ["apagar", "Apagar esta música"]], "ini:" + Math.round(E.ini || 0));
+  async function ajustarMinha(k, direto) {
+    const E = MUSICAS[k]; if (!E || !E.minha || E.gravada) return;
+    const v = direto || await escolherOpcao(NOMES_MUSICA[k][0], [...[0, 5, 10, 15, 20, 30, 40, 50, 60, 75, 90, 120].map((s) => ["ini:" + s, s ? `Começar em ${s} s` : "Começar do início"]), ["apagar", "Apagar esta música"]], "ini:" + Math.round(E.ini || 0));
     if (!v) return;
     const meta = lerMinhasMeta(), m = meta.find((x) => x.id === E.id);
     if (v === "apagar") {
@@ -7034,7 +7041,7 @@
   /** Em toda lista de músicas: "+ Música do meu celular" e o botão Ajustar nas suas músicas */
   function ganchoMinhas() {
     const lista = document.querySelector("#folhaEstCorpo .lista-mod"); if (!lista || !lista.querySelector(".mus-linha [data-ouvir]") || lista.querySelector(".mus-add")) return;
-    const add = `<label class="mus-linha mus-add"><span class="mus-add-b"><b>+ Música do meu celular</b><small>Escolher um arquivo de música (MP3, M4A…)</small></span><input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden data-mus-add></label>`;
+    const add = `<label class="mus-linha mus-add"><span class="mus-add-b"><b>+ Adicionar música</b><small>Do seu celular ou computador (MP3, M4A…). Fica salva no app.</small></span><input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden data-mus-add></label>`;
     const p1 = lista.querySelector(".mus-linha"); if (p1 && !p1.querySelector("[data-ouvir]")) p1.insertAdjacentHTML("afterend", add); else lista.insertAdjacentHTML("afterbegin", add);
     lista.querySelectorAll(".mus-linha").forEach(enfeitarMinha);
     abasMusicas(lista);
@@ -7051,8 +7058,47 @@
   }
   function filtrarAbaMus(lista, g) { lista.querySelectorAll(".mus-linha").forEach((li) => { const o = li.querySelector("[data-ouvir]"); li.hidden = !!o && g !== "todas" && grupoMus(o.dataset.ouvir) !== g; }); }
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-mus-aba]"); if (!a) return; const box = a.parentElement, lista = box.nextElementSibling; box.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === a)); box.scrollTo({ left: Math.max(0, a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2), behavior: "smooth" }); if (lista) { filtrarAbaMus(lista, a.dataset.musAba); lista.scrollTop = 0; } });
-  function enfeitarMinha(li) { const o = li.querySelector("[data-ouvir]"); if (!o || !/^meu_/.test(o.dataset.ouvir) || li.querySelector("[data-mus-ajustar]")) return; li.classList.add("mus-minha"); o.insertAdjacentHTML("beforebegin", `<button type="button" class="mus-ajustar" data-mus-ajustar="${o.dataset.ouvir}">Ajustar</button>`); }
-  document.addEventListener("click", (e) => { const a = e.target.closest("[data-mus-ajustar]"); if (!a) return; e.preventDefault(); e.stopPropagation(); tocarAmostra(""); ajustarMinha(a.dataset.musAjustar); }, true);
+  function enfeitarMinha(li) { const o = li.querySelector("[data-ouvir]"); if (!o || !MUSICAS[o.dataset.ouvir] || !MUSICAS[o.dataset.ouvir].minha || li.querySelector("[data-mus-ajustar]")) return; li.classList.add("mus-minha"); o.insertAdjacentHTML("beforebegin", `<button type="button" class="mus-ajustar" data-mus-ajustar="${o.dataset.ouvir}">Trecho</button>`); }
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-mus-ajustar]"); if (!a) return; e.preventDefault(); e.stopPropagation(); tocarAmostra(""); escolherTrecho(a.dataset.musAjustar); }, true);
+  /* ---------- Escolher o trecho da música (igual no Instagram): arrasta a janelinha na onda do som ---------- */
+  const JANELA_TRECHO = 15;
+  async function escolherTrecho(k) {
+    const E = MUSICAS[k]; if (!E || !E.minha) return;
+    const ac = ctxPrevia(); if (!ac) { toast("Não consegui abrir o som neste aparelho"); return; }
+    document.querySelectorAll(".trecho-ov").forEach((o) => o.remove());
+    const ov = document.createElement("div"); ov.className = "trecho-ov"; ov.innerHTML = `<div class="trecho"><b class="trecho__tit">${esc(NOMES_MUSICA[k][0])}</b><p class="nota">Arraste a faixa rosa para escolher o pedaço da música que entra no vídeo.</p><div class="trecho__onda"><canvas width="680" height="150"></canvas><i class="trecho__jan"></i><i class="trecho__agulha"></i></div><input type="range" class="trecho__barra" min="0" max="1" step="0.5" value="0" aria-label="Começo do trecho"><div class="trecho__info"><span id="trechoTempo">Carregando…</span></div><div class="duas"><button type="button" class="btn btn--branco" data-tr="ouvir">▶ Ouvir trecho</button><button type="button" class="btn btn--rosa" data-tr="usar">Usar este trecho</button></div>${/^meu_/.test(k) ? '<button type="button" class="link-sel" data-tr="apagar">Apagar esta música</button>' : ""}<button type="button" class="link-sel" data-tr="fechar">Cancelar</button></div>`;
+    (document.querySelector("dialog[open]") || document.body).appendChild(ov); // por cima da lista de músicas (que é um dialog)
+    await carregarSons(ac, E); const x = (sonsDoContexto.get(ac) || {})["minha_" + E.id];
+    if (!x) { ov.remove(); toast("Não consegui abrir essa música"); return; }
+    const buf = x.buf, dur = buf.duration, jan = Math.min(JANELA_TRECHO, dur), max = Math.max(0, dur - jan);
+    const cv = ov.querySelector("canvas"), g = cv.getContext("2d"), barra = ov.querySelector(".trecho__barra"), J = ov.querySelector(".trecho__jan"), ag = ov.querySelector(".trecho__agulha");
+    const d = buf.getChannelData(0), N = 170, pico = []; for (let i = 0; i < N; i++) { let m = 0; const a0 = Math.floor(i * d.length / N), a1 = Math.floor((i + 1) * d.length / N); for (let j = a0; j < a1; j += 32) m = Math.max(m, Math.abs(d[j])); pico.push(m); }
+    const mx = Math.max(...pico, 0.01); let ini = Math.min(E.ini || 0, max), tocando = null, tIni = 0, raf = 0;
+    const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    const desenha = () => { g.clearRect(0, 0, 680, 150); const a = ini / dur, b = (ini + jan) / dur; pico.forEach((v, i) => { const h = Math.max(4, v / mx * 130), on = i / N >= a && i / N <= b; g.fillStyle = on ? "#e8336d" : "#e6d9dc"; g.fillRect(i * 4, 75 - h / 2, 2.6, h); });
+      J.style.left = (a * 100) + "%"; J.style.width = ((b - a) * 100) + "%"; barra.value = ini; $("#trechoTempo").textContent = `Começa em ${fmt(ini)} · ${Math.round(jan)} s de ${fmt(dur)}`; };
+    barra.max = max; desenha();
+    const parar = () => { if (tocando) { try { tocando.stop(); } catch (e) { /* já parou */ } tocando = null; } cancelAnimationFrame(raf); ag.style.opacity = 0; const b = ov.querySelector('[data-tr="ouvir"]'); if (b) b.textContent = "▶ Ouvir trecho"; };
+    const ouvir = () => { parar(); const s = ac.createBufferSource(), gg = ac.createGain(); s.buffer = buf; s.connect(gg).connect(ac.destination); gg.gain.setValueAtTime(0.9, ac.currentTime); gg.gain.setValueAtTime(0.9, ac.currentTime + jan - 0.6); gg.gain.linearRampToValueAtTime(0.0001, ac.currentTime + jan);
+      s.start(0, ini, jan); tocando = s; tIni = ac.currentTime; s.onended = () => { if (tocando === s) parar(); }; ov.querySelector('[data-tr="ouvir"]').textContent = "■ Parar";
+      const anda = () => { const p = (ini + ac.currentTime - tIni) / dur; ag.style.left = (p * 100) + "%"; ag.style.opacity = 1; if (tocando) raf = requestAnimationFrame(anda); }; anda(); };
+    const mover = (cx) => { const r = cv.getBoundingClientRect(); ini = Math.min(max, Math.max(0, ((cx - r.left) / r.width) * dur - jan / 2)); ini = Math.round(ini * 2) / 2; desenha(); };
+    let arr = false; const onda = ov.querySelector(".trecho__onda");
+    onda.addEventListener("pointerdown", (e) => { arr = true; onda.setPointerCapture(e.pointerId); parar(); mover(e.clientX); });
+    onda.addEventListener("pointermove", (e) => { if (arr) mover(e.clientX); });
+    onda.addEventListener("pointerup", () => { if (arr) { arr = false; ouvir(); } });
+    barra.addEventListener("input", () => { parar(); ini = +barra.value; desenha(); }); barra.addEventListener("change", ouvir);
+    ov.addEventListener("click", async (e) => { const b = e.target.closest("[data-tr]"); if (e.target === ov) { parar(); ov.remove(); return; } if (!b) return; const a = b.dataset.tr;
+      if (a === "fechar") { parar(); ov.remove(); return; }
+      if (a === "ouvir") { if (tocando) parar(); else ouvir(); return; }
+      if (a === "apagar") { parar(); ov.remove(); ajustarMinha(k, "apagar"); return; }
+      if (a === "usar") { parar(); E.ini = ini;
+        if (E.gravada) { const tr = lerTrechos(); tr[k] = ini; try { localStorage.setItem("miga_trechos", JSON.stringify(tr)); } catch (err) { /* sem espaço */ } }
+        else ajustarMinha(k, "ini:" + ini);
+        ov.remove(); if (E.gravada) toast(`Trecho escolhido: começa em ${fmt(ini)}`); }
+    });
+    ouvir();
+  }
   document.addEventListener("change", async (e) => {
     const inp = e.target.closest && e.target.closest("[data-mus-add]"); if (!inp) return;
     const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
@@ -7065,6 +7111,7 @@
     const b = nova.querySelector("b"), s = nova.querySelector("small"); if (b) b.textContent = NOMES_MUSICA[k][0]; if (s) s.textContent = NOMES_MUSICA[k][1];
     inp.closest(".mus-add").insertAdjacentElement("afterend", nova); enfeitarMinha(nova);
     const escolhe = nova.querySelector("button:not(.mus-play):not(.mus-ajustar)"); if (escolhe) escolhe.click(); // já escolhe a música nova
+    setTimeout(() => escolherTrecho(k), 300); // e já abre para escolher o pedaço
   });
   function tocarTrilhaMinha(ac, saida, total, meio, E, plim) {
     const t0 = ac.currentTime + 0.35, B = sonsDoContexto.get(ac) || {}, x = B["minha_" + E.id];
@@ -7073,7 +7120,7 @@
     if (meio) { const [ini, fim, vol] = meio; musica.gain.setValueAtTime(1, t0 + Math.max(0, ini - 0.3)); musica.gain.linearRampToValueAtTime(vol, t0 + ini); musica.gain.setValueAtTime(vol, t0 + Math.max(ini, fim - 0.3)); musica.gain.linearRampToValueAtTime(1, t0 + fim); }
     if (x) {
       const s = ac.createBufferSource(), f = ac.createGain(); s.buffer = x.buf; s.connect(f).connect(musica);
-      if (E.gravada) s.loop = true; // trecho de 40 s: em vídeo mais longo ele recomeça
+      s.loop = true; s.loopStart = Math.min(Math.max(0, E.ini || 0), Math.max(0, x.buf.duration - 1)); s.loopEnd = x.buf.duration; // vídeo mais longo que o resto da música: volta pro trecho escolhido
       const ini = Math.min(Math.max(0, E.ini || 0), Math.max(0, x.buf.duration - 1));
       f.gain.setValueAtTime(0.0001, t0); f.gain.linearRampToValueAtTime(1, t0 + 0.25); f.gain.setValueAtTime(1, t0 + Math.max(0.3, total - 1.2)); f.gain.linearRampToValueAtTime(0.0001, t0 + total);
       s.start(t0, ini); s.stop(t0 + total + 0.1);
@@ -9677,6 +9724,7 @@ Responda SOMENTE com o bloco abaixo, sem explicação:
       frase: N.frase.map(([p, d]) => p + (d ? `*${d}*` : "")), lista: "Tem de tudo:", itens: N.itens.slice(), cta1: "Corre nos meus", cta2: "STORIES", toque: "toca na minha foto", arroba: at,
       ic: (CH.icIdeia || N.ic).slice(), icFrase: N.icFrase, ic2: N.ic2.slice() };
     const tx = CH.tx || {}; const d = { ...base, ...tx };
+    if (CH.tipo === "seg" && !tx.cta1 && /^[\d.]+$/.test(String(tx.cta2 || ""))) d.cta1 = "Rumo aos"; // meta escolhida na tela
     ["frase", "itens", "ic", "ic2"].forEach((k) => { d[k] = base[k].map((v, i) => (tx[k] && tx[k][i] != null ? tx[k][i] : v)); });
     return d;
   }
@@ -9684,7 +9732,7 @@ Responda SOMENTE com o bloco abaixo, sem explicação:
   const partesDestaque = (s, cor, corD) => String(s || "").split("*").map((p, i) => [p, i % 2 ? corD : cor]).filter(([p]) => p);
   const ch = () => wz.ch;
   function abrirChamada(tipo) {
-    wz = { canal: "chamada", passo: tipo === "seg" ? "chEditar" : "chInicio", veioDaLista: true, ch: tipo === "seg" ? { tipo: "seg", numero: "500", nicho: "geral", cor: "rose", musica: MUSICAS.gr_motivacao ? "gr_motivacao" : "nv_seguidores", resultado: null, legenda: null, fotoSrc: fotoSegLer(), ...((() => { try { return JSON.parse(localStorage.getItem("miga_seg_op") || "{}"); } catch (e) { return {}; } })()) } : { nicho: "perfumes", modo: "video", cor: "preto", musica: "traparabe", resultado: null, legenda: null } };
+    wz = { canal: "chamada", passo: tipo === "seg" ? "chEditar" : "chInicio", veioDaLista: true, ch: tipo === "seg" ? { tipo: "seg", numero: "500", nicho: "geral", cor: "rose", musica: MUSICAS.gr_oceancelebration ? "gr_oceancelebration" : "nv_seguidores", resultado: null, legenda: null, fotoSrc: fotoSegLer(), ...((() => { try { return JSON.parse(localStorage.getItem("miga_seg_op") || "{}"); } catch (e) { return {}; } })()) } : { nicho: "perfumes", modo: "video", cor: "preto", musica: "traparabe", resultado: null, legenda: null } };
     marcados.clear(); irPara("criar"); mostrarPasso();
   }
   const easeC = (t) => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
@@ -9763,6 +9811,28 @@ Regras:
     c = document.createElement("canvas"); c.width = Math.round(w / 4); c.height = Math.round(h / 4); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(d, 0, 0, c.width, c.height);
     return (im.__bl = c);
   }
+  /** A pessoa recortada do fundo liso da foto (o prompt pede fundo de uma cor só): o confete passa por trás dela.
+      Cresce a partir das bordas pegando o que é da cor do fundo e para nas beiradas do corpo. Sem fundo liso: null (o confete fica só na frente). */
+  function fotoRecorte(im) {
+    if (im.__rc !== undefined) return im.__rc; im.__rc = null;
+    try {
+      const s = Math.min(1, 720 / im.naturalWidth), W = Math.round(im.naturalWidth * s), H = Math.round(im.naturalHeight * s);
+      const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(im, 0, 0, W, H);
+      const img = x.getImageData(0, 0, W, H), d = img.data; let r = 0, g = 0, b = 0, n = 0;
+      const lc = Math.round(W * 0.1); for (let y = 0; y < Math.round(H * 0.06); y++) for (const x0 of [0, W - lc]) for (let xx = x0; xx < x0 + lc; xx++) { const i = (y * W + xx) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+      r /= n; g /= n; b /= n;
+      const dist = (i) => { const dr = d[i * 4] - r, dg = d[i * 4 + 1] - g, db = d[i * 4 + 2] - b; return Math.sqrt(dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11) * 1.7; };
+      const viz = (i, j) => Math.abs(d[i * 4] - d[j * 4]) + Math.abs(d[i * 4 + 1] - d[j * 4 + 1]) + Math.abs(d[i * 4 + 2] - d[j * 4 + 2]);
+      const fundo = new Uint8Array(W * H), fila = new Int32Array(W * H); let a = 0, z = 0;
+      const pega = (i, de) => { if (!fundo[i] && dist(i) < 40 && (de < 0 || viz(i, de) < 6)) { fundo[i] = 1; fila[z++] = i; } };
+      for (let xx = 0; xx < W; xx++) pega(xx, -1); for (let y = 0; y < H * 0.75; y++) { pega(y * W, -1); pega(y * W + W - 1, -1); }
+      while (a < z) { const i = fila[a++], xx = i % W, y = (i / W) | 0; if (xx > 0) pega(i - 1, i); if (xx < W - 1) pega(i + 1, i); if (y > 0) pega(i - W, i); if (y < H - 1) pega(i + W, i); }
+      if (z < W * H * 0.2) return null; // fundo cheio de coisas: não dá pra recortar
+      for (let i = 0; i < W * H; i++) if (fundo[i]) d[i * 4 + 3] = 0;
+      x.putImageData(img, 0, 0); im.__rc = c;
+    } catch (e) { /* imagem que não deixa ler os pontos */ }
+    return im.__rc;
+  }
   /** Foto cobrindo a área (corta as sobras), com um zoom leve */
   function fotoCobrir(x, im, X, Y, W, H, z = 1, ay = 0.3) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.max(W / iw, H / ih) * z, w = iw * k, h = ih * k; x.drawImage(im, X + (W - w) / 2, Y + (H - h) * ay, w, h); }
   const numSeg = (v) => { const n = parseInt(String(v || "").replace(/\D/g, ""), 10); return isFinite(n) ? n : 0; };
@@ -9784,7 +9854,7 @@ Regras:
         const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 0.7; g.gain.value = 0.9; s.connect(f).connect(g).connect(dest); s.start(t);
         [1568, 2093, 2637].forEach((fr, i) => tic(t + 0.05 + i * 0.07, fr, 0.12)); };
       const conta = (ini, fim) => { for (let k = 0, tt = ini; tt < fim; k++, tt += 0.075) tic(t0 + tt, 520 + k * 38); };
-      conta(0.4, 1.6); if ((CH.segEfeito || "confete") === "confete") estouro(t0 + 1.65);
+      conta(0.4, 1.6); if ((CH.segEfeito || "confete") === "confete") estouro(t0 + T_EFEITO_SEG);
       const D = dadosChamada(CH); if (/^[\d.]+$/.test(String(D.cta2))) conta(9.85, 10.9);
     } catch (e) { /* sem efeitos */ }
   }
@@ -9794,9 +9864,11 @@ Regras:
     for (let j = 0; j < 16; j++) { const s = st - j; if (s < 0) break; if ((k[s % 16] || ".") === "x") return Math.exp(-(t - s * p) * 7); }
     return 0;
   }
+  /** Confete só nas cores da Miga: rosa, creme, branco, rosa claro e verde pastel */
+  const CORES_CONFETE = ["#e8336d", "#fff3c4", "#ffffff", "#f59ab8", "#cdebd5"];
   /** Estouro de confete saindo do centro (abertura e final) */
   function estouroConfete(x, u, cx, cy, qtd = 60) {
-    if (u < 0 || u > 2.2) return; const cores = ["#e8336d", "#ffd23f", "#ffffff", "#4f7cff", "#2fa35a", "#f59ab8"];
+    if (u < 0 || u > 2.2) return; const cores = CORES_CONFETE;
     for (let i = 0; i < qtd; i++) { const ang = (i / qtd) * Math.PI * 2 + i * 0.37, v = 700 + (i * 53) % 600, px = cx + Math.cos(ang) * v * u, py = cy + Math.sin(ang) * v * u + 900 * u * u;
       x.save(); x.globalAlpha = Math.max(0, 1 - u / 2.2); x.translate(px, py); x.rotate(u * 9 + i); x.fillStyle = cores[i % cores.length]; if (i % 3 === 0) { x.beginPath(); x.arc(0, 0, 12, 0, 7); x.fill(); } else x.fillRect(-18, -8, 36, 16); x.restore(); }
   }
@@ -9805,7 +9877,7 @@ Regras:
     if (u < 0) return; const cores = [["#f06a93", "#b8204f"], ["#ffd76a", "#c48e12"], ["#ffffff", "#cfc3c8"], ["#f7a8c0", "#d0587e"], ["#e8c27a", "#a8771f"]];
     for (let i = 0; i < 20; i++) {
       const k = u - (i < 10 ? i * 0.12 : 1.4 + (i - 10) * 0.7); if (k < 0) continue;
-      const r = 70 + ((i * 37) % 45), vel = (i < 10 ? 340 : 170) + ((i * 53) % 90), py = 1920 + r * 1.3 - k * vel; if (py < -r * 4) continue;
+      const r = 70 + ((i * 37) % 45), vel = (i < 10 ? 520 : 170) + ((i * 53) % 90), py = 1920 + r * 1.3 - k * vel; if (py < -r * 4) continue;
       const base = i < 10 ? (i % 2 ? 70 + ((i * 61) % 220) : 790 + ((i * 61) % 220)) : 90 + ((i * 397) % 900); // a 1ª leva sobe pelos lados, sem cobrir o rosto
       const px = base + Math.sin(k * 0.9 + i * 1.7) * 26, [c1, c2] = cores[i % cores.length];
       x.save(); x.translate(px, py); x.rotate(Math.sin(k * 0.8 + i) * 0.08);
@@ -9817,14 +9889,15 @@ Regras:
     }
   }
   /** Efeito escolhido (confete, bexigas ou nenhum). Estoura quando o número bate, na primeira tela, e o que estourou vai caindo pelas outras telas. */
+  const T_EFEITO_SEG = 2.05, T_CAPA_SEG = 1.95;
   function efeitoSeg(x, t, CH, camada, foto = false) {
-    const ef = CH.segEfeito || "confete"; if (ef === "nada") return; const u = t - 1.65;
-    if (ef === "bexigas") { if (camada === "tras") bexigasSubindo(x, t - 0.6); return; } // as bexigas já sobem durante a primeira tela
+    const ef = CH.segEfeito || "confete"; if (ef === "nada") return; const u = t - T_EFEITO_SEG; // paradinha depois do número: a capa sai limpa, sem confete
+    if (ef === "bexigas") { if (camada === "tras") bexigasSubindo(x, u); return; }
     canhaoConfete(x, u, 150, camada, foto && t < 3.2);
   }
   /** Canhão de confete: estoura dos dois cantos de baixo, cruza a tela subindo e cai leve, bem espalhado */
   function canhaoConfete(x, u, qtd = 140, camada = "", foto = false) {
-    if (u < 0) return; const cores = ["#e8336d", "#ffd23f", "#ffffff", "#4f7cff", "#2fa35a", "#f59ab8"];
+    if (u < 0) return; const cores = CORES_CONFETE;
     for (let i = 0; i < qtd; i++) {
       const frente = i % 4 === 1; if ((camada === "frente" && !frente) || (camada === "tras" && frente)) continue; // 1 em cada 4 passa pela frente do texto
       const prof = frente ? 1.2 : 0.7 + 0.25 * (((i * 13) % 7) / 7); // os de trás menores e mais apagadinhos, como em 3D
@@ -9836,13 +9909,12 @@ Regras:
       if (u <= ta) { px = ox + vx * u; py = oy - vy * u + 0.5 * g * u * u; }
       else { const d = u - ta, vt = 120 + 140 * r1; px = alvoX + (esq ? 1 : -1) * 60 * d + Math.sin(d * (1.6 + r2 * 2.5) + i) * (50 + 40 * r3); py = apexY + vt * d; } // caindo leve, balançando
       if (py > 1990 || px < -40 || px > 1120) continue;
-      if (foto && Math.pow((px - 540) / 200, 2) + Math.pow((py - 560) / 230, 2) < 1) continue; // não passa pelo rosto dela
       x.save(); x.translate(px, py); x.globalAlpha = frente ? 1 : 0.55 + 0.35 * prof; x.rotate(u * (3 + r3 * 5) + i); x.scale(prof, prof * Math.cos(u * 5 + i)); x.fillStyle = cores[i % cores.length];
       if (i % 3 === 0) { x.beginPath(); x.arc(0, 0, 10, 0, 7); x.fill(); } else x.fillRect(-15, -6, 30, 12); x.restore();
     }
   }
   function confetes(x, u, qtd, ini = 0) {
-    const cores = ["#e8336d", "#ffd23f", "#ffffff", "#4f7cff", "#2fa35a", "#f59ab8"];
+    const cores = CORES_CONFETE;
     for (let i = 0; i < qtd; i++) {
       const v = 260 + (i * 97) % 300, t0 = ini + (i % 9) * 0.07, k = u - t0; if (k <= 0) continue;
       const y = -60 + k * v - (i % 7) * 70, xx = (i * 211) % 1080 + Math.sin(k * 2.4 + i) * 40; if (y > 1990) continue;
@@ -9869,7 +9941,9 @@ Regras:
     // embaixo, onde entram os textos: a própria foto desfocada e puxada para a cor do vídeo
     for (let q = 0; q < 30; q++) { const y0 = 900 + q * 10; x.save(); x.beginPath(); x.rect(0, y0, 1080, q === 29 ? 1920 : 10); x.clip(); x.globalAlpha = Math.min(1, (q + 1) / 30); fotoCobrir(x, bl, 0, 0, 1080, 1920, z, 0.1); x.restore(); }
     x.fillStyle = C.fundo; for (let q = 0; q < 30; q++) { x.globalAlpha = 0.62 * Math.pow((q + 1) / 30, 1.3); x.fillRect(0, 960 + q * 10, 1080, 10); } x.globalAlpha = 0.62; x.fillRect(0, 1260, 1080, 660); x.restore();
-    efeitoSeg(x, t, CH, "tras", true);
+    efeitoSeg(x, t, CH, "tras", true); // a maior parte do confete (e as bexigas) passa por trás dela…
+    const rc = t >= T_EFEITO_SEG && (CH.segEfeito || "confete") !== "nada" && fotoRecorte(foto);
+    if (rc) for (let q = 0; q < 30; q++) { const y0 = q ? 900 + q * 10 : 0; x.save(); x.beginPath(); x.rect(0, y0, 1080, q ? 10 : 910); x.clip(); x.globalAlpha = q ? Math.max(0, 1 - q / 30) : 1; fotoCobrir(x, rc, 0, 0, 1080, 1920, z, 0.1); x.restore(); } // …ela por cima
     if (t < 3.2) {
       if (D.etiqueta) pilula(D.etiqueta, 540, 1185, "#ffd23f", "#1d1d1f", 42, 0.05, t, -0.04);
       linha(partesDestaque(D.t1, T, A), 1305, 80, 0.2, t);
@@ -9963,7 +10037,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         <p class="nota">${seg ? "Um Reels pronto agradecendo as migas pela marca de seguidores. Escolha o número, a cor e a música." : "Um Reels pronto chamando a galera pros seus stories. Escolha o nicho, a cor e a música."}</p>
         <div class="wz-previa"><canvas id="chQuadro" width="540" height="960"></canvas></div>
         <button type="button" class="btn btn--branco btn-previa" id="chPrevia">▶ Ver prévia com música</button>
-        ${seg ? `<b class="ch-rot">Seguidores</b>${chips("data-ch-num", nums.map((n) => [n, n]), nums.includes(CH.numero) ? CH.numero : "")}<label class="ch-campo"><span>Outro número</span><input id="chNumero" inputmode="numeric" maxlength="12" value="${nums.includes(CH.numero) ? "" : esc(CH.numero)}" placeholder="Ex.: 2.500"></label>` : `<b class="ch-rot">Nicho</b>${chips("data-ch-nicho", nichos, CH.nicho)}`}
+        ${seg ? `<b class="ch-rot">Seguidores</b>${chips("data-ch-num", nums.map((n) => [n, n]), nums.includes(CH.numero) ? CH.numero : "")}<label class="ch-campo"><span>Outro número</span><input id="chNumero" inputmode="numeric" maxlength="12" value="${nums.includes(CH.numero) ? "" : esc(CH.numero)}" placeholder="Ex.: 2.500"></label><label class="ch-campo"><span>Meta (aparece no final: "Rumo aos…")</span><input id="chMeta" inputmode="numeric" maxlength="12" value="${esc(dadosChamada(CH).cta2)}" placeholder="Ex.: 5.000"></label>` : `<b class="ch-rot">Nicho</b>${chips("data-ch-nicho", nichos, CH.nicho)}`}
         ${seg ? `<b class="ch-rot">Efeito</b>${chips("data-seg-efeito", SEG_EFEITOS, segOp(SEG_EFEITOS, CH.segEfeito)[0])}` : ""}
         <b class="ch-rot">Cor</b>${chips("data-ch-cor", Object.entries(CORES_CHAMADA).map(([k, v]) => [k, v.nome]), CH.cor)}
         <div class="cor-propria cor-propria--ch${corPropria(CH.cor) ? " on" : ""}"><span>Ou deslize a barrinha e faça na cor que quiser:</span>${barraCor("chBarra", CH.cor)}</div>
@@ -10332,7 +10406,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     if (!gravar) { if (btn) { btn.disabled = false; btn.textContent = "▶ Ver prévia com música"; } return; }
     const mp4 = tipo.startsWith("video/mp4"); let blob = await comDuracao(new Blob(partes, { type: mp4 ? "video/mp4" : "video/webm" }), total);
     blob = await somCompativel(blob, tipo, (m) => { if (btn) btn.textContent = m; });
-    const tc = document.createElement("canvas"); tc.width = 1080; tc.height = 1920; quadroChamada(tc.getContext("2d"), 1080, CH.tipo === "seg" ? 2.4 : 2.6, CH);
+    const tc = document.createElement("canvas"); tc.width = 1080; tc.height = 1920; quadroChamada(tc.getContext("2d"), 1080, CH.tipo === "seg" ? T_CAPA_SEG : 2.6, CH);
     const base = CH.tipo === "seg" ? `miga-${String(dadosChamada(CH).numero).replace(/\W+/g, "")}-seguidores` : "miga-corre-pros-stories";
     const capa = await telaParaJpeg(tc, `${base}-capa.jpg`);
     CH.resultado = { blob, url: URL.createObjectURL(blob), mp4, nome: `${base}.${mp4 ? "mp4" : "webm"}`, capa, sig: assinaturaCh(CH) };
@@ -10377,8 +10451,9 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       fotoSegImg(CH); toast("Foto da Miga no vídeo"); mostrarPasso(); } catch (err) { toast("Não consegui abrir essa imagem"); }
   });
   $("#wzCorpo").addEventListener("input", (e) => { if (wz.canal === "chamada" && e.target.id === "chLegenda") ch().legenda = e.target.value;
+    if (wz.canal === "chamada" && e.target.id === "chMeta") { const v = e.target.value.trim(), c = ch(); c.tx = { ...(c.tx || {}) }; if (v) c.tx.cta2 = v; else delete c.tx.cta2; c.legenda = null; c.legendaIA = null; const le = $("#chLegendaEd"); if (le) le.value = legendaChamada(c); return; }
     if (wz.canal === "chamada" && e.target.id === "chBarra") { ch().cor = "h" + e.target.value; document.querySelectorAll("[data-ch-cor]").forEach((b) => b.classList.remove("on")); e.target.parentElement.classList.add("on"); return; }
-    if (wz.canal === "chamada" && e.target.id === "chNumero") { const v = e.target.value.trim(); ch().numero = v || "500"; ch().legenda = null; ch().legendaIA = null; if (ch().tx) delete ch().tx.cta2; document.querySelectorAll("[data-ch-num]").forEach((b) => b.classList.toggle("on", b.dataset.chNum === v)); const le = $("#chLegendaEd"); if (le) le.value = legendaChamada(ch()); } });
+    if (wz.canal === "chamada" && e.target.id === "chNumero") { const v = e.target.value.trim(); ch().numero = v || "500"; ch().legenda = null; ch().legendaIA = null; if (ch().tx) delete ch().tx.cta2; { const m = $("#chMeta"); if (m) m.value = dadosChamada(ch()).cta2; } document.querySelectorAll("[data-ch-num]").forEach((b) => b.classList.toggle("on", b.dataset.chNum === v)); const le = $("#chLegendaEd"); if (le) le.value = legendaChamada(ch()); } });
   /** Barra de "criando o vídeo": rosa, com o texto branco e o percentual (o botão some enquanto grava) */
   function ligarBarra(btn, barra) {
     if (!barra) return; barra.hidden = false; barra.dataset.txt = "Criando o vídeo… 0%";
