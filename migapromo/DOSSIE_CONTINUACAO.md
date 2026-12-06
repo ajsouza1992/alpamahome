@@ -323,3 +323,7 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Telas com foto se arrumam sozinhas (layoutAutoKa): o texto ocupa o espaço livre (cima ou esquerda), escolhe o tamanho para caber sem deixar palavra curta sozinha na linha, e a foto desce/encolhe ou vai para a direita quando precisa (areaFotoKa acha onde a pessoa começa na foto de fundo liso).
 - Mexer nas barrinhas do texto (tpMexeu) ou arrastar/zoom da foto (foto.mexeu, soltarFotoAuto) sai do automático começando de onde estava.
 - TP_LUGAR removido.
+
+## v500
+- Carrossel: a foto fica sempre original (sem zoom e sem corte); só o texto se adapta ao espaço livre (layoutAutoKa não mexe mais na foto).
+- Selo amarelo (seloCarta): texto centrado pela altura real das letras e emoji com contorno escuro para não sumir no amarelo. Usado nas telas com e sem foto.

@@ -8162,26 +8162,20 @@
       return { h: lt.length * 100 + (lp.length ? 22 + lp.length * 56 : 0) + (tela.botao ? 130 : 0), larg, orfa }; };
     let Fd = F, r;
     const dims = A ? (() => { const s0 = Math.min(1080 / A.w, 1080 / A.h); return { w: A.w * s0, h: A.h * s0 }; })() : null;
+    // a foto fica sempre do jeito original (sem zoom e sem cortar): só o texto se adapta ao espaço livre
     if (tela.lugar === "esquerda") {
-      let livre = 540, fx = 0;
-      if (A) { livre = (540 - dims.w / 2) + A.esq * dims.w; if (livre < 520) { fx = Math.min(0.22, (520 - livre) / 1080); livre += fx * 1080; } }
-      livre = Math.max(440, Math.min(680, livre)); const col = livre - 70; let sc = 1, m;
-      let m1 = null; for (; sc > 0.5; sc -= 0.03) { m = medir(col / sc); if (m.larg * sc <= col + 2 && m.h * sc <= 960) { if (!m1) m1 = { sc, m }; if (!m.orfa) break; } }
+      let livre = 540;
+      if (A) livre = (540 - dims.w / 2) + A.esq * dims.w;
+      livre = Math.max(400, Math.min(680, livre)); const col = livre - 70; let sc = 1, m;
+      let m1 = null; for (; sc > 0.45; sc -= 0.03) { m = medir(col / sc); if (m.larg * sc <= col + 2 && m.h * sc <= 960) { if (!m1) m1 = { sc, m }; if (!m.orfa) break; } }
       if (m.orfa && m1) { sc = m1.sc; m = m1.m; }
-      if (fx) Fd = { ...F, x: fx };
       r = { wt: col / sc, sc, dx: 40 + col / 2 - 540, dy: Math.max(-20, (1080 - m.h * sc) / 2 - 60) };
     } else {
-      let sc = 1, m; for (; sc > 0.6; sc -= 0.03) { m = medir(940 / sc); if (m.h * sc <= 400 && !m.orfa) break; }
-      const precisa = 50 + m.h * sc + 34;
-      if (A) {
-        const topo0 = (540 - dims.h / 2) + A.topo * dims.h;
-        if (topo0 < precisa) {
-          const resto = dims.h * (1 - A.topo); let z = Math.max(0.86, Math.min(1, (1080 - precisa) / resto)); const hz = dims.h * z;
-          let fy = (1080 - hz / 2 - 540) / 1080; const topoZ = 540 + fy * 1080 - hz / 2 + A.topo * hz; if (topoZ < precisa) fy += (precisa - topoZ) / 1080;
-          Fd = { ...F, z, y: fy };
-        }
-      }
-      r = { wt: 940 / sc, sc, dx: 0, dy: -10 };
+      const livreH = A ? (540 - dims.h / 2) + A.topo * dims.h - 40 - 30 : 430; // do topo (40) até a cabeça, com folga
+      const lim = Math.max(240, Math.min(560, livreH));
+      let sc = 1, m, m1 = null; for (; sc > 0.5; sc -= 0.03) { m = medir(940 / sc); if (m.h * sc <= lim) { if (!m1) m1 = { sc, m }; if (!m.orfa) break; } }
+      if (m.orfa && m1) { sc = m1.sc; m = m1.m; }
+      r = { wt: 940 / sc, sc, dx: 0, dy: Math.max(-20, Math.min(40, (lim - m.h * sc) / 2)) - 20 };
     }
     r.F = Fd; autoKa.set(tela, r); return r;
   }
@@ -8225,9 +8219,22 @@
     x.save(); x.translate(540 + dx, 60 + dy); x.scale(sc, sc); x.translate(-540, -60);
     let y = 60 + lt.length * 100 + (lp.length ? 22 + lp.length * 56 : 0);
     x.shadowColor = "transparent"; x.shadowBlur = 0;
-    if (tela.botao) { y += 30; x.save(); x.translate(540, y + 50); x.rotate(-0.052); x.font = "800 42px Poppins"; const w = x.measureText(tela.botao).width + 100, h = 92; retArredondado(x, -w / 2, -h / 2, w, h, h / 2); x.fillStyle = "#ffd23f"; x.fill(); x.lineWidth = 6; x.strokeStyle = "#1d1d1f"; x.stroke(); x.fillStyle = "#1d1d1f"; x.textAlign = "center"; x.fillText(tela.botao, 0, 2); x.restore(); }
+    if (tela.botao) { y += 30; seloCarta(x, tela.botao, 540, y + 50, 92); }
     x.restore();
     if (edMarca) x.drawImage(edMarca, 1080 - 165, 1080 - 160, 130, 130);
+  }
+  /** Selo amarelo do carrossel: texto bem no meio (pela altura real das letras) e emoji com contorno para não sumir no amarelo */
+  function seloCarta(x, txt, cx, cy, h) {
+    x.save(); x.translate(cx, cy); x.rotate(-0.052); x.shadowColor = "transparent"; x.shadowBlur = 0; x.font = "800 42px Poppins"; x.textAlign = "left"; x.textBaseline = "alphabetic";
+    const partes = String(txt).split(/(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/u).filter((p) => p !== "");
+    const larg = partes.reduce((s2, p) => s2 + x.measureText(p).width, 0), w = larg + 104;
+    retArredondado(x, -w / 2, -h / 2, w, h, h / 2); x.fillStyle = "#ffd23f"; x.fill(); x.lineWidth = 6; x.strokeStyle = "#1d1d1f"; x.stroke();
+    const capa = x.measureText("H").actualBoundingBoxAscent || 30, yb = capa / 2; let xx = -larg / 2;
+    partes.forEach((p) => { const emo = /\p{Extended_Pictographic}/u.test(p);
+      if (emo) { x.save(); x.shadowColor = "rgba(29,29,31,.85)"; x.shadowBlur = 0; [[-2, 0], [2, 0], [0, -2], [0, 2]].forEach(([a, b]) => { x.shadowOffsetX = a; x.shadowOffsetY = b; x.fillText(p, xx, yb); }); x.restore(); x.fillText(p, xx, yb); }
+      else { x.fillStyle = "#1d1d1f"; x.fillText(p, xx, yb); }
+      xx += x.measureText(p).width; });
+    x.restore();
   }
   function desenharCarta(ctx, S, tela, idx, total) {
     const C = CORES_CARTA[tela.cor] || CORES_CARTA.branco, x = ctx; x.save(); x.scale(S / 1080, S / 1080);
@@ -8247,7 +8254,7 @@
     const linhaRica = (l, yy, fonte) => { x.font = fonte; const ps = partesDestaque(l, C.texto, C.em), w = ps.reduce((s, [p]) => s + x.measureText(p).width, 0); let xx = 540 - w / 2; ps.forEach(([p, cor]) => { x.fillStyle = cor; x.fillText(p, xx, yy); xx += x.measureText(p).width; }); };
     lt.forEach((l) => { linhaRica(l, y + 45, "800 86px Poppins"); y += 91; });
     if (lp.length) { y += 30; lp.forEach((l) => { x.globalAlpha = 0.95; linhaRica(l, y + 29, "500 44px Poppins"); x.globalAlpha = 1; y += 58; }); }
-    if (tela.botao) { y += 40; x.save(); x.translate(540, y + 54); x.rotate(-0.052); x.font = "800 42px Poppins"; const w = x.measureText(tela.botao).width + 100, h = 96; retArredondado(x, -w / 2, -h / 2, w, h, h / 2); x.fillStyle = "#ffd23f"; x.fill(); x.lineWidth = 6; x.strokeStyle = "#1d1d1f"; x.stroke(); x.fillStyle = "#1d1d1f"; x.textAlign = "center"; x.fillText(tela.botao, 0, 2); x.restore(); }
+    if (tela.botao) { y += 40; seloCarta(x, tela.botao, 540, y + 54, 96); }
     if (edMarca) x.drawImage(edMarca, 1080 - 165, 1080 - 160, 130, 130);
     x.restore();
   }
