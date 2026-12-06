@@ -3119,3 +3119,5 @@ html, body { overflow-x: clip; }
 .trecho__info { font-size: 14px; font-weight: 600; color: var(--cinza); text-align: center; }
 .trecho .duas { margin: 0; }
 .trecho .link-sel { justify-self: center; }
+/* Chrome preenche sozinho e pinta o campo de azul: todos os campos ficam com a mesma cor */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px var(--campo) inset !important; box-shadow: 0 0 0 1000px var(--campo) inset !important; -webkit-text-fill-color: var(--preto) !important; caret-color: currentColor; transition: background-color 9999s ease 0s; }

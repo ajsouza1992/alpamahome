@@ -279,3 +279,8 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Músicas: o app não traz mais nenhuma música. Só as que a pessoa adiciona (até 15), salvas no aparelho (IndexedDB "miga-musicas"), com navigator.storage.persist(). Saíram app/musicas/ e gravadas.js.
 - "+ Adicionar música" aparece mesmo com a lista vazia (cada folha de música tem `data-at` com o atributo de escolha). Chaves antigas (gr_*, das versões anteriores) tocam a primeira música da pessoa, ou ficam sem música (`remapearAntigas`).
 - Seguidores: a pessoa é achada sozinha em qualquer foto (MediaPipe Selfie Segmentation via jsdelivr, `prepararRecorte`, guarda em im.__mp). `fotoRecorte` junta com o recorte do fundo liso: onde o MediaPipe tem certeza que é gente, fica (vestido da cor do fundo não some). Antes de gravar, espera o reconhecimento (até 20 s). Sem internet: só o fundo liso, como antes.
+
+## v490
+- Campos "Outro número" e "Meta" com a mesma cor: autocomplete="off" e CSS que tira o azul do preenchimento automático do Chrome.
+- Contagem dos seguidores fluida: cada algarismo numa casa de largura fixa (o número não pula de lado) e contagem com freio suave (`contaSuave`).
+- Começo limpo uma vez (marca "miga_limpo_490"): apaga músicas salvas (IndexedDB + miga_minhas + miga_trechos) e a foto antiga. O Seguidores sempre abre sem foto (a foto não fica mais guardada; rascunhos de projeto continuam guardando).

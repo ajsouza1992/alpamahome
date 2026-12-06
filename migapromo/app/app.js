@@ -6991,8 +6991,15 @@
     let dbP = null;
     const abrir = () => dbP || (dbP = new Promise((ok, no) => { const r = indexedDB.open("miga-musicas", 1); r.onupgradeneeded = () => r.result.createObjectStore("m", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
     const tx = async (modo, fn) => { const db = await abrir(); return new Promise((ok, no) => { const t = db.transaction("m", modo), r = fn(t.objectStore("m")); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };
-    return { pegar: (id) => tx("readonly", (s) => s.get(id)), salvar: (m) => tx("readwrite", (s) => s.put(m)), apagar: (id) => tx("readwrite", (s) => s.delete(id)) };
+    return { pegar: (id) => tx("readonly", (s) => s.get(id)), salvar: (m) => tx("readwrite", (s) => s.put(m)), apagar: (id) => tx("readwrite", (s) => s.delete(id)), limpar: () => tx("readwrite", (s) => s.clear()) };
   })();
+  /* Começo limpo (uma vez só, na versão 490): tira as músicas e a foto do Seguidores que ficaram dos testes. Daqui em diante, o que você adicionar fica. */
+  try {
+    if (!localStorage.getItem("miga_limpo_490")) {
+      ["miga_minhas", "miga_trechos", "miga_seg_foto"].forEach((k) => localStorage.removeItem(k));
+      minhasMus.limpar().catch(() => {}); localStorage.setItem("miga_limpo_490", "1");
+    }
+  } catch (e) { /* segue */ }
   const chaveMinha = (id) => "meu_" + id;
   const lerMinhasMeta = () => { try { return JSON.parse(localStorage.getItem("miga_minhas") || "[]") || []; } catch (e) { return []; } };
   const gravarMinhasMeta = (l) => { try { localStorage.setItem("miga_minhas", JSON.stringify(l)); } catch (e) { /* segue */ } };
@@ -9725,9 +9732,10 @@ Responda SOMENTE com o bloco abaixo, sem explicação:
   const partesDestaque = (s, cor, corD) => String(s || "").split("*").map((p, i) => [p, i % 2 ? corD : cor]).filter(([p]) => p);
   const ch = () => wz.ch;
   function abrirChamada(tipo) {
-    wz = { canal: "chamada", passo: tipo === "seg" ? "chEditar" : "chInicio", veioDaLista: true, ch: tipo === "seg" ? { tipo: "seg", numero: "500", nicho: "geral", cor: "rose", musica: LISTA_MUSICAS[0] || "nv_seguidores", resultado: null, legenda: null, fotoSrc: fotoSegLer(), ...((() => { try { return JSON.parse(localStorage.getItem("miga_seg_op") || "{}"); } catch (e) { return {}; } })()) } : { nicho: "perfumes", modo: "video", cor: "preto", musica: "traparabe", resultado: null, legenda: null } };
+    wz = { canal: "chamada", passo: tipo === "seg" ? "chEditar" : "chInicio", veioDaLista: true, ch: tipo === "seg" ? { tipo: "seg", numero: "500", nicho: "geral", cor: "rose", musica: LISTA_MUSICAS[0] || "nv_seguidores", resultado: null, legenda: null, fotoSrc: "", ...((() => { try { return JSON.parse(localStorage.getItem("miga_seg_op") || "{}"); } catch (e) { return {}; } })()) } : { nicho: "perfumes", modo: "video", cor: "preto", musica: "traparabe", resultado: null, legenda: null } };
     marcados.clear(); irPara("criar"); mostrarPasso();
   }
+  const contaSuave = (t) => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 2); // contagem: corre e chega macio, sem arrastar no fim
   const easeC = (t) => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
   const puloC = (t) => { t = Math.max(0, Math.min(1, t)); const s = 1.70158 * 1.6; return 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); };
   var previaSemConta = false; // prévia na tela: o número já aparece certo (a contagem fica só no vídeo)
@@ -9794,7 +9802,6 @@ Regras:
 - Sem confete, serpentina, bexigas ou balões (o vídeo coloca depois).
 - Sem nenhum texto, letra, número ou logo na imagem.`;
   }
-  function fotoSegLer() { try { return localStorage.getItem("miga_seg_foto") || ""; } catch (e) { return ""; } }
   function fotoSegImg(CH) { if (!CH.fotoSrc) return null; if (!CH.fotoIm || CH.fotoIm.dataset.src !== CH.fotoSrc.slice(-40)) { const i = new Image(); i.dataset.src = CH.fotoSrc.slice(-40); i.onload = () => prepararRecorte(i); i.src = CH.fotoSrc; CH.fotoIm = i; } return CH.fotoIm.complete && CH.fotoIm.naturalWidth ? CH.fotoIm : null; }
   /** Versão bem desfocada da foto (reduz e amplia: funciona em todo navegador, até no iPhone) */
   function fotoDesfocada(im) {
@@ -9952,13 +9959,17 @@ Regras:
   }
   /** O número grande em dourado, com contorno e sombra (sobe contando até a marca) */
   function numeroDourado(x, txt, cx, cy, tam, giro = 0) {
-    x.save(); x.translate(cx, cy); x.rotate(giro); x.font = `900 ${tam}px Poppins`; let w = x.measureText(txt).width;
-    if (w > 940) { tam = Math.floor(tam * 940 / w); x.font = `900 ${tam}px Poppins`; w = x.measureText(txt).width; }
+    txt = String(txt);
+    /* Números com cada algarismo numa "casa" de largura fixa: na contagem eles trocam sem o número todo pular para os lados */
+    const casas = () => { const lc = Math.max(...[..."0123456789"].map((c) => x.measureText(c).width)); const ws = [...txt].map((c) => /\d/.test(c) ? lc : x.measureText(c).width); return { ws, w: ws.reduce((a, b) => a + b, 0) }; };
+    x.save(); x.translate(cx, cy); x.rotate(giro); x.font = `900 ${tam}px Poppins`; let L = casas();
+    if (L.w > 940) { tam = Math.floor(tam * 940 / L.w); x.font = `900 ${tam}px Poppins`; L = casas(); }
+    const w = L.w, escreve = (f, dy) => { let px = -w / 2; [...txt].forEach((c, i) => { f.call(x, c, px + L.ws[i] / 2, dy); px += L.ws[i]; }); };
     x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
-    x.lineWidth = tam * 0.09; x.strokeStyle = "#1d1d1f"; x.fillStyle = "#1d1d1f"; x.fillText(txt, 0, tam * 0.06); x.strokeText(txt, 0, tam * 0.06);
+    x.lineWidth = tam * 0.09; x.strokeStyle = "#1d1d1f"; x.fillStyle = "#1d1d1f"; escreve(x.fillText, tam * 0.06); escreve(x.strokeText, tam * 0.06);
     const g = x.createLinearGradient(0, -tam * 0.42, 0, tam * 0.4); g.addColorStop(0, "#fff4b8"); g.addColorStop(0.35, "#ffd23f"); g.addColorStop(0.7, "#e0a21b"); g.addColorStop(1, "#b97a0e");
-    x.strokeText(txt, 0, 0); x.fillStyle = g; x.fillText(txt, 0, 0);
-    x.save(); x.beginPath(); x.rect(-w, -tam, w * 2, tam * 0.62); x.clip(); x.fillStyle = "rgba(255,255,255,.28)"; x.fillText(txt, 0, 0); x.restore();
+    escreve(x.strokeText, 0); x.fillStyle = g; escreve(x.fillText, 0);
+    x.save(); x.beginPath(); x.rect(-w, -tam, w * 2, tam * 0.62); x.clip(); x.fillStyle = "rgba(255,255,255,.28)"; escreve(x.fillText, 0); x.restore();
     x.restore(); return tam;
   }
   /** Seguidores com a foto da Miga: na primeira tela ela aparece comemorando (em cima) e o número de seguidores entra embaixo, que vira a cor do vídeo. As outras telas seguem só com texto. */
@@ -9976,7 +9987,7 @@ Regras:
       if (D.etiqueta) pilula(D.etiqueta, 540, 1185, "#ffd23f", "#1d1d1f", 42, 0.05, t, -0.04);
       linha(partesDestaque(D.t1, T, A), 1305, 80, 0.2, t);
       const k = easeC((t - 0.35) / 0.4); if (k > 0) {
-        const alvo = numSeg(D.numero), conta = alvo && /^[\d.]+$/.test(D.numero) && !previaSemConta ? fmtSeg(Math.round(alvo * easeC((t - 0.35) / 1.3))) : D.numero, pul = t > 1.65 ? 1 + 0.1 * Math.max(0, 1 - (t - 1.65) / 0.35) : 1;
+        const alvo = numSeg(D.numero), conta = alvo && /^[\d.]+$/.test(D.numero) && !previaSemConta ? fmtSeg(Math.round(alvo * contaSuave((t - 0.35) / 1.3))) : D.numero, pul = t > 1.65 ? 1 + 0.1 * Math.max(0, 1 - (t - 1.65) / 0.35) : 1;
         x.save(); x.globalAlpha = k; x.translate(540, 1480); x.scale(pul * (0.6 + 0.4 * k), pul * (0.6 + 0.4 * k)); numeroDourado(x, conta, 0, 0, 250, -0.03); x.restore();
       }
       linha([[D.palavra, A]], 1655, 100, 1.0, t);
@@ -9995,7 +10006,7 @@ Regras:
       if (D.etiqueta) pilula(D.etiqueta, 540, 430, "#ffd23f", "#1d1d1f", 46, 0.05, t, -0.04);
       linha(partesDestaque(D.t1, T, A), 640, 104, 0.2, t);
       const k = easeC((t - 0.35) / 0.4); if (k > 0) {
-        const alvo = numSeg(D.numero), conta = alvo && /^[\d.]+$/.test(D.numero) && !previaSemConta ? fmtSeg(Math.round(alvo * easeC((t - 0.35) / 1.3))) : D.numero, pul = t > 1.65 ? 1 + 0.12 * Math.max(0, 1 - (t - 1.65) / 0.35) : 1;
+        const alvo = numSeg(D.numero), conta = alvo && /^[\d.]+$/.test(D.numero) && !previaSemConta ? fmtSeg(Math.round(alvo * contaSuave((t - 0.35) / 1.3))) : D.numero, pul = t > 1.65 ? 1 + 0.12 * Math.max(0, 1 - (t - 1.65) / 0.35) : 1;
         x.save(); x.globalAlpha = k; x.translate(540, 905); const bat = 1; x.scale(pul * bat * (0.6 + 0.4 * k), pul * bat * (0.6 + 0.4 * k)); numeroDourado(x, conta, 0, 0, 380, -0.03); x.restore();
         brilha(190, 740, 44, 1.7, t); brilha(905, 1020, 38, 1.95, t); brilha(880, 730, 30, 2.2, t);
       }
@@ -10065,7 +10076,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         <p class="nota">${seg ? "Um Reels pronto agradecendo as migas pela marca de seguidores. Escolha o número, a cor e a música." : "Um Reels pronto chamando a galera pros seus stories. Escolha o nicho, a cor e a música."}</p>
         <div class="wz-previa"><canvas id="chQuadro" width="540" height="960"></canvas></div>
         <button type="button" class="btn btn--branco btn-previa" id="chPrevia">▶ Ver prévia com música</button>
-        ${seg ? `<b class="ch-rot">Seguidores</b>${chips("data-ch-num", nums.map((n) => [n, n]), nums.includes(CH.numero) ? CH.numero : "")}<label class="ch-campo"><span>Outro número</span><input id="chNumero" inputmode="numeric" maxlength="12" value="${nums.includes(CH.numero) ? "" : esc(CH.numero)}" placeholder="Ex.: 2.500"></label><label class="ch-campo"><span>Meta (aparece no final: "Rumo aos…")</span><input id="chMeta" inputmode="numeric" maxlength="12" value="${esc(dadosChamada(CH).cta2)}" placeholder="Ex.: 5.000"></label>` : `<b class="ch-rot">Nicho</b>${chips("data-ch-nicho", nichos, CH.nicho)}`}
+        ${seg ? `<b class="ch-rot">Seguidores</b>${chips("data-ch-num", nums.map((n) => [n, n]), nums.includes(CH.numero) ? CH.numero : "")}<label class="ch-campo"><span>Outro número</span><input id="chNumero" inputmode="numeric" autocomplete="off" maxlength="12" value="${nums.includes(CH.numero) ? "" : esc(CH.numero)}" placeholder="Ex.: 2.500"></label><label class="ch-campo"><span>Meta (aparece no final: "Rumo aos…")</span><input id="chMeta" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(dadosChamada(CH).cta2)}" placeholder="Ex.: 5.000"></label>` : `<b class="ch-rot">Nicho</b>${chips("data-ch-nicho", nichos, CH.nicho)}`}
         ${seg ? `<b class="ch-rot">Efeito</b>${chips("data-seg-efeito", SEG_EFEITOS, segOp(SEG_EFEITOS, CH.segEfeito)[0])}` : ""}
         <b class="ch-rot">Cor</b>${chips("data-ch-cor", Object.entries(CORES_CHAMADA).map(([k, v]) => [k, v.nome]), CH.cor)}
         <div class="cor-propria cor-propria--ch${corPropria(CH.cor) ? " on" : ""}"><span>Ou deslize a barrinha e faça na cor que quiser:</span>${barraCor("chBarra", CH.cor)}</div>
@@ -10476,7 +10487,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   });
   $("#wzCorpo").addEventListener("change", async (e) => {
     if (wz.canal !== "chamada" || e.target.id !== "segFotoArq") return; const arq = e.target.files && e.target.files[0]; if (!arq) return;
-    try { const F = await lerFotoCarta(arq), CH = ch(); CH.fotoSrc = F.src; CH.fotoIm = null; try { localStorage.setItem("miga_seg_foto", F.src); } catch (err) { /* foto grande: fica só nesta vez */ }
+    try { const F = await lerFotoCarta(arq), CH = ch(); CH.fotoSrc = F.src; CH.fotoIm = null; 
       fotoSegImg(CH); toast("Foto da Miga no vídeo"); mostrarPasso(); } catch (err) { toast("Não consegui abrir essa imagem"); }
   });
   $("#wzCorpo").addEventListener("input", (e) => { if (wz.canal === "chamada" && e.target.id === "chLegenda") ch().legenda = e.target.value;
