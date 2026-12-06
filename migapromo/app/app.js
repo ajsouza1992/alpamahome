@@ -6970,25 +6970,17 @@
       [["ac", "cp"], ["ac2", "cp2"]].forEach(([k]) => { const n = AC_REAL[E[k]]; if (!n) return; E[k] = n; E.vol[k] = VOL_AC[n] * (k === "ac2" ? 0.8 : 1); });
     }); }
   Object.entries(window.MIGA_MUSICAS_ALIAS || {}).forEach(([v, n]) => { if (MUSICAS[n]) { MUSICAS[v] = MUSICAS[n]; NOMES_MUSICA[v] = NOMES_MUSICA[n]; } });
-  /* ---------- Músicas do app: só as gravadas que vêm no app (gravadas.js e pasta musicas/) + as que você adiciona ----------
-     As batidas antigas montadas pelo app saíram da lista: quem ainda aponta para elas (modelos, vídeos guardados) toca a gravada mais parecida. */
+  /* ---------- Músicas: o app não traz nenhuma; só as que você adiciona (até 15, salvas no aparelho) ----------
+     Quem ainda aponta para uma música antiga (modelos, vídeos guardados) toca a sua primeira música; sem nenhuma, fica sem música. */
+  const LIMITE_MUSICAS = 15;
   const lerTrechos = () => { try { return JSON.parse(localStorage.getItem("miga_trechos") || "{}") || {}; } catch (e) { return {}; } };
-  const TRECHOS = lerTrechos();
-  const GRAV = (window.MIGA_GRAVADAS || []).map((m) => {
-    const k = "gr_" + m.id;
-    MUSICAS[k] = { minha: true, gravada: true, id: k, arq: "musicas/" + m.id + ".mp3", ini: TRECHOS[k] != null ? +TRECHOS[k] : +m.ini || 0, bpm: m.bpm || 120, k: "x...x...x...x...", s: "....x.......x...", credito: m.credito || "" };
-    NOMES_MUSICA[k] = [m.nome, m.desc]; GRUPO_MUS[k] = "app"; return k;
-  });
-  if (GRAV.length) {
-    const tem = (k) => MUSICAS[k] ? k : GRAV[0];
-    const parecida = (k, E) => { const t = k + " " + ((NOMES_MUSICA[k] || [])[0] || "");
-      if (/chill|lofi|roman|bachata|perreo|noite|gymno|brahms|piano|calm|suave|sereno|ninar|gruta|lullaby|dreams/i.test(t) || (E && E.bpm && E.bpm < 92)) return tem("gr_dreams");
-      if (/seguid|comemor|festa|party|conquista|vitoria|diva|rainha|poderosa|brilha|parabens|anonovo|natal|carnaval|aniver|celebra/i.test(t)) return tem("gr_oceancelebration");
-      if (/tropical|verao|summer|reggaeton|praia|axe|forro|pisadinha|sertanejo|samba|latin|cumbia|afro|dembow/i.test(t)) return tem("gr_waveofsummer");
-      return tem("gr_elevate"); };
-    "natal anonovo carnaval pascoa mulher maes namorados junina pais criancas halloween blackfriday motivacao confete decolou sorriso confiante energia aniversario partygirls piscina conquista vitoria corrida afropop desfile fashionweek lookdodia runway deepsunset sussurro electroswing disco lavanda quarto neon funkypop kpop futurebass tropical verao house afrohouse afrobeats funkphonk trap voar meianoite circuito dance".split(" ").forEach((id) => { const k = "gr_" + id; if (!MUSICAS[k]) { MUSICAS[k] = {}; NOMES_MUSICA[k] = [id]; } }); // as 50 da versão 487 (vídeos guardados com elas)
-    Object.keys(MUSICAS).forEach((k) => { if (/^meu_/.test(k) || GRAV.includes(k)) return; const n = parecida(k, MUSICAS[k]); MUSICAS[k] = MUSICAS[n]; NOMES_MUSICA[k] = NOMES_MUSICA[n]; });
-    LISTA_MUSICAS.length = 0; GRAV.forEach((k) => LISTA_MUSICAS.push(k));
+  const SILENCIO = { minha: true, id: "__nenhuma" };
+  "natal anonovo carnaval pascoa mulher maes namorados junina pais criancas halloween blackfriday motivacao confete decolou sorriso confiante energia aniversario partygirls piscina conquista vitoria corrida afropop desfile fashionweek lookdodia runway deepsunset sussurro electroswing disco lavanda quarto neon funkypop kpop futurebass tropical verao house afrohouse afrobeats funkphonk trap voar meianoite circuito dance oceancelebration elevate waveofsummer dreams".split(" ").forEach((id) => { MUSICAS["gr_" + id] = SILENCIO; }); // as das versões 487 e 488
+  const ANTIGAS = Object.keys(MUSICAS);
+  LISTA_MUSICAS.length = 0;
+  function remapearAntigas() {
+    const alvo = LISTA_MUSICAS.find((k) => /^meu_/.test(k));
+    ANTIGAS.forEach((k) => { MUSICAS[k] = alvo ? MUSICAS[alvo] : SILENCIO; NOMES_MUSICA[k] = alvo ? NOMES_MUSICA[alvo] : ["Sem música", "adicione uma em Trocar"]; });
   }
   /** Música gravada usada no último vídeo: o crédito do autor vai sozinho no fim da legenda (exigência da licença CC BY) */
   let creditoGravada = null;
@@ -7012,15 +7004,18 @@
     return k;
   }
   lerMinhasMeta().forEach(registrarMinha); // na hora: vídeos e Reels guardados com a sua música já acham ela
+  remapearAntigas();
   async function adicionarMinhaMusica(arq) {
     if (!arq) return null;
+    if (lerMinhasMeta().length >= LIMITE_MUSICAS) { toast(`Limite de ${LIMITE_MUSICAS} músicas: apague uma (botão Trecho) para colocar outra`); return null; }
     if (arq.size > 30e6) { toast("Música muito grande: escolha uma de até 30 MB"); return null; }
     const dados = await arq.arrayBuffer();
     try { const ac = new OfflineAudioContext(1, 1, 44100); await ac.decodeAudioData(dados.slice(0)); } catch (e) { toast("Não consegui abrir esse arquivo de música"); return null; }
     const m = { id: Date.now().toString(36), nome: arq.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 40) || "Minha música", ini: 0, em: Date.now() };
     try { await minhasMus.salvar({ ...m, dados }); } catch (e) { toast("Sem espaço para guardar a música neste aparelho"); return null; }
-    gravarMinhasMeta([...lerMinhasMeta(), m]); toast("Música guardada em Minhas músicas");
-    return registrarMinha(m);
+    gravarMinhasMeta([...lerMinhasMeta(), m]); toast(`Música salva no app (${lerMinhasMeta().length} de ${LIMITE_MUSICAS})`);
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* segue */ } // pede ao navegador para não apagar
+    const k = registrarMinha(m); remapearAntigas(); return k;
   }
   async function ajustarMinha(k, direto) {
     const E = MUSICAS[k]; if (!E || !E.minha || E.gravada) return;
@@ -7030,7 +7025,7 @@
     if (v === "apagar") {
       if (!(await confirmar({ titulo: "Apagar a música?", texto: NOMES_MUSICA[k][0], ok: "Apagar" }))) return;
       try { await minhasMus.apagar(E.id); } catch (e) { /* segue */ }
-      gravarMinhasMeta(meta.filter((x) => x.id !== E.id)); const i = LISTA_MUSICAS.indexOf(k); if (i >= 0) LISTA_MUSICAS.splice(i, 1);
+      gravarMinhasMeta(meta.filter((x) => x.id !== E.id)); const i = LISTA_MUSICAS.indexOf(k); if (i >= 0) LISTA_MUSICAS.splice(i, 1); remapearAntigas();
       document.querySelectorAll(`.mus-linha [data-ouvir="${k}"]`).forEach((b) => b.closest(".mus-linha").remove()); toast("Música apagada"); return;
     }
     const ini = +v.split(":")[1]; E.ini = ini; if (m) { m.ini = ini; gravarMinhasMeta(meta); registrarMinha(m); }
@@ -7040,7 +7035,7 @@
   }
   /** Em toda lista de músicas: "+ Música do meu celular" e o botão Ajustar nas suas músicas */
   function ganchoMinhas() {
-    const lista = document.querySelector("#folhaEstCorpo .lista-mod"); if (!lista || !lista.querySelector(".mus-linha [data-ouvir]") || lista.querySelector(".mus-add")) return;
+    const lista = document.querySelector("#folhaEstCorpo .lista-mod"); if (!lista || !/^Música/.test($("#folhaEstTitulo").textContent) || lista.querySelector(".mus-add")) return;
     const add = `<label class="mus-linha mus-add"><span class="mus-add-b"><b>+ Adicionar música</b><small>Do seu celular ou computador (MP3, M4A…). Fica salva no app.</small></span><input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden data-mus-add></label>`;
     const p1 = lista.querySelector(".mus-linha"); if (p1 && !p1.querySelector("[data-ouvir]")) p1.insertAdjacentHTML("afterend", add); else lista.insertAdjacentHTML("afterbegin", add);
     lista.querySelectorAll(".mus-linha").forEach(enfeitarMinha);
@@ -7103,12 +7098,10 @@
     const inp = e.target.closest && e.target.closest("[data-mus-add]"); if (!inp) return;
     const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
     const k = await adicionarMinhaMusica(f); if (!k) return;
-    const lista = inp.closest(".lista-mod"), modelo = lista && [...lista.querySelectorAll(".mus-linha")].find((x) => x.querySelector("[data-ouvir]"));
-    if (!modelo) return;
-    const k0 = modelo.querySelector("[data-ouvir]").dataset.ouvir, nova = modelo.cloneNode(true);
-    nova.classList.remove("on", "mus-minha"); nova.querySelectorAll("[data-mus-ajustar]").forEach((b) => b.remove());
-    [nova, ...nova.querySelectorAll("*")].forEach((el) => [...el.attributes].forEach((at) => { if (at.value === k0) el.setAttribute(at.name, k); else if (at.name === "aria-label" && at.value.includes(NOMES_MUSICA[k0][0])) el.setAttribute(at.name, at.value.replace(NOMES_MUSICA[k0][0], NOMES_MUSICA[k][0])); }));
-    const b = nova.querySelector("b"), s = nova.querySelector("small"); if (b) b.textContent = NOMES_MUSICA[k][0]; if (s) s.textContent = NOMES_MUSICA[k][1];
+    const lista = inp.closest(".lista-mod"); if (!lista) return;
+    const at = lista.dataset.at || "data-escolhe-mus"; // o botão de escolher de cada tela
+    const nova = document.createElement("div"); nova.className = "mus-linha";
+    nova.innerHTML = `<button type="button" ${at}="${k}"><b>${esc(NOMES_MUSICA[k][0])}</b><small>${esc(NOMES_MUSICA[k][1])}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(NOMES_MUSICA[k][0])}">${ICO_PLAY}</button>`;
     inp.closest(".mus-add").insertAdjacentElement("afterend", nova); enfeitarMinha(nova);
     const escolhe = nova.querySelector("button:not(.mus-play):not(.mus-ajustar)"); if (escolhe) escolhe.click(); // já escolhe a música nova
     setTimeout(() => escolherTrecho(k), 300); // e já abre para escolher o pedaço
@@ -9682,7 +9675,7 @@ Responda SOMENTE com o bloco abaixo, sem explicação:
       P.corte = q.dataset.peCorte === "auto" ? null : (P.corte != null ? P.corte : Math.min(d, P.corteAuto || d)); P.resultado = null; const y = scrollY; mostrarPasso(); scrollTo(0, y); return; } }
     { const q = t.closest("[data-pe-qual]"); if (q) { P.qualidade = q.dataset.peQual; lsPers.gravar("qualidade", P.qualidade); P.resultado = null; const y = scrollY; mostrarPasso(); scrollTo(0, y); return; } }
     { const ou = t.closest("[data-ouvir]"); if (ou) { tocarAmostra(ou.dataset.ouvir); return; } }
-    if (t.closest("#peTrocarMus")) { tocarAmostra(""); folhaEst("Música baixinha ao fundo", `<p class="nota">Toque no ▶ para ouvir antes de escolher. Ela entra bem baixinha, sem atrapalhar a fala.</p><div class="lista-mod"><div class="mus-linha${!P.musica ? " on" : ""}"><button type="button" data-pe-escolhe-mus=""><b>Sem música</b><small>só a voz do vídeo</small></button></div>${LISTA_MUSICAS.filter((k) => MUSICAS[k]).map((k) => [k, NOMES_MUSICA[k]]).map(([k, [n, d]]) => `<div class="mus-linha${P.musica === k ? " on" : ""}"><button type="button" data-pe-escolhe-mus="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(n)}">${ICO_PLAY}</button></div>`).join("")}</div>`); return; }
+    if (t.closest("#peTrocarMus")) { tocarAmostra(""); folhaEst("Música baixinha ao fundo", `<p class="nota">Toque no ▶ para ouvir antes de escolher. Ela entra bem baixinha, sem atrapalhar a fala.</p><div class="lista-mod" data-at="data-pe-escolhe-mus"><div class="mus-linha${!P.musica ? " on" : ""}"><button type="button" data-pe-escolhe-mus=""><b>Sem música</b><small>só a voz do vídeo</small></button></div>${LISTA_MUSICAS.filter((k) => MUSICAS[k]).map((k) => [k, NOMES_MUSICA[k]]).map(([k, [n, d]]) => `<div class="mus-linha${P.musica === k ? " on" : ""}"><button type="button" data-pe-escolhe-mus="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(n)}">${ICO_PLAY}</button></div>`).join("")}</div>`); return; }
     if (t.closest("#peBaixarV")) { baixarBlob(P.resultado.blob, P.resultado.nome); toast("Vídeo salvo"); return; }
     if (t.closest("#pePostarV")) { await copiarTexto($("#peLegenda").value); toast("Legenda copiada: cole no Instagram"); compartilharArqPers(new File([P.resultado.blob], P.resultado.nome, { type: P.resultado.blob.type })); return; }
     if (t.closest("#peBaixarI")) { const a = await imagemPersonagem(); if (a) { baixarBlob(a, a.name); toast("Imagem salva"); } return; }
@@ -9732,7 +9725,7 @@ Responda SOMENTE com o bloco abaixo, sem explicação:
   const partesDestaque = (s, cor, corD) => String(s || "").split("*").map((p, i) => [p, i % 2 ? corD : cor]).filter(([p]) => p);
   const ch = () => wz.ch;
   function abrirChamada(tipo) {
-    wz = { canal: "chamada", passo: tipo === "seg" ? "chEditar" : "chInicio", veioDaLista: true, ch: tipo === "seg" ? { tipo: "seg", numero: "500", nicho: "geral", cor: "rose", musica: MUSICAS.gr_oceancelebration ? "gr_oceancelebration" : "nv_seguidores", resultado: null, legenda: null, fotoSrc: fotoSegLer(), ...((() => { try { return JSON.parse(localStorage.getItem("miga_seg_op") || "{}"); } catch (e) { return {}; } })()) } : { nicho: "perfumes", modo: "video", cor: "preto", musica: "traparabe", resultado: null, legenda: null } };
+    wz = { canal: "chamada", passo: tipo === "seg" ? "chEditar" : "chInicio", veioDaLista: true, ch: tipo === "seg" ? { tipo: "seg", numero: "500", nicho: "geral", cor: "rose", musica: LISTA_MUSICAS[0] || "nv_seguidores", resultado: null, legenda: null, fotoSrc: fotoSegLer(), ...((() => { try { return JSON.parse(localStorage.getItem("miga_seg_op") || "{}"); } catch (e) { return {}; } })()) } : { nicho: "perfumes", modo: "video", cor: "preto", musica: "traparabe", resultado: null, legenda: null } };
     marcados.clear(); irPara("criar"); mostrarPasso();
   }
   const easeC = (t) => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
@@ -9802,7 +9795,7 @@ Regras:
 - Sem nenhum texto, letra, número ou logo na imagem.`;
   }
   function fotoSegLer() { try { return localStorage.getItem("miga_seg_foto") || ""; } catch (e) { return ""; } }
-  function fotoSegImg(CH) { if (!CH.fotoSrc) return null; if (!CH.fotoIm || CH.fotoIm.dataset.src !== CH.fotoSrc.slice(-40)) { const i = new Image(); i.dataset.src = CH.fotoSrc.slice(-40); i.src = CH.fotoSrc; CH.fotoIm = i; } return CH.fotoIm.complete && CH.fotoIm.naturalWidth ? CH.fotoIm : null; }
+  function fotoSegImg(CH) { if (!CH.fotoSrc) return null; if (!CH.fotoIm || CH.fotoIm.dataset.src !== CH.fotoSrc.slice(-40)) { const i = new Image(); i.dataset.src = CH.fotoSrc.slice(-40); i.onload = () => prepararRecorte(i); i.src = CH.fotoSrc; CH.fotoIm = i; } return CH.fotoIm.complete && CH.fotoIm.naturalWidth ? CH.fotoIm : null; }
   /** Versão bem desfocada da foto (reduz e amplia: funciona em todo navegador, até no iPhone) */
   function fotoDesfocada(im) {
     if (im.__bl) return im.__bl; const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
@@ -9811,8 +9804,39 @@ Regras:
     c = document.createElement("canvas"); c.width = Math.round(w / 4); c.height = Math.round(h / 4); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(d, 0, 0, c.width, c.height);
     return (im.__bl = c);
   }
-  /** A pessoa recortada do fundo liso da foto (o prompt pede fundo de uma cor só): o confete passa por trás dela.
-      Cresce a partir das bordas pegando o que é da cor do fundo e para nas beiradas do corpo. Sem fundo liso: null (o confete fica só na frente). */
+  /* Reconhecer a pessoa em qualquer foto (com fundo liso ou com festa, palco, sala…): MediaPipe Selfie Segmentation, roda no próprio aparelho.
+     Carrega uma vez só quando tem foto; se não carregar (sem internet), o app usa só o recorte do fundo liso. */
+  const MP_SEG = "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/";
+  let mpSeg = null, mpFila = Promise.resolve();
+  function carregarMpSeg() {
+    if (mpSeg) return mpSeg;
+    mpSeg = new Promise((ok, falha) => {
+      const sc = document.createElement("script"); sc.src = MP_SEG + "selfie_segmentation.js"; sc.crossOrigin = "anonymous";
+      sc.onload = () => { try { const m = new window.SelfieSegmentation({ locateFile: (f) => MP_SEG + f }); m.setOptions({ modelSelection: 0 }); ok(m); } catch (e) { falha(e); } };
+      sc.onerror = falha; document.head.appendChild(sc);
+    }).catch(() => { mpSeg = null; return null; });
+    return mpSeg;
+  }
+  /** Calcula (uma vez por foto) onde está a pessoa: guarda em im.__mp a chance de ser pessoa em cada ponto, no tamanho do recorte */
+  function prepararRecorte(im) {
+    if (im.__mpP) return im.__mpP;
+    const tempo = new Promise((ok) => setTimeout(ok, 20000));
+    im.__mpP = Promise.race([tempo, mpFila = mpFila.then(async () => {
+      const m = await carregarMpSeg(); if (!m || !im.naturalWidth) return;
+      const s = Math.min(1, 720 / im.naturalWidth), W = Math.round(im.naturalWidth * s), H = Math.round(im.naturalHeight * s);
+      const res = await new Promise((ok) => { m.onResults(ok); m.send({ image: im }).catch(() => ok(null)); });
+      if (!res || !res.segmentationMask) return;
+      const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(res.segmentationMask, 0, 0, W, H);
+      const d = x.getImageData(0, 0, W, H).data, mp = new Uint8Array(W * H); let pessoa = 0;
+      for (let i = 0; i < W * H; i++) { mp[i] = Math.max(d[i * 4], d[i * 4 + 3] < 255 ? d[i * 4 + 3] : 0); if (mp[i] > 128) pessoa++; }
+      if (pessoa < W * H * 0.03) return; // não achou ninguém
+      im.__mp = mp; im.__rc = undefined; // refaz o recorte com a pessoa achada
+    }).catch(() => {})]);
+    return im.__mpP;
+  }
+  /** A pessoa recortada da foto: o confete passa por trás dela.
+      Junta duas pistas: o fundo liso (cresce das bordas pegando a cor do fundo, beirada bem fina) e a pessoa achada pelo MediaPipe (qualquer fundo).
+      Com as duas: fica o que é pessoa e não é fundo. Sem nenhuma: null (o confete fica só na frente). */
   function fotoRecorte(im) {
     if (im.__rc !== undefined) return im.__rc; im.__rc = null;
     try {
@@ -9827,8 +9851,12 @@ Regras:
       const pega = (i, de) => { if (!fundo[i] && dist(i) < 40 && (de < 0 || viz(i, de) < 6)) { fundo[i] = 1; fila[z++] = i; } };
       for (let xx = 0; xx < W; xx++) pega(xx, -1); for (let y = 0; y < H * 0.75; y++) { pega(y * W, -1); pega(y * W + W - 1, -1); }
       while (a < z) { const i = fila[a++], xx = i % W, y = (i / W) | 0; if (xx > 0) pega(i - 1, i); if (xx < W - 1) pega(i + 1, i); if (y > 0) pega(i - W, i); if (y < H - 1) pega(i + W, i); }
-      if (z < W * H * 0.2) return null; // fundo cheio de coisas: não dá pra recortar
-      for (let i = 0; i < W * H; i++) if (fundo[i]) d[i * 4 + 3] = 0;
+      const liso = z >= W * H * 0.2, mp = im.__mp && im.__mp.length === W * H ? im.__mp : null;
+      if (!liso && !mp) return null; // fundo cheio de coisas e a pessoa ainda não foi achada
+      for (let i = 0; i < W * H; i++) {
+        if (liso && fundo[i] && !(mp && mp[i] > 170)) { d[i * 4 + 3] = 0; continue; } // onde o MediaPipe tem certeza que é gente (vestido da cor do fundo), fica
+        if (mp) d[i * 4 + 3] = liso ? (mp[i] > 25 ? 255 : 0) : Math.max(0, Math.min(255, (mp[i] - 70) * 2.2)); // com fundo liso o MediaPipe só tira o que não é gente (enfeites); sem fundo liso ele faz a beirada
+      }
       x.putImageData(img, 0, 0); im.__rc = c;
     } catch (e) { /* imagem que não deixa ler os pontos */ }
     return im.__rc;
@@ -10379,6 +10407,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     if (CH.tocando) { CH.tocando.parar(); return; }
     let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); if (gravar) ac._gravando = true; ac.resume(); } catch (e) { ac = null; }
     await carregarMarca();
+    { const fs = CH.tipo === "seg" && fotoSegImg(CH); if (fs) await prepararRecorte(fs); } // a pessoa já achada antes de gravar
     const W = gravar ? 1080 : 540, tela = gravar ? document.createElement("canvas") : $("#chQuadro"); if (!tela) return;
     if (gravar) { tela.width = 1080; tela.height = 1920; }
     const ctx = tela.getContext("2d"), previa = $("#chQuadro") && $("#chQuadro").getContext("2d");
@@ -10426,7 +10455,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     if (t.closest("#segFotoTirar")) { CH.fotoSrc = ""; CH.fotoIm = null; try { localStorage.removeItem("miga_seg_foto"); } catch (err) { /* ok */ } mostrarPasso(); return; }
     const co = t.closest("[data-ch-cor]"); if (co) { CH.cor = co.dataset.chCor; mostrarPasso(); return; }
     const ouv = t.closest("[data-ouvir]"); if (ouv) { tocarAmostra(ouv.dataset.ouvir); return; }
-    if (t.closest("#chTrocarMus") || t.closest('[data-est="chMusica"]')) { tocarAmostra(""); folhaEst("Música", `<p class="nota">Toque no ▶ para ouvir antes de escolher.</p><div class="lista-mod">${LISTA_MUSICAS.filter((k) => MUSICAS[k]).map((k) => [k, NOMES_MUSICA[k]]).map(([k, [n, d]]) => `<div class="mus-linha${(ALIAS_MUS[CH.musica] || CH.musica) === k ? " on" : ""}"><button type="button" data-ch-escolhe-mus="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(n)}">${ICO_PLAY}</button></div>`).join("")}</div>`); return; }
+    if (t.closest("#chTrocarMus") || t.closest('[data-est="chMusica"]')) { tocarAmostra(""); folhaEst("Música", `<p class="nota">Toque no ▶ para ouvir antes de escolher.</p><div class="lista-mod" data-at="data-ch-escolhe-mus">${LISTA_MUSICAS.filter((k) => MUSICAS[k]).map((k) => [k, NOMES_MUSICA[k]]).map(([k, [n, d]]) => `<div class="mus-linha${(ALIAS_MUS[CH.musica] || CH.musica) === k ? " on" : ""}"><button type="button" data-ch-escolhe-mus="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(n)}">${ICO_PLAY}</button></div>`).join("")}</div>`); return; }
     const mu = t.closest("[data-ch-mus]"); if (mu) {
       let v = mu.dataset.chMus; if (v === "mais") { v = await escolherOpcao("Música", LISTA_MUSICAS.filter((k) => MUSICAS[k]).map((k) => [k, NOMES_MUSICA[k][0]]), CH.musica); if (v === null) return; }
       CH.musica = v; mostrarPasso(); return; }
@@ -10548,7 +10577,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   function folhaMusica() {
     const atual = wz.canal === "video" ? vd().batida || "house" : musicaDe(rr());
     const semMus = wz.canal === "video" && vd().musica === false;
-    folhaEst("Música", `<div class="lista-mod">${wz.canal === "video" ? `<div class="mus-linha${semMus ? " on" : ""}"><button type="button" data-escolhe-mus=""><b>Sem música</b><small>Só o som do seu vídeo</small></button></div>` : ""}${LISTA_MUSICAS.map((k) => [k, NOMES_MUSICA[k]]).map(([k, [n, d]]) => `<div class="mus-linha${!semMus && (ALIAS_MUS[atual] || atual) === k ? " on" : ""}"><button type="button" data-escolhe-mus="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(n)}">${ICO_PLAY}</button></div>`).join("")}</div>`);
+    folhaEst("Música", `<div class="lista-mod" data-at="data-escolhe-mus">${wz.canal === "video" ? `<div class="mus-linha${semMus ? " on" : ""}"><button type="button" data-escolhe-mus=""><b>Sem música</b><small>Só o som do seu vídeo</small></button></div>` : ""}${LISTA_MUSICAS.map((k) => [k, NOMES_MUSICA[k]]).map(([k, [n, d]]) => `<div class="mus-linha${!semMus && (ALIAS_MUS[atual] || atual) === k ? " on" : ""}"><button type="button" data-escolhe-mus="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(n)}">${ICO_PLAY}</button></div>`).join("")}</div>`);
   }
   function folhaProdutos() {
     const R = rr(), sel = itensReels(), resto = fila().filter((x) => !x.carregando && !R.itens.includes(x.id));
@@ -11472,7 +11501,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     const fm = t.closest("[data-cv-fmt]"); if (fm) { C.formato = fm.dataset.cvFmt; C.res = null; guardarPrefCv(); re(); return; }
     const en = t.closest("[data-cv-enc]"); if (en) { C.encaixe = en.dataset.cvEnc; C.res = null; guardarPrefCv(); document.querySelectorAll("[data-cv-enc]").forEach((b) => b.classList.toggle("on", b === en)); pintarPrevCv(); return; }
     if (t.closest("#cvMusica")) { tocarAmostra("");
-      folhaEst("Música", `<p class="nota">Toque no ▶ para ouvir antes de escolher.</p><div class="lista-mod"><div class="mus-linha${!C.musica ? " on" : ""}"><button type="button" data-cv-mus=""><b>Sem música</b><small>coloco a música no Instagram</small></button></div>${LISTA_MUSICAS.filter((k) => MUSICAS[k]).map((k) => [k, NOMES_MUSICA[k]]).map(([k, [n, d]]) => `<div class="mus-linha${C.musica === k ? " on" : ""}"><button type="button" data-cv-mus="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(n)}">${ICO_PLAY}</button></div>`).join("")}</div>`); return; }
+      folhaEst("Música", `<p class="nota">Toque no ▶ para ouvir antes de escolher.</p><div class="lista-mod" data-at="data-cv-mus"><div class="mus-linha${!C.musica ? " on" : ""}"><button type="button" data-cv-mus=""><b>Sem música</b><small>coloco a música no Instagram</small></button></div>${LISTA_MUSICAS.filter((k) => MUSICAS[k]).map((k) => [k, NOMES_MUSICA[k]]).map(([k, [n, d]]) => `<div class="mus-linha${C.musica === k ? " on" : ""}"><button type="button" data-cv-mus="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(n)}">${ICO_PLAY}</button></div>`).join("")}</div>`); return; }
     if (t.closest("#cvPreparar")) { prepararCv(t.closest("#cvPreparar")); return; }
     const arqs = () => (C.res || []).map((r) => r.arq);
     if (t.closest("#cvSalvar")) { arqs().forEach((f, i) => setTimeout(() => baixarBlob(f, f.name), i * 500)); toast("Salvando: no Instagram, escolha os arquivos na ordem"); return; }
