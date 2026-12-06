@@ -333,3 +333,7 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 
 ## v502
 - Resposta da IA do carrossel pode trazer "alt" (texto alternativo) por tela; o pedido já pede.
+
+## v503
+- Arrastar/zoom da foto congela o texto como estava (tela.autoFixo); barrinhas guardam a largura da quebra (tp.w).
+- Botão "Redefinir esta tela" (data-ka2-redef, redefinirTelaKa): foto e texto voltam para o automático.

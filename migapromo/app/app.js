@@ -8150,9 +8150,12 @@
   /** Arrumação automática da tela com foto: o texto ganha o espaço livre (em cima ou do lado esquerdo) e a foto se afasta sozinha quando precisa */
   const autoKa = new WeakMap();
   /** Quando ela mexe na foto, a foto sai do automático começando de onde estava (o texto continua se arrumando sozinho) */
-  function soltarFotoAuto(t) { const F = t && t.foto; if (!F || F.mexeu) return; const au = autoKa.get(t); if (au && au.F !== F) { F.x = au.F.x || 0; F.y = au.F.y || 0; F.z = au.F.z || 1; } F.mexeu = true; }
+  function soltarFotoAuto(t) { const F = t && t.foto; if (!F || F.mexeu) return; const au = autoKa.get(t); if (au) { if (au.F !== F) { F.x = au.F.x || 0; F.y = au.F.y || 0; F.z = au.F.z || 1; } if (!t.tpMexeu) t.autoFixo = { wt: au.wt, sc: au.sc, dx: au.dx, dy: au.dy }; } F.mexeu = true; }
+  /** Botão Redefinir: foto e texto voltam para o lugar automático (os textos escritos continuam) */
+  function redefinirTelaKa(t) { if (!t) return; if (t.foto) { delete t.foto.x; delete t.foto.y; delete t.foto.z; delete t.foto.mexeu; t.foto.auto = true; } delete t.tp; delete t.tpMexeu; delete t.autoFixo; }
   function layoutAutoKa(x, tela) {
     if (tela.tpMexeu || (tela.tp && !tela.lugar)) return null;
+    if (tela.autoFixo) { const r0 = { ...tela.autoFixo, F: tela.foto }; autoKa.set(tela, r0); return r0; } // a foto foi mexida: o texto fica como estava
     const F = tela.foto, fotoLivre = !F.mexeu && !F.x && !F.y && (F.z || 1) === 1, A = fotoLivre ? areaFotoKa(imgCarta(F.src)) : null;
     const medir = (wt) => { x.font = "900 96px Poppins"; const lt = quebrarCarta(x, tela.titulo, wt); let larg = Math.max(0, ...lt.map((l) => x.measureText(l.replace(/\*/g, "")).width));
       x.font = "600 44px Poppins"; const lp = tela.texto ? quebrarCarta(x, tela.texto, wt) : []; larg = Math.max(larg, ...lp.map((l) => x.measureText(l.replace(/\*/g, "")).width));
@@ -8184,8 +8187,8 @@
     x.fillStyle = fundo; x.fillRect(0, 0, 1080, 1080);
     const im = quadroKa && quadroKa.F === F ? quadroKa.fr : imgCarta(F.src), AU = layoutAutoKa(x, tela);
     if (im) fotoNaCarta(x, im, AU ? AU.F : F, Math.min(1, S / 1080 * 1.25));
-    x.font = "900 96px Poppins"; const lt = quebrarCarta(x, tela.titulo, AU ? AU.wt : 940);
-    x.font = "600 44px Poppins"; const lp = tela.texto ? quebrarCarta(x, tela.texto, AU ? AU.wt : 900) : [];
+    const wTp = (tela.tp && tela.tp.w) || 0; x.font = "900 96px Poppins"; const lt = quebrarCarta(x, tela.titulo, AU ? AU.wt : wTp || 940);
+    x.font = "600 44px Poppins"; const lp = tela.texto ? quebrarCarta(x, tela.texto, AU ? AU.wt : wTp || 900) : [];
     const hT = lt.length * 100, hP = lp.length ? 22 + lp.length * 56 : 0, hB = tela.botao ? 30 + 100 : 0;
     // posição e tamanho do texto: automático (abre espaço sozinho) ou pelas barrinhas (para os lados, para baixo e tamanho)
     const TP = tela.tp || {}, sc = AU ? AU.sc : Math.max(0.6, Math.min(1.4, TP.s || 1)), altB = (hT + hP + hB) * sc, dx = AU ? AU.dx : (TP.x || 0) * 320, dy = AU ? AU.dy : Math.max(0, Math.min(1080 - 80 - altB, (TP.y || 0) * 1000));
@@ -8465,6 +8468,7 @@ Regras:
       <label class="ka2-zoom"><span>Para baixo</span><input type="range" min="0" max="100" step="1" value="${Math.round(((t.tp || {}).y || 0) * 100)}" data-ka2-tp="${i}:y"></label>
       <label class="ka2-zoom"><span>Tamanho do texto</span><input type="range" min="60" max="140" step="1" value="${Math.round(((t.tp || {}).s || 1) * 100)}" data-ka2-tp="${i}:s"></label>
       <div class="ka2-fundos"><span>Fundo (o primeiro é a cor da foto)</span><div class="rp-cores ka2-cores"><button type="button" data-ka2-fauto="${i}" class="ka2-fauto${auto ? " on" : ""}" style="background:${esc(F.fundo || "#fff")}" aria-label="Cor da foto" title="Cor da foto">${ICO_FOTO_KA}</button>${Object.entries(CORES_CARTA).map(([k, v]) => `<button type="button" data-ka2-tcor="${i}:${k}" class="${!auto && t.cor === k ? "on" : ""}" style="background:${v.fundo}" aria-label="${v.nome}" title="${v.nome}"></button>`).join("")}</div></div>
+      <button type="button" class="btn btn--branco rp-adesivo btn-ic ka2-redef" data-ka2-redef="${i}"><svg class="ic-mono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Redefinir esta tela</button>
       <div class="rp-duas"><label class="btn btn--branco rp-adesivo">Trocar${F.vid ? " vídeo" : " foto"}<input type="file" accept="image/*,video/*" data-ka2-foto="${i}" hidden></label><button type="button" class="btn btn--branco rp-adesivo" data-ka2-semfoto="${i}">Tirar a foto</button></div></div>`;
   }
   function telaCartasNova(c) {
@@ -8569,6 +8573,7 @@ Regras:
     if (t.closest("#ka2Zero")) { K.telas = K.padrao.map((x, i) => ({ ...x, cor: corTelaCarta(K, i) })); K.resp = null; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; }
     const ca = t.closest("[data-ka2-copalt]"); if (ca) { const i = +ca.dataset.ka2Copalt; if (await copiarTexto(T[i].alt || altCarta(T[i], i, T.length))) toast(`Texto alternativo da tela ${i + 1} copiado`); return; }
     const fa = t.closest("[data-ka2-fauto]"); if (fa) { const i = +fa.dataset.ka2Fauto; if (T[i].foto) T[i].foto.auto = true; fa.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === fa)); guardarCartas(); redesenharTelaKa(i); return; }
+    const rd = t.closest("[data-ka2-redef]"); if (rd) { redefinirTelaKa(T[+rd.dataset.ka2Redef]); re(); toast("Tela redefinida: foto e texto voltaram para o lugar"); return; }
     const sf = t.closest("[data-ka2-semfoto]"); if (sf) { delete T[+sf.dataset.ka2Semfoto].foto; re(); return; }
     const fg = t.closest("[data-ka2-fig]"); if (fg) { folhaFig(+fg.dataset.ka2Fig); return; }
     const em = t.closest("[data-ka2-emo]"); if (em) { const i = +em.dataset.ka2Emo; K.campoI = i; folhaEst("Emojis", `<p class="nota">Entram no campo que você tocou por último (${K.campo === "texto" ? "texto" : K.campo === "botao" ? "botão" : "título"} da tela ${i + 1}).</p><div class="ka-emojis">${EMOJIS_CARTA.map((x) => `<button type="button" data-ka2-emoji="${x}">${x}</button>`).join("")}</div>`); return; }
@@ -8609,7 +8614,7 @@ Regras:
     guardarCartas(); const y = scrollY; mostrarPasso(); scrollTo(0, y); toast(video ? "Vídeo colocado: arraste para posicionar. No post esta tela vira vídeo" : "Foto colocada: arraste para posicionar");
   });
   $("#wzCorpo").addEventListener("input", (e) => {
-    if (wz.canal === "cartas" && e.target.dataset && e.target.dataset.ka2Tp) { const [i0, eixo] = e.target.dataset.ka2Tp.split(":"), T2 = car().telas[+i0]; if (!T2) return; if (!T2.tpMexeu) { const au = autoKa.get(T2); T2.tp = au ? { x: au.dx / 320, y: Math.max(0, au.dy / 1000), s: au.sc } : (T2.tp || {}); T2.tpMexeu = true; } T2.tp = T2.tp || {}; T2.tp[eixo] = +e.target.value / 100; redesenharTelaKa(+i0); clearTimeout(car()._tg); car()._tg = setTimeout(guardarCartas, 400); return; }
+    if (wz.canal === "cartas" && e.target.dataset && e.target.dataset.ka2Tp) { const [i0, eixo] = e.target.dataset.ka2Tp.split(":"), T2 = car().telas[+i0]; if (!T2) return; if (!T2.tpMexeu) { const au = autoKa.get(T2); T2.tp = au ? { x: au.dx / 320, y: Math.max(0, au.dy / 1000), s: au.sc, w: au.wt } : (T2.tp || {}); T2.tpMexeu = true; } T2.tp = T2.tp || {}; T2.tp[eixo] = +e.target.value / 100; redesenharTelaKa(+i0); clearTimeout(car()._tg); car()._tg = setTimeout(guardarCartas, 400); return; }
     if (wz.canal !== "cartas" || !e.target.dataset || e.target.dataset.ka2Zoom == null) return;
     const K = car(), i = +e.target.dataset.ka2Zoom; if (!K.telas[i] || !K.telas[i].foto) return; soltarFotoAuto(K.telas[i]); K.telas[i].foto.z = +e.target.value / 100; redesenharTelaKa(i); clearTimeout(K._tg); K._tg = setTimeout(guardarCartas, 400);
   });

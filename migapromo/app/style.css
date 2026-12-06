@@ -3167,3 +3167,4 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 .ka2 > section .ka2-verp { margin: -2px 0 2px; }
 .ka2-ptexto { white-space: normal; text-align: left; font-size: 13.5px; line-height: 1.45; background: var(--campo); border-radius: 14px; padding: 12px; margin: 0 0 10px; }
 .ka2-nota { margin: 0; }
+.ka2-redef { display: flex !important; flex-direction: row !important; align-items: center; justify-content: center; gap: 8px; width: 100%; }
