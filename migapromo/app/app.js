@@ -8468,7 +8468,7 @@ Regras:
       <label class="ka2-zoom"><span>Para baixo</span><input type="range" min="0" max="100" step="1" value="${Math.round(((t.tp || {}).y || 0) * 100)}" data-ka2-tp="${i}:y"></label>
       <label class="ka2-zoom"><span>Tamanho do texto</span><input type="range" min="60" max="140" step="1" value="${Math.round(((t.tp || {}).s || 1) * 100)}" data-ka2-tp="${i}:s"></label>
       <div class="ka2-fundos"><span>Fundo (o primeiro é a cor da foto)</span><div class="rp-cores ka2-cores"><button type="button" data-ka2-fauto="${i}" class="ka2-fauto${auto ? " on" : ""}" style="background:${esc(F.fundo || "#fff")}" aria-label="Cor da foto" title="Cor da foto">${ICO_FOTO_KA}</button>${Object.entries(CORES_CARTA).map(([k, v]) => `<button type="button" data-ka2-tcor="${i}:${k}" class="${!auto && t.cor === k ? "on" : ""}" style="background:${v.fundo}" aria-label="${v.nome}" title="${v.nome}"></button>`).join("")}</div></div>
-      <button type="button" class="btn btn--branco rp-adesivo btn-ic ka2-redef" data-ka2-redef="${i}"><svg class="ic-mono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Redefinir esta tela</button>
+      <button type="button" class="btn btn--branco rp-adesivo ka2-redef" data-ka2-redef="${i}">Redefinir</button>
       <div class="rp-duas"><label class="btn btn--branco rp-adesivo">Trocar${F.vid ? " vídeo" : " foto"}<input type="file" accept="image/*,video/*" data-ka2-foto="${i}" hidden></label><button type="button" class="btn btn--branco rp-adesivo" data-ka2-semfoto="${i}">Tirar a foto</button></div></div>`;
   }
   function telaCartasNova(c) {
