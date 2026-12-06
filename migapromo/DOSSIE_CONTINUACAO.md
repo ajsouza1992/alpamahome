@@ -347,3 +347,6 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 
 ## v506
 - Tela com foto: "Mover: Foto | Texto" (K.mover, padrão texto). Com Texto, arrastar na prévia move o texto (tp.x/tp.y, começa do automático). Saíram as barrinhas "Para os lados/Para baixo"; ficam Tamanho do texto e Tamanho da foto.
+
+## v507
+- Botões brancos com ícone (ex.: Salvar em Projetos) em linha e com contorno, também no modo escuro automático do celular.

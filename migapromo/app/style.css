@@ -3171,3 +3171,6 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 .ka2-mover { display: flex; align-items: center; gap: 12px; }
 .ka2-mover > span { font-size: 13px; font-weight: 700; color: var(--preto, #1d1d1f); }
 .ka2-mover .pe-seg { flex: 1; }
+/* v507: botões brancos com ícone ficam em linha e com contorno (também no modo escuro do celular) */
+.btn.rp-adesivo.btn-ic { display: flex !important; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
+.btn.rp-adesivo.btn--branco { border: 2px solid var(--linha, #e9e4d8) !important; }
