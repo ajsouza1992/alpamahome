@@ -8131,7 +8131,7 @@
   function cartaComFoto(x, S, tela) {
     const F = tela.foto, fundo = F.auto !== false ? (F.fundo || "#ffffff") : (CORES_CARTA[tela.cor] || CORES_CARTA.branco).fundo;
     x.fillStyle = fundo; x.fillRect(0, 0, 1080, 1080);
-    const im = imgCarta(F.src); if (im) fotoNaCarta(x, im, F, Math.min(1, S / 1080 * 1.25));
+    const im = quadroKa && quadroKa.F === F ? quadroKa.fr : imgCarta(F.src); if (im) fotoNaCarta(x, im, F, Math.min(1, S / 1080 * 1.25));
     x.font = "900 96px Poppins"; const lt = quebrarCarta(x, tela.titulo, 940);
     x.font = "600 44px Poppins"; const lp = tela.texto ? quebrarCarta(x, tela.texto, 900) : [];
     const hT = lt.length * 100, hP = lp.length ? 22 + lp.length * 56 : 0, hB = tela.botao ? 30 + 100 : 0;
@@ -8173,7 +8173,7 @@
   }
   function desenharCarta(ctx, S, tela, idx, total) {
     const C = CORES_CARTA[tela.cor] || CORES_CARTA.branco, x = ctx; x.save(); x.scale(S / 1080, S / 1080);
-    if (tela.foto && tela.foto.src) { cartaComFoto(x, S, tela); x.restore(); return; }
+    if (tela.foto && tela.foto.src) { cartaComFoto(x, S, tela); if (tela.foto.vid && S < 1080) seloVideoKa(x, tela.foto); x.restore(); return; }
     if (C.grad) { const g = x.createRadialGradient(540, 378, 0, 540, 378, 800); g.addColorStop(0, "#fff8e4"); g.addColorStop(0.55, "#fff3c4"); g.addColorStop(1, "#ffeaa6"); x.fillStyle = g; } else x.fillStyle = C.fundo;
     x.fillRect(0, 0, 1080, 1080);
     x.fillStyle = C.b1; x.beginPath(); x.arc(60, 60, 200, 0, 7); x.fill(); // mesmos cantos das artes do app
@@ -8294,11 +8294,79 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   const corTelaCarta = (K, i) => (K.corBase && K.corBase !== "alterna" ? K.corBase : ["branco", "rosa", "creme", "preto"][i % 4]);
   const BOLA_ALTERNA = "conic-gradient(#fff 0 25%, #e8336d 0 50%, #fff3c4 0 75%, #1d1d1f 0)";
   const ICO_FOTO_KA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 8"/></svg>';
+  /* ===== Vídeo numa tela do carrossel: a tela vira um vídeo (com o texto por cima) no post ===== */
+  let quadroKa = null; // { F, fr }: o quadro do vídeo que está sendo gravado
+  const videosKa = new Map(); // id → { blob, url }
+  const videoKaDB = (() => {
+    let dbP = null;
+    const abrir = () => dbP || (dbP = new Promise((ok, no) => { const r = indexedDB.open("miga-carrossel-videos", 1); r.onupgradeneeded = () => r.result.createObjectStore("v", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+    const tx = async (modo, fn) => { const db = await abrir(); return new Promise((ok, no) => { const t = db.transaction("v", modo), r = fn(t.objectStore("v")); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };
+    return { pegar: (id) => tx("readonly", (s) => s.get(id)), salvar: (v) => tx("readwrite", (s) => s.put(v)) };
+  })();
+  async function blobVideoKa(id) {
+    if (videosKa.has(id)) return videosKa.get(id);
+    const v = await videoKaDB.pegar(id).catch(() => null); if (!v || !v.blob) return null;
+    const x = { blob: v.blob, url: URL.createObjectURL(v.blob) }; videosKa.set(id, x); return x;
+  }
+  /** Lê o vídeo: guarda no aparelho, pega um quadro para a prévia e a cor da borda para o fundo */
+  async function lerVideoCarta(arq) {
+    if (arq.size > 300e6) throw new Error("grande");
+    const id = "v" + Date.now().toString(36), url = URL.createObjectURL(arq);
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    await new Promise((ok, no) => { v.addEventListener("loadeddata", ok, { once: true }); v.addEventListener("error", no, { once: true }); setTimeout(ok, 8000); });
+    if (!v.videoWidth) throw new Error("sem imagem");
+    await new Promise((ok) => { v.addEventListener("seeked", ok, { once: true }); v.currentTime = Math.min(0.5, (v.duration || 1) / 3); setTimeout(ok, 3000); });
+    const k = Math.min(1, 1350 / Math.max(v.videoWidth, v.videoHeight)), cv = document.createElement("canvas"); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k); cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
+    videosKa.set(id, { blob: arq, url }); videoKaDB.salvar({ id, blob: arq }).catch(() => toast("Sem espaço para guardar o vídeo: ele fica só até fechar o app"));
+    return { src: cv.toDataURL("image/jpeg", 0.82), z: 1, x: 0, y: 0, auto: true, fundo: corBordaFoto(cv), vid: id, dur: isFinite(v.duration) ? Math.round(v.duration) : 0 };
+  }
+  /** Na prévia: marquinha de vídeo no canto */
+  function seloVideoKa(x, F) {
+    x.save(); x.fillStyle = "rgba(29,29,31,.78)"; retArredondado(x, 40, 40, F.dur ? 250 : 150, 84, 42); x.fill();
+    x.fillStyle = "#fff"; x.beginPath(); x.moveTo(78, 60); x.lineTo(78, 104); x.lineTo(114, 82); x.closePath(); x.fill();
+    x.font = "800 40px Poppins"; x.textAlign = "left"; x.textBaseline = "middle"; x.fillText(F.dur ? `Vídeo ${Math.min(60, F.dur)} s` : "Vídeo", 128, 84); x.restore();
+  }
+  const gravadosKa = new Map(); // assinatura → arquivo já gravado (não grava de novo à toa)
+  /** Grava a tela com o vídeo atrás e o texto por cima (até 60 s, com o som do vídeo) */
+  async function gravarTelaVideoKa(tela, i, total, aviso) {
+    const F = tela.foto, sig = JSON.stringify([tela.titulo, tela.texto, tela.botao, tela.cor, tela.tp, F.vid, F.z, F.x, F.y, F.auto, F.fundo, i === 0, i === total - 1]);
+    const nome = (i === 0 ? "00-capa" : String(i).padStart(2, "0"));
+    if (gravadosKa.has(sig)) return gravadosKa.get(sig);
+    const tipo = formatoGravacao(); if (!tipo || !HTMLCanvasElement.prototype.captureStream) throw new Error("sem gravador");
+    const V = await blobVideoKa(F.vid); if (!V) throw new Error("vídeo sumiu");
+    const v = document.createElement("video"); v.src = V.url; v.playsInline = true; v.preload = "auto";
+    await new Promise((ok) => { v.addEventListener("loadeddata", ok, { once: true }); setTimeout(ok, 6000); });
+    const dur = Math.min(60, v.duration && isFinite(v.duration) ? v.duration : 10);
+    const tela2 = document.createElement("canvas"); tela2.width = 1080; tela2.height = 1080; const ctx = tela2.getContext("2d", { willReadFrequently: true });
+    const fr = document.createElement("canvas"), kf = Math.min(1, 1350 / Math.max(v.videoWidth || 1080, v.videoHeight || 1080)); fr.width = Math.round((v.videoWidth || 1080) * kf); fr.height = Math.round((v.videoHeight || 1080) * kf); fr.naturalWidth = fr.width; fr.naturalHeight = fr.height;
+    const quadro = () => { fr.getContext("2d").drawImage(v, 0, 0, fr.width, fr.height); quadroKa = { F, fr }; try { desenharCarta(ctx, 1080, tela, i, total); } finally { quadroKa = null; } };
+    const fluxo = tela2.captureStream(30); let ac = null;
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac._gravando = true; await ac.resume(); const dest = ac.createMediaStreamDestination(); ac.createMediaElementSource(v).connect(dest); dest.stream.getAudioTracks().forEach((t) => fluxo.addTrack(t)); } catch (e) { ac = null; }
+    const rec = new MediaRecorder(fluxo, { mimeType: tipo, videoBitsPerSecond: 8e6 }), partes = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) partes.push(e.data); };
+    const fim = new Promise((ok) => { rec.onstop = ok; });
+    v.currentTime = 0; quadro(); rec.start(); manterTelaAcesa(true);
+    try { await v.play(); } catch (e) { v.muted = true; await v.play().catch(() => {}); }
+    await new Promise((ok) => { const passo = () => { if (v.ended || v.currentTime >= dur - 0.03) { ok(); return; } quadro(); if (aviso) aviso(`Gravando a tela ${i + 1}… ${Math.min(100, Math.round((v.currentTime / dur) * 100))}%`); requestAnimationFrame(passo); }; passo(); });
+    v.pause(); quadro(); await new Promise((ok) => setTimeout(ok, 200));
+    rec.requestData(); rec.stop(); await fim; manterTelaAcesa(false); if (ac) ac.close().catch(() => {});
+    const mp4 = tipo.startsWith("video/mp4"); let blob = await comDuracao(new Blob(partes, { type: mp4 ? "video/mp4" : "video/webm" }), dur);
+    blob = await somCompativel(blob, tipo, aviso);
+    const ext = blob.type.includes("mp4") ? "mp4" : "webm", arq = new File([blob], `${nome}.${ext}`, { type: blob.type });
+    gravadosKa.set(sig, arq); return arq;
+  }
+  /** Todos os arquivos do carrossel, na ordem: imagem (JPG) ou vídeo, conforme a tela */
+  async function arquivosCarrossel(T, aviso) {
+    const arqs = [];
+    for (let i = 0; i < T.length; i++) {
+      if (T[i].foto && T[i].foto.vid) { arqs.push(await gravarTelaVideoKa(T[i], i, T.length, aviso)); continue; }
+      const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1080; desenharCarta(cv.getContext("2d"), 1080, T[i], i, T.length); arqs.push(await telaParaJpeg(cv, i === 0 ? "00-capa.jpg" : `${String(i).padStart(2, "0")}.jpg`));
+    }
+    return arqs;
+  }
   /** Capa e final: pôr a foto (ex.: ensaio da Miga), posicionar, tamanho e cor do fundo */
   function blocoFotoCarta(t, i, n) {
-    if (!t.foto && i !== 0 && i !== n - 1) return "";
-    const onde = i === 0 ? "na capa" : "no final";
-    if (!t.foto) return `<label class="ka2-pofoto">${ICO_FOTO_KA}<span><b>Pôr uma foto ${onde}</b><small>Ex.: uma foto do ensaio da Miga. O fundo pega a cor da foto.</small></span><input type="file" accept="image/*" data-ka2-foto="${i}" hidden></label>`;
+    const onde = i === 0 ? "na capa" : i === n - 1 && n > 1 ? "no final" : "nesta tela";
+    if (!t.foto) return `<label class="ka2-pofoto">${ICO_FOTO_KA}<span><b>Pôr foto ou vídeo ${onde}</b><small>Para contar a história do carrossel. O fundo pega a cor da foto ou do vídeo.</small></span><input type="file" accept="image/*,video/*" data-ka2-foto="${i}" hidden></label>`;
     const F = t.foto, auto = F.auto !== false;
     return `<div class="ka2-foto"><p class="ka2-dica">Arraste a foto na imagem para mudar o lugar dela</p>
       <label class="ka2-zoom"><span>Tamanho da foto</span><input type="range" min="50" max="250" step="1" value="${Math.round((F.z || 1) * 100)}" data-ka2-zoom="${i}"></label>
@@ -8307,7 +8375,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       <label class="ka2-zoom"><span>Para baixo</span><input type="range" min="0" max="100" step="1" value="${Math.round(((t.tp || {}).y || 0) * 100)}" data-ka2-tp="${i}:y"></label>
       <label class="ka2-zoom"><span>Tamanho do texto</span><input type="range" min="60" max="140" step="1" value="${Math.round(((t.tp || {}).s || 1) * 100)}" data-ka2-tp="${i}:s"></label>
       <div class="ka2-fundos"><span>Fundo (o primeiro é a cor da foto)</span><div class="rp-cores ka2-cores"><button type="button" data-ka2-fauto="${i}" class="ka2-fauto${auto ? " on" : ""}" style="background:${esc(F.fundo || "#fff")}" aria-label="Cor da foto" title="Cor da foto">${ICO_FOTO_KA}</button>${Object.entries(CORES_CARTA).map(([k, v]) => `<button type="button" data-ka2-tcor="${i}:${k}" class="${!auto && t.cor === k ? "on" : ""}" style="background:${v.fundo}" aria-label="${v.nome}" title="${v.nome}"></button>`).join("")}</div></div>
-      <div class="rp-duas"><label class="btn btn--branco rp-adesivo">Trocar foto<input type="file" accept="image/*" data-ka2-foto="${i}" hidden></label><button type="button" class="btn btn--branco rp-adesivo" data-ka2-semfoto="${i}">Tirar a foto</button></div></div>`;
+      <div class="rp-duas"><label class="btn btn--branco rp-adesivo">Trocar${F.vid ? " vídeo" : " foto"}<input type="file" accept="image/*,video/*" data-ka2-foto="${i}" hidden></label><button type="button" class="btn btn--branco rp-adesivo" data-ka2-semfoto="${i}">Tirar a foto</button></div></div>`;
   }
   function telaCartasNova(c) {
     const K = car(), T = K.telas, pd = (h) => h.replace('class="wz-rodape"', 'class="wz-rodape pr-rodape"');
@@ -8355,7 +8423,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
           <div class="ka-slide ka-slide--leg"><textarea id="kaLegenda" class="rr-leg" aria-label="Legenda (toque para editar)" placeholder="Escreva a legenda do post">${esc(K.legenda || "")}</textarea>
             <div class="ka2-alt"><span><b>Legenda do post</b></span><button type="button" id="kaCopiarLeg">Copiar</button></div></div></div>
         <p class="nota kk-nota">Arraste para o lado: cada imagem tem o texto alternativo embaixo, e a legenda está no final.</p>
-        <button type="button" class="btn btn--branco rp-adesivo" id="kaBaixar">Baixar as ${T.length} imagens</button>
+        <button type="button" class="btn btn--branco rp-adesivo" id="kaBaixar">${T.some((x) => x.foto && x.foto.vid) ? `Baixar as ${T.length} telas (fotos e vídeos)` : `Baixar as ${T.length} imagens`}</button>
         ${ehComputador() ? "" : '<button type="button" class="ka2-zip" id="kaZip">Baixar tudo em .zip (com legenda e textos alternativos)</button>'}</div>
         <div class="wz-rodape pr-rodape rp-rod2">${K.postado ? '<button type="button" class="btn btn--rosa wz-continuar" id="ka2Fim">Continuar</button><button type="button" class="rp-link" id="ka2Postar">Postar de novo</button>' : '<button type="button" class="btn btn--rosa wz-continuar" id="ka2Postar">Postar no Instagram</button><button type="button" class="rp-link" id="ka2Fim">Pular</button>'}</div>`;
       carregarMarca().then(() => document.querySelectorAll("[data-ka2-cv]").forEach((cv) => { const i = +cv.dataset.ka2Cv; desenharCarta(cv.getContext("2d"), 540, T[i], i, T.length); }));
@@ -8409,7 +8477,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     if (t.closest("#ka2NovaTela")) { const fim = T.length > 1 ? T.length - 1 : T.length; T.splice(fim, 0, { cor: corTelaCarta(K, fim), ic: "estrela", titulo: `*${fim}.* Seu título aqui`, texto: "Escreva a dica aqui.", botao: "" }); re(); return; }
     if (t.closest("#ka2Postar")) {
       K.legenda = $("#kaLegenda") ? $("#kaLegenda").value : K.legenda; guardarCartas(); await carregarMarca(); await esperarFotosCarta(T); const arqs = [];
-      for (let i = 0; i < T.length; i++) { const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1080; desenharCarta(cv.getContext("2d"), 1080, T[i], i, T.length); arqs.push(await telaParaJpeg(cv, i === 0 ? "00-capa.jpg" : `${String(i).padStart(2, "0")}.jpg`)); }
+      { const b0 = t.closest("button"), tx0 = b0 ? b0.textContent : ""; try { arqs.push(...await arquivosCarrossel(T, (m) => { if (b0) b0.textContent = m; })); } catch (err) { toast("Não consegui gravar o vídeo de uma tela"); if (b0) b0.textContent = tx0; return; } if (b0) b0.textContent = tx0; }
       if (K.legenda) await copiarTexto(K.legenda);
       let ok = false;
       if (navigator.canShare && navigator.canShare({ files: arqs })) { try { await navigator.share({ files: arqs }); ok = true; } catch (err) { if (err.name === "AbortError") return; } }
@@ -8433,9 +8501,10 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   $("#wzCorpo").addEventListener("change", async (e) => {
     if (wz.canal !== "cartas" || !e.target.dataset || e.target.dataset.ka2Foto == null) return;
     const K = car(), i = +e.target.dataset.ka2Foto, arq = e.target.files && e.target.files[0]; if (!arq || !K.telas[i]) return;
-    try { const F = await lerFotoCarta(arq), velha = K.telas[i].foto; K.telas[i].foto = velha ? { ...F, z: velha.z, x: velha.x, y: velha.y } : F; }
-    catch (err) { toast("Não consegui abrir essa foto"); return; }
-    guardarCartas(); const y = scrollY; mostrarPasso(); scrollTo(0, y); toast("Foto colocada: arraste para posicionar");
+    const video = /^video\//.test(arq.type) || /\.(mp4|mov|webm|m4v)$/i.test(arq.name);
+    try { const F = video ? await lerVideoCarta(arq) : await lerFotoCarta(arq), velha = K.telas[i].foto; K.telas[i].foto = velha ? { ...F, z: velha.z, x: velha.x, y: velha.y } : F; }
+    catch (err) { toast(video ? "Não consegui abrir esse vídeo" : "Não consegui abrir essa foto"); return; }
+    guardarCartas(); const y = scrollY; mostrarPasso(); scrollTo(0, y); toast(video ? "Vídeo colocado: arraste para posicionar. No post esta tela vira vídeo" : "Foto colocada: arraste para posicionar");
   });
   $("#wzCorpo").addEventListener("input", (e) => {
     if (wz.canal === "cartas" && e.target.dataset && e.target.dataset.ka2Tp) { const [i0, eixo] = e.target.dataset.ka2Tp.split(":"), T2 = car().telas[+i0]; if (!T2) return; T2.tp = T2.tp || {}; T2.tp[eixo] = +e.target.value / 100; redesenharTelaKa(+i0); clearTimeout(car()._tg); car()._tg = setTimeout(guardarCartas, 400); return; }
@@ -8489,7 +8558,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     if (t.closest("#kaZerar")) { try { localStorage.removeItem("miga_carrossel"); } catch (err) { /* segue */ } abrirCartas(); return; }
     if (t.closest("#kaBaixar") || t.closest("#kaZip")) {
       const zip = !!t.closest("#kaZip") || ehComputador(), b = t.closest("button"); const txt0 = b.textContent; b.disabled = true; b.textContent = "Preparando…"; await carregarMarca(); await esperarFotosCarta(T); const arqs = [];
-      for (let i = 0; i < T.length; i++) { const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1080; desenharCarta(cv.getContext("2d"), 1080, T[i], i, T.length); arqs.push(await telaParaJpeg(cv, i === 0 ? "00-capa.jpg" : `${String(i).padStart(2, "0")}.jpg`)); }
+      { const b0 = t.closest("button"), tx0 = b0 ? b0.textContent : ""; try { arqs.push(...await arquivosCarrossel(T, (m) => { if (b0) b0.textContent = m; })); } catch (err) { toast("Não consegui gravar o vídeo de uma tela"); if (b0) b0.textContent = tx0; return; } if (b0) b0.textContent = tx0; }
       b.disabled = false; b.textContent = txt0; K.legenda = $("#kaLegenda") ? $("#kaLegenda").value : K.legenda; guardarCartas();
       if (zip) {
         const txt = `LEGENDA\n\n${K.legenda || ""}\n\n\nTEXTO ALTERNATIVO DE CADA IMAGEM\n\n` + T.map((x, i) => `${i === 0 ? "Capa" : "Imagem " + i}: ${x.alt || altCarta(x, i, T.length)}`).join("\n\n");
@@ -10233,17 +10302,24 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     const CH = ch(); if (CH.tipo === "seg") return false;
     const img = CH.modo === "img", rod = (h) => `<div class="wz-rodape pr-rodape rp-rod2">${h}</div>`;
     if (wz.passo === "chInicio") {
-      c.innerHTML = `<div class="ka2">
-        <div class="est-ctrl">${botaoEst("chAssunto", "Assunto", CH.ideia || nomeNichoCh(CH.nicho))}${botaoEst("chCor", "Cor", (CORES_CHAMADA[CH.cor] || {}).nome || "Sua cor")}${botaoEst("chModo", "Formato", img ? "Imagem" : "Vídeo")}${img ? "" : botaoEst("chMusica", "Música", (NOMES_MUSICA[CH.musica] || [CH.musica || "Música"])[0])}</div>
-
-        <label class="ka2-campo"><span>Ou escreva do que vai falar</span><input id="chLivre" maxlength="120" placeholder="Ex.: calças jeans até R$ 80" value="${esc(CH.livre || "")}"></label>
-
-        <div class="ia-passos"><p class="ia-tit">Quer textos novos? Use a IA (opcional)</p>
-          <div class="ia-p"><b>1</b><span>Copie o pedido</span><button type="button" class="btn btn--branco" id="chCopPrompt">Copiar</button></div>
-          <div class="ia-p"><b>2</b><span>Cole no ChatGPT ou no Gemini e copie a resposta</span></div>
-          <div class="ia-p"><b>3</b><span>${CH.resp ? "Resposta colada" : "Cole a resposta aqui"}</span><button type="button" class="btn btn--branco" id="chColar2">${CH.resp ? "Trocar" : "Colar"}</button></div>
-          <p class="nota">Sem colar nada, o app usa textos prontos do assunto.</p></div>
-      </div>${rod(`<button type="button" class="btn btn--rosa wz-continuar" id="chMontar">${img ? "Montar a imagem" : "Montar o vídeo"}</button>`)}`;
+      /* Mesmo padrão do Seguidores: prévia pequena em cima e 4 passos numerados */
+      const passo = (n, t, h) => `<section class="sg-card"><h3 class="sg-tit">${n ? `<span class="sg-n">${n}</span>` : ""}${t}</h3>${h}</section>`;
+      const bolas = Object.entries(CORES_CHAMADA).map(([k, v]) => `<button type="button" class="sg-bola${CH.cor === k ? " on" : ""}" data-ch-cor="${k}" aria-label="${esc(v.nome)}"><i style="background:${v.fundo}"></i><span>${esc(v.nome)}</span></button>`).join("");
+      const fmt = [["video", "Vídeo (Reels)"], ["img", "Imagem com caixinha"]].map(([k, n]) => `<button type="button" data-ch-modo="${k}" class="${(img ? "img" : "video") === k ? "on" : ""}">${n}</button>`).join("");
+      c.innerHTML = `<h2 class="wz-titulo">Corre pros Stories</h2>
+        <p class="nota">Monte em ${img ? 3 : 4} passos. A prévia muda na hora.</p>
+        <div class="sg-topo"><div class="wz-previa sg-previa"><canvas id="chQuadro" width="540" height="960"></canvas></div>
+          <div class="sg-topo__bt"><span class="nota">${img ? "Prévia da imagem" : "Prévia do vídeo"}</span>${img ? "" : '<button type="button" class="btn btn--branco" id="chPrevia">▶ Ver com música</button>'}</div></div>
+        ${passo(1, "Assunto", `<button type="button" class="sg-linha" data-est="chAssunto"><span>Assunto</span><b>${esc(CH.ideia || nomeNichoCh(CH.nicho))}</b><svg class="ic-mono" aria-hidden="true"><use href="#i-seta-baixo"/></svg></button>
+          <label class="ch-campo"><span>Ou escreva do que vai falar</span><input id="chLivre" maxlength="120" autocomplete="off" placeholder="Ex.: calças jeans até R$ 80" value="${esc(CH.livre || "")}"></label>`)}
+        ${passo(2, "Cor e formato", `<div class="sg-bolas">${bolas}</div>
+          <div class="cor-propria cor-propria--ch sg-barra${corPropria(CH.cor) ? " on" : ""}"><span>Ou a cor que quiser</span>${barraCor("chBarra", CH.cor)}</div>
+          <b class="ch-rot ch-rot--p">Formato</b><div class="ed-chips ch-chips">${fmt}</div>`)}
+        ${img ? "" : passo(3, "Música", `<div class="pe-roupa ch-musica sg-mus"><button type="button" class="mus-play" data-ouvir="${CH.musica}" aria-label="Ouvir">${ICO_PLAY}</button><span><b>${esc((NOMES_MUSICA[CH.musica] || [CH.musica || "Sem música"])[0])}</b></span><button type="button" class="btn btn--branco" id="chTrocarMus">Trocar</button></div>`)}
+        ${passo(img ? 3 : 4, "Textos com IA (opcional)", `<div class="sg-duas"><button type="button" class="btn btn--branco" id="chCopPrompt">Copiar pedido</button><button type="button" class="btn btn--branco" id="chColar2">${CH.resp ? "Trocar resposta" : "Colar resposta"}</button></div>
+          <p class="nota">${CH.resp ? "Resposta da IA colada: os textos novos entram ao montar." : "Cole o pedido no ChatGPT ou no Gemini e traga a resposta. Sem isso, o app usa textos prontos do assunto."}</p>`)}
+        <div class="sg-rodape"><button type="button" class="btn btn--rosa" id="chMontar">${img ? "Montar a imagem" : "Montar o vídeo"}</button></div>`;
+      carregarMarca().then(() => { const cv = $("#chQuadro"); if (!cv) return; if (img) quadroCaixinha(cv.getContext("2d"), 540, CH, false); else loopChamada(); });
       return true;
     }
     if (wz.passo === "chRevisar") {
@@ -10251,8 +10327,8 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       c.innerHTML = `<div class="rr-aprovar">
         <div class="wz-previa rp-prev rr-prev"><canvas id="chQuadro" width="540" height="960"></canvas></div>
         <button type="button" class="rr-ouvir3" id="chPrevia">▶ Ver prévia com música</button>
-        <button type="button" class="rp-modelo" id="chTrocarMus"><span><small>Música</small><b>${esc(mu[0])}</b></span><i>Trocar</i></button>
-        ${CENAS_CH.map(([n], i) => `<button type="button" class="rp-modelo" data-ch-cena="${i}"><span><small>Cena ${i + 1} · ${n}</small><b>${esc(resumoCenaCh(D, i))}</b></span><i>Editar</i></button>`).join("")}
+        <section class="sg-card"><h3 class="sg-tit">Cenas do vídeo</h3>${CENAS_CH.map(([n], i) => `<button type="button" class="rp-modelo sg-cena" data-ch-cena="${i}"><span><small>Cena ${i + 1} · ${n}</small><b>${esc(resumoCenaCh(D, i))}</b></span><i>Editar</i></button>`).join("")}</section>
+        <section class="sg-card"><h3 class="sg-tit">Música</h3><button type="button" class="rp-modelo sg-cena" id="chTrocarMus"><span><small>Música</small><b>${esc(mu[0])}</b></span><i>Trocar</i></button></section>
         ${arroba(config.instagram) ? "" : '<p class="nota">Dica: coloque o seu @ do Instagram em ⚙️ Ajustes para ele aparecer no final.</p>'}
       </div>${rod(`<button type="button" class="btn btn--rosa wz-continuar" id="chAprovar"><svg class="rp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>Aprovar e criar o vídeo</button>`)}`;
       carregarMarca().then(() => loopChamada());
@@ -10425,7 +10501,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   });
   function loopChamada() {
     const cv = $("#chQuadro"); if (!cv) return; const cx = cv.getContext("2d"), ini = performance.now();
-    const lentoU = {}; const passo = () => { const v = $("#chQuadro"); if (!v || v !== cv || wz.canal !== "chamada" || (wz.passo !== "chEditar" && wz.passo !== "chRevisar")) return; if (performance.now() - (lentoU.v || 0) < 55 || document.hidden) { requestAnimationFrame(passo); return; } lentoU.v = performance.now(); if (!ch().tocando) { previaSemConta = true; try { quadroChamada(cx, 540, ((performance.now() - ini) / 1000) % T_CHAMADA, ch()); } finally { previaSemConta = false; } } requestAnimationFrame(passo); };
+    const lentoU = {}; const passo = () => { const v = $("#chQuadro"); if (!v || v !== cv || wz.canal !== "chamada" || (wz.passo !== "chEditar" && wz.passo !== "chRevisar" && !(wz.passo === "chInicio" && ch().modo !== "img"))) return; if (performance.now() - (lentoU.v || 0) < 55 || document.hidden) { requestAnimationFrame(passo); return; } lentoU.v = performance.now(); if (!ch().tocando) { previaSemConta = true; try { quadroChamada(cx, 540, ((performance.now() - ini) / 1000) % T_CHAMADA, ch()); } finally { previaSemConta = false; } } requestAnimationFrame(passo); };
     passo();
   }
   async function rodarChamada(gravar) {

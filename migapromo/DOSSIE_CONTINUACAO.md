@@ -296,3 +296,7 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Telas prontas (pr-rodape) sem espaço vazio embaixo de "Postar no Instagram" no celular (#wzCorpo padding 14px).
 - Músicas: sem limite (só 30 MB por arquivo e o espaço do aparelho). Adicionar não abre mais o Trecho sozinho: a música começa do início e quem quiser toca em "Trecho".
 - Esboço do Corre pros Stories no padrão do Seguidores enviado (aguardando aprovação).
+
+## v494
+- Corre pros Stories (chInicio) no padrão do Seguidores: prévia pequena + "Ver com música", cartões 1 Assunto (linha que abre a lista + campo livre), 2 Cor e formato (bolinhas, barrinha, Vídeo/Imagem), 3 Música (só vídeo), 4 Textos com IA (Copiar pedido/Colar resposta), "Montar o vídeo" no fim. Revisar: cenas e música em cartões `.sg-card`. Prévia anima no chInicio (loopChamada aceita chInicio) e na imagem desenha a caixinha.
+- Carrossel (cartas): toda tela pode ter foto OU vídeo ("Pôr foto ou vídeo nesta tela"). Vídeo: guardado no IndexedDB "miga-carrossel-videos" (id em foto.vid), prévia usa um quadro do vídeo com selo "Vídeo N s". Ao baixar/postar/zip, `arquivosCarrossel` grava cada tela com vídeo (até 60 s, com o som do vídeo, texto por cima, 1080×1080) via MediaRecorder; as outras viram JPG. Gravações ficam em cache (`gravadosKa`) enquanto nada muda.

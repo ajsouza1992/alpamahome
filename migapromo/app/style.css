@@ -3157,3 +3157,6 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 .sg-card .ch-chips button { padding-left: 12px; padding-right: 12px; }
 @media (max-width: 959px) { #wzCorpo:has(> .sg-rodape) { padding-bottom: 8px !important; } } /* Seguidores: sem espaço vazio embaixo de "Criar o vídeo" */
 @media (max-width: 959px) { #wzCorpo:has(.pr-rodape) { padding-bottom: 14px !important; } } /* telas prontas: sem espaço vazio embaixo do botão */
+.sg-card .rp-modelo.sg-cena { margin: 0; background: var(--branco); }
+.sg-card .ka2-campo, .sg-card .ch-campo { margin: 0; }
+.sg-card .ch-chips { display: flex; flex-wrap: wrap; gap: 8px; }
