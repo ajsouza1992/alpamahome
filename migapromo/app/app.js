@@ -8063,10 +8063,10 @@
       { cor: "rosa", ic: "carrinho", titulo: "*1.* Seu título aqui", texto: "Escreva a dica aqui.", botao: "" },
       { cor: "preto", ic: "coracao", titulo: "Entra no meu\n*canal*", texto: "Achadinho conferido todo dia no canal do WhatsApp. O link tá na bio!", botao: at ? `Segue a ${at}` : "Segue a gente 💖" }];
     const temSalvo = !!(salvo && Array.isArray(salvo.telas) && salvo.telas.length);
-    wz = { canal: "cartas", passo: "kaInicio", veioDaLista: true, car: { telas: temSalvo ? salvo.telas : padrao, padrao, legenda: (salvo && salvo.legenda) || "", assunto: (salvo && salvo.assunto) || "", ideia: (salvo && salvo.ideia) || "", qtd: (salvo && salvo.qtd) || 5, corBase: (salvo && salvo.corBase) || "alterna", temSalvo, resp: null, sel: 0, campo: "titulo" } };
+    wz = { canal: "cartas", passo: "kaInicio", veioDaLista: true, car: { telas: temSalvo ? salvo.telas : padrao, padrao, legenda: (salvo && salvo.legenda) || "", assunto: (salvo && salvo.assunto) || "", ideia: (salvo && salvo.ideia) || "", qtd: (salvo && salvo.qtd) || 5, corBase: (salvo && salvo.corBase) || "alterna", roteiro: (salvo && salvo.roteiro) || "", fundoImg: (salvo && salvo.fundoImg) || "creme", temSalvo, resp: null, sel: 0, campo: "titulo" } };
     marcados.clear(); irPara("criar"); mostrarPasso();
   }
-  const guardarCartas = () => { const K = car(), dados = (telas) => JSON.stringify({ telas, legenda: K.legenda || "", assunto: K.assunto || "", ideia: K.ideia || "", qtd: K.qtd || 5, corBase: K.corBase || "alterna" });
+  const guardarCartas = () => { const K = car(), dados = (telas) => JSON.stringify({ telas, legenda: K.legenda || "", assunto: K.assunto || "", ideia: K.ideia || "", qtd: K.qtd || 5, corBase: K.corBase || "alterna", roteiro: K.roteiro || "", fundoImg: K.fundoImg || "creme" });
     try { localStorage.setItem("miga_carrossel", dados(K.telas)); } catch (e) { try { localStorage.setItem("miga_carrossel", dados(K.telas.map(({ foto, ...r }) => r))); } catch (e2) { /* segue */ } } }; // sem espaço: guarda sem as fotos
   function quebrarCarta(ctx, txt, larg) {
     const saida = [];
@@ -8196,11 +8196,17 @@
     x.restore();
   }
   /** Prompt para pedir o carrossel a uma IA (Gemini, ChatGPT…) e colar a resposta aqui */
-  const promptCartas = (assunto, qtd, corBase) => `Você vai criar um carrossel para o Instagram da Miga Promo (${arroba(config.instagram) || "@migapromo.oficial"}): perfil de achadinhos e promoções da Shopee, Mercado Livre e Amazon, para mulheres. Tom de amiga, alegre e direto, frases curtas, português do Brasil.
+  const promptCartas = (assunto, qtd, corBase, roteiro) => `Você vai criar um carrossel para o Instagram da Miga Promo (${arroba(config.instagram) || "@migapromo.oficial"}): perfil de achadinhos e promoções da Shopee, Mercado Livre e Amazon, para mulheres. Tom de amiga, alegre e direto, frases curtas, português do Brasil.
 
-ASSUNTO DO CARROSSEL: ${assunto}
-QUANTIDADE DE TELAS: exatamente ${qtd || 5}
+ASSUNTO DO CARROSSEL: ${assunto || "o do roteiro abaixo"}
+${roteiro ? `QUANTIDADE DE TELAS: a mesma do roteiro (no máximo 10)
 
+ROTEIRO (siga a ordem e o conteúdo de cada tela; pode encurtar os textos para caberem):
+"""
+${roteiro}
+"""
+` : `QUANTIDADE DE TELAS: exatamente ${qtd || 5}
+`}
 Regras:
 - A tela 1 é a capa: um gancho forte que dá vontade de arrastar para o lado.
 - As telas do meio ensinam (uma dica por tela, numeradas: *1.*, *2.*...).
@@ -8215,6 +8221,8 @@ Campos de cada tela:
 - texto: até 140 letras (pode ser "")
 - botao: até 30 letras, só se fizer sentido (ex.: "Arrasta pro lado →"); senão ""
 - Pode usar emojis.
+- imagem: a cena da foto da personagem Miga nesta tela, em uma frase: roupa, o que ela segura ou mostra, a pose e a expressão (ex.: "usando um suéter vermelho de Natal, sorrindo e mostrando um kit de perfume com laço dourado"). Sem texto na cena.
+- lugar_texto: "cima" (capa e última tela) ou "esquerda" (telas do meio). A personagem fica do outro lado.
 
 Crie também:
 - legenda: a legenda do post (gancho + resumo das dicas + chamada para salvar e comentar) e no final exatamente 5 hashtags relacionadas ao assunto.
@@ -8222,8 +8230,8 @@ Crie também:
 Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
 {"legenda": "Texto da legenda...\\n\\n#tag1 #tag2 #tag3 #tag4 #tag5",
  "telas": [
-  {"cor": "branco", "figurinha": "porcento", "titulo": "Pague *menos*\\nnas compras online", "texto": "5 truques que eu uso todo dia", "botao": "Arrasta pro lado →"},
-  {"cor": "rosa", "figurinha": "carrinho", "titulo": "*1.* Deixa no carrinho", "texto": "Muita loja manda cupom pra quem esquece o produto no carrinho.", "botao": ""}
+  {"cor": "branco", "figurinha": "porcento", "titulo": "Pague *menos*\\nnas compras online", "texto": "5 truques que eu uso todo dia", "botao": "Arrasta pro lado →", "imagem": "usando um vestido rosa, com cara de surpresa, segurando sacolas de compras", "lugar_texto": "cima"},
+  {"cor": "rosa", "figurinha": "carrinho", "titulo": "*1.* Deixa no carrinho", "texto": "Muita loja manda cupom pra quem esquece o produto no carrinho.", "botao": "", "imagem": "usando uma blusa branca, sorrindo e mostrando o celular com uma mão", "lugar_texto": "esquerda"}
  ]}`;
   const NOME_FIG = { jeans: "calça jeans", shortjeans: "short jeans", saia: "saia", camiseta: "camiseta", salto: "sapato de salto", bone: "boné", brinco: "brincos", mochila: "mochila", paleta: "paleta de maquiagem", secador: "secador de cabelo", chinelo: "chinelo", brilho: "brilhos", estrela: "estrela", top: "top de academia", tenis: "tênis", pote: "pote de suplemento", fogo: "fogo", raio: "raio", coracao: "coração", presente: "presente", bolsa: "bolsa", carrinho: "carrinho de compras", etiqueta: "etiqueta de preço", cupom: "cupom", porcento: "símbolo de porcentagem", dinheiro: "nota de dinheiro", seta: "seta", megafone: "megafone", relogio: "despertador", check: "sinal de certo", trofeu: "troféu", arvore: "árvore de Natal", floco: "floco de neve", casa: "casinha", panela: "panela", perfume: "frasco de perfume", batom: "batom", cabide: "cabide", haltere: "haltere", patinha: "patinha", mamadeira: "mamadeira", fone: "fone de ouvido", aviao: "avião", lapis: "lápis", foguete: "foguete", setabaixo: "seta para baixo", noel: "Papai Noel", champanhe: "taça de champanhe", fogueira: "fogueira", cifrao: "cifrão", esmalte: "mão passando esmalte", saco: "saco de dinheiro", termometro: "termômetro", alfinete: "alfinete", abobora: "abóbora", lua: "lua", musculo: "braço forte", boca: "boca", frio: "carinha com frio", estrelada: "carinha com olhos de estrela", apaixonada: "carinha apaixonada", descolada: "carinha de óculos escuros", biquini: "biquíni", brasil: "bandeira do Brasil", laco: "laço", oculos: "óculos de sol", espelho: "espelho de mão", sol: "sol", pincel: "pincel de maquiagem", bomba: "bomba", corra: "pessoa correndo", flor: "flor", sacola: "sacola de compras", caminhao: "caminhão de entrega", celular: "celular", sino: "sino", olhos: "olhos", carteira: "carteira", diamante: "diamante", coroa: "coroa", calendario: "calendário", lupa: "lupa", vestido: "vestido", balao: "balão de conversa", seguidor: "novo seguidor", notificacao: "notificação de seguidores", medalha: "medalha", confete: "confete de festa", grafico: "gráfico subindo", bolo: "bolo de comemoração", curtida: "coração de curtida", baloes: "balões de festa" };
   const semDestaque = (s) => String(s || "").replace(/\*/g, "").replace(/\s*\n\s*/g, " ").trim();
@@ -8258,9 +8266,26 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     if (!l) { const i = txt.indexOf("["), j = txt.lastIndexOf("]"); if (i < 0 || j < i) return null; try { l = jsonTolerante(txt.slice(i, j + 1)); } catch (e) { return null; } }
     if (!Array.isArray(l) || !l.length) return null;
     const telas = l.slice(0, 10).map((o) => ({ alt: "", cor: CORES_CARTA[String(o.cor || "").toLowerCase()] ? String(o.cor).toLowerCase() : "branco", ic: FIGURAS.includes(o.figurinha) ? o.figurinha : "",
-      titulo: String(o.titulo || "").replace(/\\n/g, "\n").slice(0, 80), texto: String(o.texto || "").replace(/\\n/g, "\n").slice(0, 200), botao: String(o.botao || "").slice(0, 34) }));
+      titulo: String(o.titulo || "").replace(/\\n/g, "\n").slice(0, 80), texto: String(o.texto || "").replace(/\\n/g, "\n").slice(0, 200), botao: String(o.botao || "").slice(0, 34),
+      cena: String(o.imagem || o.cena || "").trim().slice(0, 400), lugar: /esq/i.test(String(o.lugar_texto || "")) ? "esquerda" : "cima" }));
     return { telas, legenda };
   }
+  /* Fundo das fotos da personagem (o código de cor vai no prompt de cada imagem) */
+  const FUNDOS_IMG = { creme: ["Creme", "#FBF1E4"], branco: ["Branco", "#FFFFFF"], rosa: ["Rosa", "#E8336D"], rose: ["Rosê", "#F6C9D3"], verde: ["Verde pastel", "#CDEBD5"], preto: ["Preto", "#1D1D1F"] };
+  /** Prompt da imagem da personagem de uma tela, no padrão da Miga (quadrada, fundo com código de cor, espaço para o texto, sem letras) */
+  function promptImagemCarta(t, i, n, fundoKey) {
+    const [nome, hex] = FUNDOS_IMG[fundoKey] || FUNDOS_IMG.creme, esq = t.lugar === "esquerda", ultima = i === n - 1 && n > 1;
+    const cena = (t.cena || "usando uma roupa alegre, sorrindo para a câmera").replace(/[.\s]+$/, "");
+    return `Crie uma imagem da personagem da imagem anexada (mesmo rosto, cabelo e jeito), ${cena}, em um fundo liso ${nome.toLowerCase()}.
+
+Regras:
+- Imagem quadrada 1:1, estilo igual ao da personagem anexada.
+- Cor do fundo: ${hex}. Use exatamente esse código de cor no fundo.
+- ${esq ? "Ela do lado direito da imagem, da cintura para cima. Deixe o lado esquerdo livre e limpo (o texto vai ali)." : `Ela na metade de baixo da imagem, ${ultima ? "da cintura" : "dos joelhos"} para cima. Deixe a parte de cima livre e limpa (o texto vai ali).`}
+- Clima alegre, luz bonita e quentinha.
+- Sem nenhum texto, letra, número ou logo na imagem nem nos produtos.`;
+  }
+  const TP_LUGAR = { esquerda: { x: -0.84, y: 0.32, s: 0.55 }, cima: { x: 0, y: 0, s: 0.82 } };
   function telaCartas(c) { if (telaCartasNova(c)) return; telaCartasAntiga(c); }
   function telaCartasAntiga(c) {
     const K = car(), T = K.telas, s = T[K.sel] || T[0];
@@ -8388,13 +8413,15 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         <div class="rp-duas ka2-ult-bt"><button type="button" class="btn btn--rosa" id="ka2Continuar">Continuar</button><button type="button" class="btn btn--branco" id="ka2Novo">Novo</button></div>` : ""}
         <button type="button" class="rp-modelo" id="ka2Ideias"><span><small>Ideia pronta</small><b>${esc(K.ideia || "Escolher uma ideia")}</b></span><i>${K.ideia ? "Trocar" : "Escolher"}</i></button>
         <label class="ka2-campo"><span>Ou escreva do que vai falar</span><input id="kaAssunto" maxlength="120" placeholder="Ex.: como comprar na Shein sem taxa" value="${esc(K.assunto || "")}"></label>
-        <b class="ch-rot">Quantas telas?</b><div class="pe-seg">${[3, 5, 7].map((q) => `<button type="button" data-ka2-qtd="${q}" class="${(K.qtd || 5) === q ? "on" : ""}">${q}</button>`).join("")}</div>
+        <label class="ka2-campo"><span>Já tenho o roteiro? Cole aqui (opcional)</span><textarea id="kaRoteiro" rows="${K.roteiro ? 6 : 2}" maxlength="6000" placeholder="Ex.: Tela 1 (capa): ... Tela 2: ...">${esc(K.roteiro || "")}</textarea></label>
+        <b class="ch-rot">Quantas telas?</b>${K.roteiro && K.roteiro.trim() ? '<p class="nota ka2-nota">Com roteiro, a IA usa as telas do roteiro.</p>' : `<div class="pe-seg">${[3, 5, 7].map((q) => `<button type="button" data-ka2-qtd="${q}" class="${(K.qtd || 5) === q ? "on" : ""}">${q}</button>`).join("")}</div>`}
+        <b class="ch-rot">Fundo das fotos da personagem</b><div class="rp-cores">${Object.entries(FUNDOS_IMG).map(([k, [n, hex]]) => `<button type="button" data-ka2-fimg="${k}" class="${(K.fundoImg || "creme") === k ? "on" : ""}" style="background:${hex}" aria-label="${n} ${hex}" title="${n} ${hex}"></button>`).join("")}</div>
         <b class="ch-rot">Cor</b><div class="rp-cores">${[["alterna", BOLA_ALTERNA, "Alternar as cores"], ...Object.entries(CORES_CARTA).map(([k, v]) => [k, v.fundo, v.nome])].map(([k, bg, n]) => `<button type="button" data-ka2-cor="${k}" class="${(K.corBase || "alterna") === k ? "on" : ""}" style="background:${bg}" aria-label="${n}" title="${n}"></button>`).join("")}</div>
         <div class="ia-passos"><p class="ia-tit">Quer textos novos? Use a IA (opcional)</p>
           <div class="ia-p"><b>1</b><span>Copie o pedido</span><button type="button" class="btn btn--branco" id="ka2Copiar">Copiar</button></div>
           <div class="ia-p"><b>2</b><span>Cole no ChatGPT ou no Gemini e copie a resposta</span></div>
           <div class="ia-p"><b>3</b><span>${K.resp ? "Resposta colada" : "Cole a resposta aqui"}</span><button type="button" class="btn btn--branco" id="ka2Colar">${K.resp ? "Trocar" : "Colar"}</button></div>
-          <p class="nota">Sem colar nada, o app usa textos prontos do assunto.</p></div>
+          <p class="nota">A resposta já traz os textos, a legenda e o prompt da imagem de cada tela. Sem colar nada, o app usa textos prontos.</p></div>
       </div>
       <div class="wz-rodape pr-rodape rp-rod2"><button type="button" class="btn btn--rosa wz-continuar" id="ka2Montar">Montar o carrossel</button></div>`;
       if (K.temSalvo) carregarMarca().then(() => { const cv = document.querySelector("[data-ka2-ult]"); if (cv && T[0]) desenharCarta(cv.getContext("2d"), 88, T[0], 0, T.length); });
@@ -8404,7 +8431,11 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       c.innerHTML = `<div class="ka2">${T.map((t, i) => `<section class="ka2-tela" data-ka2-tela="${i}">
           <p class="rt-etapa">Tela ${i + 1} de ${T.length}${i === 0 ? " · capa" : i === T.length - 1 && T.length > 1 ? " · final" : ""}</p>
           <div class="wz-previa rp-prev ka2-prev"><canvas width="540" height="540" data-ka2-cv="${i}"${t.foto ? ' class="ka2-arrasta"' : ""}></canvas></div>
-          ${blocoFotoCarta(t, i, T.length)}
+          ${t.cena && !t.foto ? `<div class="ia-passos ka2-pimg"><p class="ia-tit">Imagem da personagem</p>
+            <div class="ia-p"><b>1</b><span>Copie o prompt da imagem <button type="button" class="rp-link ka2-verp" data-ka2-verp="${i}">Ver prompt</button></span><button type="button" class="btn btn--branco" data-ka2-pimg="${i}">Copiar</button></div>
+            <div class="ia-p"><b>2</b><span>Gere a imagem na IA junto com a foto da Miga</span></div>
+            <div class="ia-p"><b>3</b><span>Ponha a imagem aqui embaixo</span></div></div>` : ""}
+          ${blocoFotoCarta(t, i, T.length)}${t.cena && t.foto ? `<button type="button" class="rp-link ka2-verp" data-ka2-verp="${i}">Ver o prompt da imagem desta tela</button>` : ""}
           <div class="ka2-alt"><span><b>Texto alternativo:</b> <i data-ka2-alt="${i}">${esc(t.alt || altCarta(t, i, T.length))}</i></span><button type="button" data-ka2-copalt="${i}">Copiar</button></div>
           <label class="ka2-campo"><span>Título (use *asteriscos* para destacar)</span><textarea rows="2" maxlength="80" data-ka2-campo="titulo" data-i="${i}">${esc(t.titulo || "")}</textarea></label>
           <label class="ka2-campo"><span>Texto</span><textarea rows="2" maxlength="200" data-ka2-campo="texto" data-i="${i}">${esc(t.texto || "")}</textarea></label>
@@ -8457,8 +8488,11 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     if (t.closest("#ka2Novo")) { if (!(await confirmar({ titulo: "Começar um novo?", texto: "O último carrossel será apagado.", ok: "Começar novo" }))) return; try { localStorage.removeItem("miga_carrossel"); } catch (err) { /* segue */ } K.telas = K.padrao.map((x) => ({ ...x })); K.legenda = ""; K.assunto = ""; K.ideia = ""; K.temSalvo = false; K.resp = null; K.postado = false; mostrarPasso(); toast("Pronto: comece o novo carrossel"); return; }
     if (t.closest("#ka2Ideias")) { folhaIdeias(); return; }
     const q = t.closest("[data-ka2-qtd]"); if (q) { K.qtd = +q.dataset.ka2Qtd; guardarCartas(); re(); return; }
+    const fi = t.closest("[data-ka2-fimg]"); if (fi) { K.fundoImg = fi.dataset.ka2Fimg; guardarCartas(); re(); return; }
+    const pi = t.closest("[data-ka2-pimg]"); if (pi) { const i = +pi.dataset.ka2Pimg; if (await copiarTexto(promptImagemCarta(T[i], i, T.length, K.fundoImg))) toast(`Prompt da imagem da tela ${i + 1} copiado: cole na IA junto com a foto da Miga`); return; }
+    const vp = t.closest("[data-ka2-verp]"); if (vp) { const i = +vp.dataset.ka2Verp; folhaEst(`Prompt da imagem · tela ${i + 1}`, `<p class="nota ka2-ptexto">${esc(promptImagemCarta(T[i], i, T.length, K.fundoImg)).replace(/\n/g, "<br>")}</p><button type="button" class="btn btn--rosa" data-ka2-pimg="${i}">Copiar prompt</button>`); return; }
     const cb = t.closest("[data-ka2-cor]"); if (cb) { K.corBase = cb.dataset.ka2Cor; guardarCartas(); re(); return; }
-    if (t.closest("#ka2Copiar")) { const as = (K.assunto || K.ideia || "").trim(); if (!as) { toast("Escolha uma ideia ou escreva do que vai falar"); return; } if (await copiarTexto(promptCartas(as, K.qtd || 5, K.corBase))) toast("Prompt copiado: cole no ChatGPT ou no Gemini"); return; }
+    if (t.closest("#ka2Copiar")) { const as = (K.assunto || K.ideia || "").trim(), rot = (K.roteiro || "").trim(); if (!as && !rot) { toast("Escolha uma ideia, escreva do que vai falar ou cole o roteiro"); return; } if (await copiarTexto(promptCartas(as, K.qtd || 5, K.corBase, rot))) toast("Prompt copiado: cole no ChatGPT ou no Gemini"); return; }
     if (t.closest("#ka2Colar")) {
       let txt = ""; try { txt = await navigator.clipboard.readText(); } catch (err) { txt = ""; }
       const r0 = txt ? lerRespostaCartas(txt) : null;
@@ -8468,7 +8502,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       if (!r) { folhaEst("Colar resposta da IA", `<p class="nota">Cole aqui a resposta inteira da IA (o bloco que começa com { ).</p><label class="ch-campo"><span>Resposta</span><textarea id="kaResp" rows="9"></textarea></label><button type="button" class="btn btn--rosa" id="ka2Aplicar">Usar esta resposta</button>`); return; }
       K.resp = r; toast(`${r.telas.length} telas prontas: “${semDestaque(r.telas[0].titulo).slice(0, 40)}”. Toque em Montar o carrossel`); re(); return;
     }
-    if (t.closest("#ka2Montar")) { if (!K.resp) { K.telas = K.padrao.map((x, i) => ({ ...x, cor: corTelaCarta(K, i) })); K.legenda = ""; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; } /* sem a IA: telas prontas para escrever */ K.telas = K.resp.telas.map((x, i) => (K.corBase && K.corBase !== "alterna" ? { ...x, cor: K.corBase } : x)); K.legenda = K.resp.legenda || ""; K.resp = null; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; }
+    if (t.closest("#ka2Montar")) { if (!K.resp) { K.telas = K.padrao.map((x, i) => ({ ...x, cor: corTelaCarta(K, i) })); K.legenda = ""; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; } /* sem a IA: telas prontas para escrever */ K.telas = K.resp.telas.map((x, i) => ({ ...x, ...(K.corBase && K.corBase !== "alterna" ? { cor: K.corBase } : {}), ...(TP_LUGAR[x.lugar] ? { tp: { ...TP_LUGAR[x.lugar] } } : {}) })); K.legenda = K.resp.legenda || ""; K.resp = null; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; }
     if (t.closest("#ka2Zero")) { K.telas = K.padrao.map((x, i) => ({ ...x, cor: corTelaCarta(K, i) })); K.resp = null; K.temSalvo = true; K.postado = false; guardarCartas(); wz.passo = "kaRevisar"; mostrarPasso(); scrollTo(0, 0); return; }
     const ca = t.closest("[data-ka2-copalt]"); if (ca) { const i = +ca.dataset.ka2Copalt; if (await copiarTexto(T[i].alt || altCarta(T[i], i, T.length))) toast(`Texto alternativo da tela ${i + 1} copiado`); return; }
     const fa = t.closest("[data-ka2-fauto]"); if (fa) { const i = +fa.dataset.ka2Fauto; if (T[i].foto) T[i].foto.auto = true; fa.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === fa)); guardarCartas(); redesenharTelaKa(i); return; }
@@ -8495,6 +8529,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   });
   $("#folhaEst").addEventListener("click", (e) => {
     if (wz.canal !== "cartas") return; const K = car(), t = e.target;
+    const pi = t.closest("[data-ka2-pimg]"); if (pi) { const i = +pi.dataset.ka2Pimg; copiarTexto(promptImagemCarta(K.telas[i], i, K.telas.length, K.fundoImg)).then((ok) => { if (ok) { toast(`Prompt da imagem da tela ${i + 1} copiado`); $("#folhaEst").close(); } }); return; }
     if (t.closest("[data-ka2-fechar]")) { $("#folhaEst").close(); return; }
     const id = t.closest("[data-ka2-ideia]"); if (id) { K.ideia = id.dataset.ka2Ideia; K.assunto = ""; guardarCartas(); $("#folhaEst").close(); mostrarPasso(); return; }
     const pk = t.closest("[data-ka2-pick]"); if (pk) { const [i, f] = pk.dataset.ka2Pick.split(":"); K.telas[+i].ic = f; guardarCartas(); $("#folhaEst").close(); const y = scrollY; mostrarPasso(); scrollTo(0, y); return; }
@@ -8579,7 +8614,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     car().telas = r.telas; car().sel = 0; if (r.legenda) car().legenda = r.legenda; guardarCartas(); $("#folhaEst").close(); mostrarPasso(); toast(`${r.telas.length} telas montadas${r.legenda ? " com legenda" : ""}`);
   });
   $("#wzCorpo").addEventListener("focusin", (e) => { if (wz.canal === "cartas" && e.target.dataset && e.target.dataset.kaCampo) car().campo = e.target.dataset.kaCampo; });
-  $("#wzCorpo").addEventListener("input", (e) => { if (wz.canal === "cartas" && e.target.id === "kaLegenda") { car().legenda = e.target.value; return; } if (wz.canal === "cartas" && e.target.id === "kaAssunto") { car().assunto = e.target.value; guardarCartas(); return; } if (wz.canal !== "cartas" || !e.target.dataset || !e.target.dataset.kaCampo) return; const K = car(); K.telas[K.sel][e.target.dataset.kaCampo] = e.target.value; guardarCartas(); pintarCartas(true); });
+  $("#wzCorpo").addEventListener("input", (e) => { if (wz.canal === "cartas" && e.target.id === "kaLegenda") { car().legenda = e.target.value; return; } if (wz.canal === "cartas" && e.target.id === "kaAssunto") { car().assunto = e.target.value; guardarCartas(); return; } if (wz.canal === "cartas" && e.target.id === "kaRoteiro") { const K = car(), tinha = !!(K.roteiro || "").trim(); K.roteiro = e.target.value; guardarCartas(); if (tinha !== !!K.roteiro.trim()) { const el = e.target, pos = el.selectionStart, y = scrollY; mostrarPasso(); scrollTo(0, y); const n = $("#kaRoteiro"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } } return; } if (wz.canal !== "cartas" || !e.target.dataset || !e.target.dataset.kaCampo) return; const K = car(); K.telas[K.sel][e.target.dataset.kaCampo] = e.target.value; guardarCartas(); pintarCartas(true); });
   /* ===================== Personagem: a mesma moça mostrando os produtos (foto ou vídeo da IA) + textos, logo e @ da Miga ===================== */
   // Cena padrão de cada categoria (sempre a mesma, para o perfil ficar com padrão). roupa: null = ela veste o próprio produto
   const CENAS_PERS = {

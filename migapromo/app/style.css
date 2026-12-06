@@ -3160,3 +3160,10 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 .sg-card .rp-modelo.sg-cena { margin: 0; background: var(--branco); }
 .sg-card .ka2-campo, .sg-card .ch-campo { margin: 0; }
 .sg-card .ch-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* v498: carrossel com roteiro e prompt da imagem de cada tela */
+.ka2-pimg { margin-top: 0; }
+.ka2-pimg .ia-p span { display: grid; gap: 2px; }
+.ka2-verp { padding: 0; min-height: 0; font-size: 12.5px; justify-self: start; text-align: left; }
+.ka2 > section .ka2-verp { margin: -2px 0 2px; }
+.ka2-ptexto { white-space: normal; text-align: left; font-size: 13.5px; line-height: 1.45; background: var(--campo); border-radius: 14px; padding: 12px; margin: 0 0 10px; }
+.ka2-nota { margin: 0; }

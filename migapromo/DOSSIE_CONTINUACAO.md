@@ -311,3 +311,10 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 ## v497
 - "Salvar em Projetos" também no Reels (rModelo e pronto), no Carrossel de preços (kCarrossel e kPronto) e no Vídeo (estúdio vTema e vPronto). Guarda uma cópia do `wz` inteiro (`copiaSalvavel`: tira funções, elementos, ImageBitmap, links blob:, mantém Blobs como o vídeo escolhido e o vídeo pronto); ao abrir, `religarArquivos` refaz os links. Cartão mostra o rótulo (Reels / Carrossel de preços / Vídeo).
 - Obs. de teste: o estúdio de Vídeo (vTema) trava o Chromium de teste sem vídeo de verdade também na versão anterior (não é do celular).
+
+## v498
+- Carrossel: campo "Já tenho o roteiro?" (kaRoteiro, salvo em miga_carrossel.roteiro). Com roteiro, o pedido da IA segue as telas do roteiro.
+- Escolha do "Fundo das fotos da personagem" (FUNDOS_IMG, K.fundoImg, padrão creme #FBF1E4).
+- O pedido da IA agora pede por tela: "imagem" (cena da Miga) e "lugar_texto" (cima/esquerda). lerRespostaCartas guarda t.cena e t.lugar.
+- Revisar: cartão "Imagem da personagem" (copiar prompt / ver prompt) feito por promptImagemCarta (quadrada 1:1, código da cor, espaço livre, sem letras).
+- Ao montar, TP_LUGAR põe o texto no lugar certo quando a foto entra (esquerda: x -0.84, y 0.32, s 0.55; cima: s 0.82).
