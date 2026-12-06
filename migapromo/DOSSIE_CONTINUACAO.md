@@ -291,3 +291,8 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 ## v492
 - Seguidores: tirado o espaço vazio embaixo de "Criar o vídeo" (#wzCorpo tinha padding-bottom 150px para rodapé fixo; agora 8px quando tem `.sg-rodape`).
 - "Reels pronto" do Seguidores no padrão das outras telas prontas: vídeo `rr-pronto`, legenda `rr-leg`, botões `rp-adesivo` de dois em dois (Copiar legenda/Baixar vídeo, Baixar capa/Copiar texto alternativo), "Mudar e regravar" e rodapé `rp-rod2` com "Postar no Instagram" + link "Voltar para a lista".
+
+## v493
+- Telas prontas (pr-rodape) sem espaço vazio embaixo de "Postar no Instagram" no celular (#wzCorpo padding 14px).
+- Músicas: sem limite (só 30 MB por arquivo e o espaço do aparelho). Adicionar não abre mais o Trecho sozinho: a música começa do início e quem quiser toca em "Trecho".
+- Esboço do Corre pros Stories no padrão do Seguidores enviado (aguardando aprovação).

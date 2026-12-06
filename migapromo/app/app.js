@@ -6970,9 +6970,8 @@
       [["ac", "cp"], ["ac2", "cp2"]].forEach(([k]) => { const n = AC_REAL[E[k]]; if (!n) return; E[k] = n; E.vol[k] = VOL_AC[n] * (k === "ac2" ? 0.8 : 1); });
     }); }
   Object.entries(window.MIGA_MUSICAS_ALIAS || {}).forEach(([v, n]) => { if (MUSICAS[n]) { MUSICAS[v] = MUSICAS[n]; NOMES_MUSICA[v] = NOMES_MUSICA[n]; } });
-  /* ---------- Músicas: o app não traz nenhuma; só as que você adiciona (até 15, salvas no aparelho) ----------
+  /* ---------- Músicas: o app não traz nenhuma; só as que você adiciona (quantas quiser, salvas no aparelho) ----------
      Quem ainda aponta para uma música antiga (modelos, vídeos guardados) toca a sua primeira música; sem nenhuma, fica sem música. */
-  const LIMITE_MUSICAS = 15;
   const lerTrechos = () => { try { return JSON.parse(localStorage.getItem("miga_trechos") || "{}") || {}; } catch (e) { return {}; } };
   const SILENCIO = { minha: true, id: "__nenhuma" };
   "natal anonovo carnaval pascoa mulher maes namorados junina pais criancas halloween blackfriday motivacao confete decolou sorriso confiante energia aniversario partygirls piscina conquista vitoria corrida afropop desfile fashionweek lookdodia runway deepsunset sussurro electroswing disco lavanda quarto neon funkypop kpop futurebass tropical verao house afrohouse afrobeats funkphonk trap voar meianoite circuito dance oceancelebration elevate waveofsummer dreams".split(" ").forEach((id) => { MUSICAS["gr_" + id] = SILENCIO; }); // as das versões 487 e 488
@@ -7014,13 +7013,12 @@
   remapearAntigas();
   async function adicionarMinhaMusica(arq) {
     if (!arq) return null;
-    if (lerMinhasMeta().length >= LIMITE_MUSICAS) { toast(`Limite de ${LIMITE_MUSICAS} músicas: apague uma (botão Trecho) para colocar outra`); return null; }
     if (arq.size > 30e6) { toast("Música muito grande: escolha uma de até 30 MB"); return null; }
     const dados = await arq.arrayBuffer();
     try { const ac = new OfflineAudioContext(1, 1, 44100); await ac.decodeAudioData(dados.slice(0)); } catch (e) { toast("Não consegui abrir esse arquivo de música"); return null; }
     const m = { id: Date.now().toString(36), nome: arq.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 40) || "Minha música", ini: 0, em: Date.now() };
     try { await minhasMus.salvar({ ...m, dados }); } catch (e) { toast("Sem espaço para guardar a música neste aparelho"); return null; }
-    gravarMinhasMeta([...lerMinhasMeta(), m]); toast(`Música salva no app (${lerMinhasMeta().length} de ${LIMITE_MUSICAS})`);
+    gravarMinhasMeta([...lerMinhasMeta(), m]); toast("Música salva no app. Para escolher o pedaço, toque em Trecho");
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* segue */ } // pede ao navegador para não apagar
     const k = registrarMinha(m); remapearAntigas(); return k;
   }
@@ -7111,7 +7109,7 @@
     nova.innerHTML = `<button type="button" ${at}="${k}"><b>${esc(NOMES_MUSICA[k][0])}</b><small>${esc(NOMES_MUSICA[k][1])}</small></button><button type="button" class="mus-play" data-ouvir="${k}" aria-label="Ouvir ${esc(NOMES_MUSICA[k][0])}">${ICO_PLAY}</button>`;
     inp.closest(".mus-add").insertAdjacentElement("afterend", nova); enfeitarMinha(nova);
     const escolhe = nova.querySelector("button:not(.mus-play):not(.mus-ajustar)"); if (escolhe) escolhe.click(); // já escolhe a música nova
-    setTimeout(() => escolherTrecho(k), 300); // e já abre para escolher o pedaço
+    // o pedaço é opcional: começa do início; quem quiser toca em "Trecho"
   });
   function tocarTrilhaMinha(ac, saida, total, meio, E, plim) {
     const t0 = ac.currentTime + 0.35, B = sonsDoContexto.get(ac) || {}, x = B["minha_" + E.id];
