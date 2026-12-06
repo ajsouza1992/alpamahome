@@ -300,3 +300,6 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 ## v494
 - Corre pros Stories (chInicio) no padrão do Seguidores: prévia pequena + "Ver com música", cartões 1 Assunto (linha que abre a lista + campo livre), 2 Cor e formato (bolinhas, barrinha, Vídeo/Imagem), 3 Música (só vídeo), 4 Textos com IA (Copiar pedido/Colar resposta), "Montar o vídeo" no fim. Revisar: cenas e música em cartões `.sg-card`. Prévia anima no chInicio (loopChamada aceita chInicio) e na imagem desenha a caixinha.
 - Carrossel (cartas): toda tela pode ter foto OU vídeo ("Pôr foto ou vídeo nesta tela"). Vídeo: guardado no IndexedDB "miga-carrossel-videos" (id em foto.vid), prévia usa um quadro do vídeo com selo "Vídeo N s". Ao baixar/postar/zip, `arquivosCarrossel` grava cada tela com vídeo (até 60 s, com o som do vídeo, texto por cima, 1080×1080) via MediaRecorder; as outras viram JPG. Gravações ficam em cache (`gravadosKa`) enquanto nada muda.
+
+## v495
+- Sem espaço sobrando no fim das telas de criação no celular: #wzCorpo padding-bottom 150px → 14px para todas (o espaço do botão fixo e do menu já fica no .conteudo, fora do cartão). Regra do usuário: não deixar espaço vazio no fim das telas.

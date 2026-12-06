@@ -2640,7 +2640,7 @@ textarea.rr-leg:focus { outline: 2px solid #e8336d; }
 .sd--erro i { background: #d92d20; box-shadow: 0 0 0 3px rgba(217, 45, 32, .18); }
 .sd-aviso { margin: 8px 0 0; font-size: 12.5px; color: #b42318; }
 /* O botão fixo de baixo não cobre mais o fim da tela (Reels, Carrossel, Colagem…) */
-@media (max-width: 959px) { #wzCorpo { padding-bottom: 150px !important; } }
+@media (max-width: 959px) { #wzCorpo { padding-bottom: 14px !important; } } /* o espaço do botão fixo já fica fora do cartão (.conteudo): aqui não sobra nada */
 .in-acao--mais svg { transform: rotate(90deg); }
 /* Passos com nome (Produtos › Arte › Postar) */
 .wz__info #wzPasso { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; max-width: 62%; margin-left: auto; }
