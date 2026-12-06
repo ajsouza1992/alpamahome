@@ -307,3 +307,7 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 ## v496
 - Projetos virou só o lugar dos trabalhos salvos: sem "+ Novo projeto". Botão "Salvar em Projetos" (`data-salvar-proj`, ícone pasta) no Carrossel (Revisar e Postar), Seguidores (editar e pronto) e Corre pros Stories (início, revisar e pronto). Pede o nome (folhaEst), guarda {tipo:"fluxo", canal, passo, estado, capa (miniatura), dados (estado do fluxo), video (blob do vídeo pronto)} no IndexedDB "miga-projetos" (limite 10). Salvar de novo na mesma sessão atualiza o mesmo (wz.projId).
 - Abrir um projeto "fluxo" volta para a tela onde foi feito (abrirProjetoFluxo). Projetos antigos (carrossel/vídeo do jeito velho) continuam abrindo como antes.
+
+## v497
+- "Salvar em Projetos" também no Reels (rModelo e pronto), no Carrossel de preços (kCarrossel e kPronto) e no Vídeo (estúdio vTema e vPronto). Guarda uma cópia do `wz` inteiro (`copiaSalvavel`: tira funções, elementos, ImageBitmap, links blob:, mantém Blobs como o vídeo escolhido e o vídeo pronto); ao abrir, `religarArquivos` refaz os links. Cartão mostra o rótulo (Reels / Carrossel de preços / Vídeo).
+- Obs. de teste: o estúdio de Vídeo (vTema) trava o Chromium de teste sem vídeo de verdade também na versão anterior (não é do celular).

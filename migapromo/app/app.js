@@ -5647,6 +5647,7 @@
           <div class="vd-progresso" id="vdProgresso" hidden><i></i></div>
           <button type="button" class="btn btn--rosa" id="vdGerar">Criar o vídeo · ${Math.round(duracaoReels())} s</button>
           <p class="nota">O app grava em tempo real: deixe esta tela aberta até terminar.</p>
+          <button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button>
         </div>
       </div>`;
       previaVideoViva();
@@ -5669,6 +5670,7 @@
               ${r.capa ? '<button type="button" class="est-btn" id="vdBaixarCapa"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg><b>Baixar capa</b></button>' : ""}
               <button type="button" class="est-btn" id="vdRefazer"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg><b>Regravar</b></button>
             </div>
+            <button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button>
             ${V.itemId ? `<button type="button" class="rp-whats" id="rpWhats"><i><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.1z"/><path d="M9 10c0 3 2 5 5 5l1.2-1.2-2-1-.8.8c-1-.4-1.6-1-2-2l.8-.8-1-2z"/></svg></i><span><b>Postar no WhatsApp</b><small>Foto + mensagem pronta, direto no grupo ou canal</small></span></button>` : ""}
             ${r.mp4 ? "" : '<p class="nota">Este celular grava em WebM: o WhatsApp aceita, mas o Instagram pode recusar.</p>'}
             <div class="leg-bloco">
@@ -11013,6 +11015,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         <button type="button" class="rr-ouvir3" id="rPrevia">▶ Ver prévia com música</button>
         <div class="est-ctrl">${botaoEst("modelo", "Modelo", C ? C.nome : R.titulo || Mx.nome)}${botaoEst("cor", "Cor", (CORES_VIDEO[R.cor] || {}).nome || "")}${botaoEst("produtos", "Produtos", String(n))}${botaoEst("musica", "Música", mu[0])}</div>
         <label class="campo rr-cta"><span>Chamada no final (opcional)</span><input id="rCta" maxlength="40" value="${esc(R.cta == null ? "Link na bio" : R.cta)}" placeholder="Ex.: Link na bio"></label>
+        <button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button>
       </div>${botaoContinuar(n > 0, R.resultado ? "Continuar" : `<svg class="rp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>Aprovar e criar o vídeo`).replace('class="wz-rodape"', pd())}`;
       carregarMarca().then(fotosReels).then((f) => { const cv = $("#rQuadro"); if (cv) quadroReels(cv.getContext("2d"), 540, T_INTRO + 2.6, R, itensReels(), f); });
       return true;
@@ -11025,6 +11028,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         : !R.postado ? `<button type="button" class="btn btn--rosa wz-continuar" id="rrPostar">Postar no Instagram</button><button type="button" class="rp-link" id="rrPular">Pular o Reels</button>`
         : `<button type="button" class="btn btn--rosa wz-continuar" id="rrCont">Continuar</button><button type="button" class="rp-link" id="rrPostar">Postar de novo</button>`;
       c.innerHTML = `${cab}${midia}${leg}<div class="rp-duas"><button type="button" class="btn btn--branco rp-adesivo" id="rrCopLeg">Copiar legenda</button><button type="button" class="btn btn--branco rp-adesivo" id="rrBaixar"${r ? "" : " disabled"}>Baixar vídeo</button></div>
+        ${r ? `<button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button>` : ""}
         ${r && !r.mp4 ? '<p class="nota">Este celular grava em WebM: o WhatsApp aceita, mas o Instagram pode recusar.</p>' : ""}
         <div class="wz-rodape pr-rodape rp-rod2">${bts}</div>`;
       if (!r) { carregarMarca().then(fotosReels).then((f) => { const cv = $("#rQuadro"); if (cv) quadroReels(cv.getContext("2d"), 540, T_INTRO + 2.2, R, itensReels(), f); }); if (!R.tocando || !R.tocando.gravando) setTimeout(() => { if (wz.canal === "reels" && wz.passo === "rPronto" && !rr().resultado) rodarReels(true); }, 300); }
@@ -11069,12 +11073,14 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     if (wz.passo === "kCarrossel") {
       c.innerHTML = `${cab}${trilho}
         <div class="est-ctrl est-ctrl--3">${botaoEst("modelo", "Modelo", C ? C.nome : R.titulo || Mx.nome)}${botaoEst("cor", "Cor", (CORES_VIDEO[R.cor] || {}).nome || "")}${botaoEst("produtos", "Produtos", String(n))}</div>
+        <button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button>
         ${botaoContinuar(n > 0, "Aprovar o carrossel").replace('class="wz-rodape"', 'class="wz-rodape pr-rodape"')}`;
     } else {
       if (R.legenda == null) R.legenda = legendaReels();
       c.innerHTML = `${cab}${trilho}
         <textarea id="rrLeg" class="rr-leg" aria-label="Legenda (toque para editar)">${esc(R.legenda)}</textarea>
         <div class="rp-duas"><button type="button" class="btn btn--branco rp-adesivo" id="rrCopLeg">Copiar legenda</button><button type="button" class="btn btn--branco rp-adesivo" id="kBaixar">Baixar as ${n + 2} imagens</button></div>
+        <button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button>
         <div class="wz-rodape pr-rodape rp-rod2">${!R.postado ? `<button type="button" class="btn btn--rosa wz-continuar" id="kPostar">Postar no Instagram</button><button type="button" class="rp-link" id="rrPular">Pular o carrossel</button>`
           : `<button type="button" class="btn btn--rosa wz-continuar" id="rrCont">Continuar</button><button type="button" class="rp-link" id="kPostar">Postar de novo</button>`}</div>`;
     }
@@ -11679,13 +11685,49 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       const { fotoIm, tocando, resultado, ...resto } = CH, r = CH.resultado;
       P = { canal: "chamada", passo: wz.passo, estado: r ? "final" : "rascunho", capa: telaParaMini(cv), nome, dados: JSON.parse(JSON.stringify(resto)),
         video: r ? { blob: r.blob, capa: r.capa, mp4: r.mp4, nome: r.nome, sig: r.sig } : null };
+    } else if (wz.canal === "reels" || wz.canal === "video") {
+      const R = wz.canal === "reels" ? rr() : vd(), l = wz.canal === "reels" ? itensReels() : [];
+      if ($("#rrLeg")) R.legenda = $("#rrLeg").value; if ($("#vdLegendaInsta")) R.legendaInsta = $("#vdLegendaInsta").value;
+      const it0 = wz.canal === "reels" ? l[0] : null;
+      const tipo = wz.canal === "video" ? "Vídeo" : R.carrossel ? "Carrossel de preços" : "Reels";
+      const sug = velho ? velho.nome : `${tipo} · ${it0 ? limparNome(it0.nome || "").split(" ").slice(0, 4).join(" ") : (R.nome || "")}`.replace(/ · $/, "");
+      const nome = await pedirNomeProj(sug.slice(0, 60)); if (!nome) return;
+      const r = R.resultado, final = !!r || (R.carrossel && wz.passo === "kPronto");
+      P = { canal: wz.canal, passo: wz.passo, estado: final ? "final" : "rascunho", capa: miniDaTela(), nome, rotulo: tipo, dados: { wz: copiaSalvavel(wz) } };
     } else return;
     P.id = velho ? velho.id : "pj" + Date.now().toString(36); P.tipo = "fluxo"; P.criado = velho ? velho.criado : Date.now(); P.atualizado = Date.now();
     try { await projDB.salvar(P); } catch (e) { toast("Sem espaço para salvar o projeto"); return; }
     wz.projId = P.id; toast(velho ? "Projeto atualizado em Projetos" : "Projeto salvo em Projetos");
   }
+  /** Cópia do que está sendo criado, para guardar: tira o que não dá para guardar (prévias, quadros, links temporários) e mantém os arquivos */
+  function copiaSalvavel(o, prof = 0) {
+    if (o == null || typeof o !== "object") return typeof o === "function" ? undefined : o;
+    if (o instanceof Blob) return o;
+    if (prof > 8 || (typeof Node !== "undefined" && o instanceof Node) || (typeof ImageBitmap !== "undefined" && o instanceof ImageBitmap) || (typeof AudioContext !== "undefined" && o instanceof AudioContext)) return undefined;
+    if (Array.isArray(o)) return o.map((x) => copiaSalvavel(x, prof + 1));
+    if (Object.getPrototypeOf(o) !== Object.prototype && Object.getPrototypeOf(o) !== null) return undefined;
+    const n = {}; Object.keys(o).forEach((k) => { if (k === "tocando" || k === "pj") return; const v = o[k]; if (typeof v === "string" && v.startsWith("blob:")) return; const c = copiaSalvavel(v, prof + 1); if (c !== undefined) n[k] = c; }); return n;
+  }
+  /** Ao abrir: refaz os links dos arquivos guardados (vídeo pronto, vídeo escolhido) */
+  function religarArquivos(o, prof = 0) {
+    if (!o || typeof o !== "object" || o instanceof Blob || prof > 8) return;
+    if (o.blob instanceof Blob && !o.url) o.url = URL.createObjectURL(o.blob);
+    if (o.arquivo instanceof Blob && !o.url) o.url = URL.createObjectURL(o.arquivo);
+    Object.values(o).forEach((v) => religarArquivos(v, prof + 1));
+  }
+  /** Miniatura do projeto: o que está na tela agora (prévia ou vídeo pronto) */
+  function miniDaTela() {
+    const el = [...document.querySelectorAll("#wzCorpo canvas, #wzCorpo video")].find((e) => (e.width || e.videoWidth) > 60);
+    if (!el) return "";
+    try { const w = el.videoWidth || el.width, h = el.videoHeight || el.height, k = 220 / Math.max(w, h), m = document.createElement("canvas"); m.width = Math.round(w * k); m.height = Math.round(h * k); m.getContext("2d").drawImage(el, 0, 0, m.width, m.height); return m.toDataURL("image/jpeg", 0.8); } catch (e) { return ""; }
+  }
   /** Abre o projeto salvo no lugar onde ele foi feito, do jeito que estava */
   function abrirProjetoFluxo(P) {
+    if (P.canal === "reels" || P.canal === "video") {
+      const w = P.dados.wz; religarArquivos(w);
+      wz = { ...w, passo: P.passo || w.passo, veioDaLista: true, projId: P.id };
+      marcados.clear(); irPara("criar"); mostrarPasso(); scrollTo(0, 0); return;
+    }
     if (P.canal === "cartas") {
       const d = JSON.parse(JSON.stringify(P.dados));
       wz = { canal: "cartas", passo: P.passo && /^ka/.test(P.passo) ? P.passo : "kaRevisar", veioDaLista: true, projId: P.id, car: { ...d, padrao: d.telas, temSalvo: false, resp: null, sel: 0, campo: "titulo" } };
@@ -11775,7 +11817,7 @@ Deixe a parte de baixo da imagem mais limpa, porque vai receber uma caixa de tex
 Sem nenhum texto, letra, número ou logo na imagem.`;
   function cartaoPj(P) {
     if (P.tipo === "fluxo") {
-      const sub = P.canal === "cartas" ? `Carrossel · ${(P.dados.telas || []).length} telas` : P.dados.tipo === "seg" ? "Seguidores" : "Corre pros Stories";
+      const sub = P.canal === "cartas" ? `Carrossel · ${(P.dados.telas || []).length} telas` : P.rotulo ? P.rotulo : P.dados.tipo === "seg" ? "Seguidores" : "Corre pros Stories";
       const est = P.estado === "final" ? `<span class="pj-st pj-st--f">Finalizado · pronto pra postar</span>` : `<span class="pj-st">Rascunho</span>`;
       return `<button type="button" class="pj-card" data-pj-abrir="${P.id}"><span class="pj-th">${P.capa ? `<img src="${P.capa}" alt="">` : `<svg class="ic-mono"><use href="#i-pasta"/></svg>`}</span><span class="pj-tx"><b>${esc(P.nome || "Sem nome")}</b><small>${sub}</small>${est}</span></button>`;
     }
@@ -11792,9 +11834,9 @@ Sem nenhum texto, letra, número ou logo na imagem.`;
       const nR = L.filter((p) => p.estado !== "final").length, nF = L.length - nR, cheio = L.length >= LIMITE_PROJ;
       c.innerHTML = `<div class="ka2 pj">
         <h2 class="wz-titulo">Projetos <small class="pj-conta">${L.length} de ${LIMITE_PROJ}</small></h2>
-        <p class="nota">Aqui ficam os trabalhos que você salvou no Carrossel, no Seguidores e no Corre pros Stories (botão "Salvar em Projetos"). Toque num projeto para continuar de onde parou.</p>
+        <p class="nota">Aqui ficam os trabalhos que você salvou no Reels, no Vídeo, no Carrossel, no Seguidores e no Corre pros Stories (botão "Salvar em Projetos"). Toque num projeto para continuar de onde parou.</p>
         <div class="ed-chips ch-chips">${[["todos", `Todos (${L.length})`], ["rascunho", `Rascunhos (${nR})`], ["final", `Finalizados (${nF})`]].map(([k, n]) => `<button type="button" data-pj-filtro="${k}" class="${f === k ? "on" : ""}">${n}</button>`).join("")}</div>
-        <div class="pj-lista">${vis.map(cartaoPj).join("") || `<p class="pj-vazio">${L.length ? "Nada aqui por enquanto." : "Você ainda não tem projetos. Monte um Carrossel, um Seguidores ou um Corre pros Stories e toque em Salvar em Projetos: ele fica guardado aqui até a hora de postar."}</p>`}</div>
+        <div class="pj-lista">${vis.map(cartaoPj).join("") || `<p class="pj-vazio">${L.length ? "Nada aqui por enquanto." : "Você ainda não tem projetos. Monte um Reels, um Vídeo, um Carrossel, um Seguidores ou um Corre pros Stories e toque em Salvar em Projetos: ele fica guardado aqui até a hora de postar."}</p>`}</div>
         ${cheio ? `<p class="nota pj-cheio">Você chegou ao limite de ${LIMITE_PROJ} projetos. Apague um que já postou para salvar outro.</p>` : ""}
       </div>`;
       return;
