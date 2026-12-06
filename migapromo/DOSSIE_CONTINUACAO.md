@@ -287,3 +287,7 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 
 ## v491
 - Tela do Seguidores reorganizada (esboço aprovado): prévia pequena ao lado de "Ver com música" e "Editar textos"; cartões numerados 1 Número (chips + Outro número e Meta lado a lado), 2 Cor e efeito (bolinhas de cor com nome, barrinha, efeito), 3 Música, 4 Foto da Miga (Roupa/Fundo/Pose em linhas que abrem a lista `escolherOpcao`, Copiar prompt + Anexar foto lado a lado), Legenda (Copiar/Salvar) e "Criar o vídeo" no fim. Classes `.sg-*`. A tela do "Corre pros Stories" não mudou.
+
+## v492
+- Seguidores: tirado o espaço vazio embaixo de "Criar o vídeo" (#wzCorpo tinha padding-bottom 150px para rodapé fixo; agora 8px quando tem `.sg-rodape`).
+- "Reels pronto" do Seguidores no padrão das outras telas prontas: vídeo `rr-pronto`, legenda `rr-leg`, botões `rp-adesivo` de dois em dois (Copiar legenda/Baixar vídeo, Baixar capa/Copiar texto alternativo), "Mudar e regravar" e rodapé `rp-rod2` com "Postar no Instagram" + link "Voltar para a lista".

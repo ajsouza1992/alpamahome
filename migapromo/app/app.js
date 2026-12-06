@@ -10130,24 +10130,15 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     }
     if (wz.passo === "chPronto") {
       const r = CH.resultado; if (CH.legenda == null) CH.legenda = CH.legendaIA || legendaChamada(CH);
+      /* Mesmo jeito das outras telas prontas: vídeo, legenda, botões de dois em dois e o botão rosa embaixo */
       c.innerHTML = `<h2 class="wz-titulo">Reels pronto</h2>
-        <div class="rp-grade"><div class="rp-midia">
-          <figure class="rp-video"><video src="${r.url}" controls playsinline></video><figcaption>Vídeo · ${r.mp4 ? "MP4" : "WebM"}</figcaption></figure>
-          <figure class="rp-capa"><img src="${URL.createObjectURL(r.capa)}" alt="Capa do Reels"><figcaption>Capa</figcaption></figure></div>
-        <div class="rp-acoes">
-          <button type="button" class="btn btn--rosa" id="chPostar">Postar</button>
-          <div class="est-ctrl est-ctrl--3 rp-tiles">
-            <button type="button" class="est-btn" id="chBaixar"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><b>Baixar vídeo</b></button>
-            <button type="button" class="est-btn" id="chBaixarCapa"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg><b>Baixar capa</b></button>
-            <button type="button" class="est-btn" id="chRefazer"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg><b>Mudar e regravar</b></button>
-          </div>
-          <div class="campo"><span>Legenda pronta</span><textarea id="chLegenda" rows="9">${esc(CH.legenda)}</textarea></div>
-          <button type="button" class="btn btn--branco" id="chCopiar">Copiar legenda</button>
-          <div class="campo"><span>Texto alternativo</span><textarea id="chAlt" rows="4">${esc(CH.alt || altChamada(CH))}</textarea></div>
-          <button type="button" class="btn btn--branco" id="chCopiarAlt">Copiar texto alternativo</button>
-          ${r.mp4 ? "" : '<p class="nota">Este celular grava em WebM: o WhatsApp aceita, mas o Instagram pode recusar.</p>'}
-          <button type="button" class="link-sel rp-voltar" id="wzNovo">Voltar para a lista</button>
-        </div></div>`;
+        <div class="wz-previa rt-video rp-prev rr-pronto"><video src="${r.url}" playsinline loop autoplay muted controls></video></div>
+        <textarea id="chLegenda" class="rr-leg" aria-label="Legenda (toque para editar)">${esc(CH.legenda)}</textarea>
+        <div class="rp-duas"><button type="button" class="btn btn--branco rp-adesivo" id="chCopiar">Copiar legenda</button><button type="button" class="btn btn--branco rp-adesivo" id="chBaixar">Baixar vídeo</button></div>
+        <div class="rp-duas"><button type="button" class="btn btn--branco rp-adesivo" id="chBaixarCapa">Baixar capa</button><button type="button" class="btn btn--branco rp-adesivo" id="chCopiarAlt2">Copiar texto alternativo</button></div>
+        <button type="button" class="btn btn--branco rp-adesivo" id="chRefazer">Mudar e regravar</button>
+        ${r.mp4 ? "" : '<p class="nota">Este celular grava em WebM: o WhatsApp aceita, mas o Instagram pode recusar.</p>'}
+        <div class="wz-rodape pr-rodape rp-rod2"><button type="button" class="btn btn--rosa wz-continuar" id="chPostar">Postar no Instagram</button><button type="button" class="rp-link" id="wzNovo">Voltar para a lista</button></div>`;
     }
   }
   /* ===== Corre pros Stories novo: Vídeo (Reels de 12 s) ou Imagem com caixinha de pergunta ===== */
