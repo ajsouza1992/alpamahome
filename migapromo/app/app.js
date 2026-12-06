@@ -8273,7 +8273,7 @@ ${roteiro}
 Regras:
 - A tela 1 é a capa: um gancho forte que dá vontade de arrastar para o lado.
 - As telas do meio ensinam (uma dica por tela, numeradas: *1.*, *2.*...).
-- A última tela chama para seguir o perfil e entrar no canal do WhatsApp (link na bio).
+- A última tela é para VENDER: chama para comprar pelos links (os links dos produtos estão na bio e no canal do WhatsApp). Nada de pedir comentário ou seguidor.
 - O @ do perfil é ${arroba(config.instagram) || "@migapromo.oficial"}: escreva sempre exatamente assim, completo.
 - ${corBase && corBase !== "alterna" ? `Todas as telas com a cor "${corBase}".` : 'Comece pela cor "branco" e depois alterne entre "rosa", "creme" e "preto".'}
 
@@ -8288,7 +8288,7 @@ Campos de cada tela:
 - lugar_texto: "cima" (capa e última tela) ou "esquerda" (telas do meio). A personagem fica do outro lado.
 
 Crie também:
-- legenda: a legenda do post (gancho + resumo das dicas + chamada para salvar e comentar) e no final exatamente 5 hashtags relacionadas ao assunto.
+- legenda: a legenda do post (gancho + resumo das dicas + chamada para comprar pelo link da bio, com urgência) e no final exatamente 5 hashtags relacionadas ao assunto.
 
 Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
 {"legenda": "Texto da legenda...\\n\\n#tag1 #tag2 #tag3 #tag4 #tag5",

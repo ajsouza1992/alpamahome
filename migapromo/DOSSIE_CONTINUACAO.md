@@ -327,3 +327,6 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 ## v500
 - Carrossel: a foto fica sempre original (sem zoom e sem corte); só o texto se adapta ao espaço livre (layoutAutoKa não mexe mais na foto).
 - Selo amarelo (seloCarta): texto centrado pela altura real das letras e emoji com contorno escuro para não sumir no amarelo. Usado nas telas com e sem foto.
+
+## v501
+- Pedido da IA do carrossel: última tela e legenda focadas em vender (links na bio e no canal), sem pedir comentário/seguidor.
