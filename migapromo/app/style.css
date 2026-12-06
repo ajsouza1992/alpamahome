@@ -3174,3 +3174,33 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 /* v507: botões brancos com ícone ficam em linha e com contorno (também no modo escuro do celular) */
 .btn.rp-adesivo.btn-ic { display: flex !important; flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
 .btn.rp-adesivo.btn--branco { border: 2px solid var(--linha, #e9e4d8) !important; }
+/* Quem não te segue */
+.ns-arq { display: flex; align-items: center; justify-content: center; width: 100%; cursor: pointer; }
+.ns-passos { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 8px; font-size: 14px; line-height: 1.4; }
+.ns-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0 10px; }
+.ns-nums div { background: var(--campo); border-radius: 14px; padding: 8px 4px; text-align: center; display: grid; }
+.ns-nums small { font-size: 11px; font-weight: 600; color: var(--cinza); }
+.ns-nums b { font-size: 20px; font-weight: 800; line-height: 1.2; }
+.ns-nums .ns-dest { background: var(--rosa); color: #fff; }
+.ns-nums .ns-dest small { color: #ffe3ec; }
+.ns-dia { background: var(--amarelo-claro); border-radius: 14px; padding: 8px 12px; font-size: 13px; font-weight: 600; display: grid; gap: 6px; }
+.ns-dia i { display: block; height: 8px; border-radius: 9px; background: #fff; overflow: hidden; }
+.ns-dia i b { display: block; height: 100%; background: var(--rosa); border-radius: 9px; }
+.ns-dia--cheio { background: var(--rosa-claro); color: var(--rosa-escuro); }
+.ns-busca { margin: 10px 0 8px; }
+.ns-busca input { width: 100%; }
+.ns-abas { margin-bottom: 4px; }
+.ns-lista { display: grid; }
+.ns-it { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--linha); }
+.ns-it:last-of-type { border-bottom: 0; }
+.ns-nome { flex: 1; min-width: 0; display: grid; }
+.ns-nome b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-nome small { font-size: 11.5px; color: var(--cinza); }
+.ns-it--feito .ns-nome b { text-decoration: line-through; color: var(--placeholder); }
+.ns-bts { display: flex; gap: 5px; flex: none; }
+.ns-bt { min-height: 34px; padding: 0 11px; border: 2px solid var(--linha); border-radius: 999px; background: #fff; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--preto); cursor: pointer; }
+.ns-bt--rosa { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+.ns-mais { margin-top: 8px; min-height: 44px; border: 2px dashed var(--linha); border-radius: 999px; background: none; font: inherit; font-weight: 700; color: var(--rosa); cursor: pointer; }
+.ns-vazio { text-align: center; color: var(--cinza); font-size: 14px; padding: 18px 0 6px; margin: 0; }
+.ns-rod { margin: 12px 0 0; text-align: center; }
+.ns-novo { cursor: pointer; display: inline; }

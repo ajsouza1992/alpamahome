@@ -353,3 +353,8 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 
 ## v508
 - Trabalho que já está em Projetos (wz.projId): o botão vira "Salvar" (rotuloSalvarProj + MutationObserver no #wzCorpo) e salva por cima sem pedir o nome.
+
+## v509 — Quem não te segue
+- Novo canal `naosegue` (Início → Mais → "Quem não te segue"). Lê o export oficial do Instagram (.zip ou followers/following .json/.html soltos), tudo local no aparelho (localStorage `miga_naosegue`).
+- Lista quem você segue e não te segue de volta: Abrir (abre o perfil), Feito, Manter. Limite seguro de 80 por dia com contador.
+- Sem automação: o usuário deixa de seguir manualmente no Instagram. Export não traz foto, então só aparece o @.

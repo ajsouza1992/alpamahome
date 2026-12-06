@@ -3457,7 +3457,7 @@
   function pintarCatPp(c) { c = NOME_CAT[c] ? c : "outros"; $("#ppCatNome").textContent = NOME_CAT[c]; $("#ppCatIc").innerHTML = `<svg viewBox="0 0 24 24">${ICONE_CAT[c]}</svg>`; }
   /* ---------- Início ---------- */
   let acaoPendente = null;
-  const ACOES_INICIO = [["roteiro", "Postar", "i-enviar"], ["projetos", "Projetos", "i-pasta"], ["reels", "Reels", "i-reels"], ["carrossel", "Carrossel", "i-carrossel"], ["video", "Vídeo", "i-rede-video"], ["cupons", "Cupons", "i-etiqueta"], ["chamada", "Corre pros Stories", "i-rede-insta"], ["seguidores", "Seguidores", "i-festa"], ["livre", "Colagem", "i-rede-grade"], ["criacaoia", "Criação IA", "i-brilho"], ["carvid", "Carrossel de vídeos", "i-carrossel"], ["continuar", "Continuar", "i-continuar"]];
+  const ACOES_INICIO = [["roteiro", "Postar", "i-enviar"], ["projetos", "Projetos", "i-pasta"], ["reels", "Reels", "i-reels"], ["carrossel", "Carrossel", "i-carrossel"], ["video", "Vídeo", "i-rede-video"], ["cupons", "Cupons", "i-etiqueta"], ["chamada", "Corre pros Stories", "i-rede-insta"], ["seguidores", "Seguidores", "i-festa"], ["livre", "Colagem", "i-rede-grade"], ["criacaoia", "Criação IA", "i-brilho"], ["carvid", "Carrossel de vídeos", "i-carrossel"], ["naosegue", "Quem não te segue", "i-pessoa"], ["continuar", "Continuar", "i-continuar"]];
   function renderInicio() {
     pintarSiteInicio();
     const h = new Date().getHours(); $("#inOla").textContent = `${h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}, miga! 💖`;
@@ -3521,6 +3521,7 @@
     if (k === "carrossel") { abrirCartas(); return; }
     if (k === "carvid") { abrirCarVideos(); return; }
     if (k === "projetos") { abrirProjetos(); return; }
+    if (k === "naosegue") { abrirNaoSegue(); return; }
     if (k === "continuar") { continuarProgresso(); return; }
     // precisa escolher os produtos: vai para a Lista já selecionando
     acaoPendente = k; filtroLista = "todas"; limparBusca(); irPara("postar"); marcados.clear(); modoVarios = true; renderFila();
@@ -3715,6 +3716,7 @@
     livre: { nome: "Colagem", cor: "#1d1d1f", desc: "Imagem com vários produtos, do seu jeito", icone: "i-rede-grade" },
     cartas: { nome: "Carrossel", cor: "#e8336d", desc: "Carrossel de dicas, do seu jeito", icone: "i-carrossel" },
     projeto: { nome: "Projetos", cor: "#e8336d", desc: "Carrosséis e vídeos com a Miga, guardados para postar depois", icone: "i-pasta" },
+    naosegue: { nome: "Quem não te segue", cor: "#e8336d", desc: "Compara quem você segue com quem te segue", icone: "i-pessoa" },
     carvid: { nome: "Carrossel de vídeos", cor: "#e8336d", desc: "Capa, até 5 vídeos com o selo da Miga e capa final", icone: "i-carrossel" },
     personagem: { nome: "Criação IA", cor: "#e8336d", desc: "Ela mostrando o produto, com textos, logo e @", icone: "i-pessoa" },
     chamada: { nome: "Corre pros Stories", cor: "#1d1d1f", desc: "Reels chamando pros seus stories", icone: "i-rede-insta" },
@@ -3732,7 +3734,7 @@
   const NOME_PASSO = { pjLista: "Projetos", pjNovo: "Novo", pjRoteiro: "Roteiro", pjFotos: "Fotos", pjAjustar: "Ajustar", pjPronto: "Pronto", pjVideo: "Vídeo", canal: "Tipo", produto: "Produto", rItens: "Produtos", rOrdem: "Ordem", rModelo: "Arte", rPronto: "Vídeo", rDepois: "Postar", kCarrossel: "Arte", kPronto: "Pronto",
     grade: "Formato", itens: "Produtos", tema: "Arte", livre: "Pronto", vDados: "Dados", vArquivo: "Vídeo", vTema: "Estilo", vPronto: "Pronto", cEscolher: "Cupons", cPronto: "Pronto",
     chEditar: "Editar", chPronto: "Pronto", chInicio: "Assunto", chImg: "Arte", chImgPostar: "Postar", chFim: "Pronto", chRevisar: "Revisar", chPostar: "Postar",
-    peEscolher: "Escolher", peFoto: "Foto", pePrompt: "Vídeo", peMontar: "Montar", peLugares: "Lugares", peRodar: "Postar", peResumo: "Pronto", kaInicio: "Telas", kaRevisar: "Revisar", kaPostar: "Postar", kaPronto: "Pronto", cvMontar: "Montar", cvAjustes: "Ajustes", cvPronto: "Pronto",
+    peEscolher: "Escolher", peFoto: "Foto", pePrompt: "Vídeo", peMontar: "Montar", peLugares: "Lugares", peRodar: "Postar", peResumo: "Pronto", nsArquivo: "Arquivo", nsLista: "Lista", kaInicio: "Telas", kaRevisar: "Revisar", kaPostar: "Postar", kaPronto: "Pronto", cvMontar: "Montar", cvAjustes: "Ajustes", cvPronto: "Pronto",
     lugares: "Lugares", mensagem: "Mensagem", rpConferir: "Arte", rodar: "Postar", resumo: "Pronto", montagem: "Arte", postar: "Postar", tipoWhats: "Tipo", enviar: "Enviar", telegram: "Enviar" };
   function passosDe(canal) {
     const l = passosBase(canal);
@@ -3746,6 +3748,7 @@
     if (canal === "personagem") { const t = wz && wz.pe ? wz.pe.tipo : "imagem"; // Foto com produto · Vídeo com produto · Vídeo sem produto
       return t === "chamada" ? ["peEscolher", "pePrompt", "peMontar", "peLugares", "peRodar", "peResumo"] : t === "imagem" ? ["peEscolher", "peFoto", "peMontar", "peLugares", "peRodar", "peResumo"] : ["peEscolher", "peFoto", "pePrompt", "peMontar", "peLugares", "peRodar", "peResumo"]; }
     if (canal === "cartas") return ["kaInicio", "kaRevisar", "kaPostar", "kaPronto"];
+    if (canal === "naosegue") return ["nsArquivo", "nsLista"];
     if (canal === "carvid") return ["cvMontar", "cvAjustes", "cvPronto"];
     if (canal === "projeto") { const P = wz.pj && wz.pj.atual; return !P || wz.passo === "pjLista" || wz.passo === "pjNovo" ? ["pjLista"] : P.tipo === "video" ? ["pjLista", "pjVideo"] : ["pjLista", "pjRoteiro", "pjFotos", "pjAjustar", "pjPronto"]; }
     if (canal === "reels") return wz.reels && wz.reels.carrossel ? ["canal", "rItens", "kCarrossel", "kPronto", "rDepois"] : ["canal", "rItens", "rModelo", "rPronto", "rDepois"];
@@ -3799,7 +3802,7 @@
   function guardarProgresso() {
     try {
       // Terminou (chegou no resumo ou o vídeo/Reels ficou pronto): não tem mais o que continuar
-      if (wz.canal === "chamada" || wz.canal === "cupons" || wz.canal === "cartas" || wz.canal === "carvid" || wz.canal === "projeto" || wz.canal === "personagem") return; // temas prontos não guardam "continuar"
+      if (wz.canal === "chamada" || wz.canal === "cupons" || wz.canal === "cartas" || wz.canal === "carvid" || wz.canal === "projeto" || wz.canal === "naosegue" || wz.canal === "personagem") return; // temas prontos não guardam "continuar"
       if (wz.passo === "resumo" || (wz.reels && wz.reels.resultado) || (wz.video && wz.video.resultado)) { localStorage.removeItem("miga_progresso"); return; }
       // Voltar para a lista (ou abrir o app de novo) NÃO apaga onde você parou
       if (!wz.canal || !wz.passo || PASSOS_FINAIS.includes(wz.passo)) return;
@@ -3874,6 +3877,7 @@
     if (wz.canal === "cartas") { telaCartas(c); return; }
     if (wz.canal === "carvid") { telaCarVid(c); return; }
     if (wz.canal === "projeto") { telaProjeto(c); return; }
+    if (wz.canal === "naosegue") { telaNaoSegue(c); return; }
     if (wz.passo === "produto") {
       const l2 = fila().filter((x) => !x.carregando && (wz.filtroCat === undefined || wz.filtroCat === "todas" || (x.categoria || "outros") === wz.filtroCat));
       c.innerHTML = `<h2 class="wz-titulo">Qual produto?</h2>
@@ -11869,6 +11873,126 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   function rotuloSalvarProj() { document.querySelectorAll("[data-salvar-proj]").forEach((b) => { const txt = wz && wz.projId ? "Salvar" : "Salvar em Projetos"; const n = [...b.childNodes].reverse().find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) { if (n.textContent.trim() !== txt) n.textContent = txt; } else b.append(txt); }); }
   new MutationObserver(() => rotuloSalvarProj()).observe($("#wzCorpo"), { childList: true });
   $("#wzCorpo").addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-salvar-proj]")) salvarComoProjeto(); });
+  /* ===================== Quem não te segue: compara o arquivo exportado do Instagram (fica só no celular) ===================== */
+  const NS_CHAVE = "miga_naosegue", NS_LIMITE = 80;
+  function nsLer() { try { return JSON.parse(localStorage.getItem(NS_CHAVE) || "null"); } catch (e) { return null; } }
+  function nsGuardar(D) { try { localStorage.setItem(NS_CHAVE, JSON.stringify(D)); } catch (e) { toast("Sem espaço para guardar a lista neste celular"); } }
+  const nsHoje = () => new Date().toDateString();
+  const nsFeitosHoje = (D) => (D.dia && D.dia.d === nsHoje() ? D.dia.n : 0);
+  function abrirNaoSegue() {
+    const D = nsLer();
+    wz = { canal: "naosegue", passo: D && D.seguindo ? "nsLista" : "nsArquivo", veioDaLista: false, deInicio: true, ns: { aba: "fazer", busca: "", mostrar: 60 } };
+    marcados.clear(); irPara("criar"); mostrarPasso(); scrollTo(0, 0);
+  }
+  /** Lê os arquivos do .zip do Instagram (só o que precisa: seguidores e seguindo) */
+  async function nsLerZip(arq) {
+    const buf = new Uint8Array(await arq.arrayBuffer()), dv = new DataView(buf.buffer); let fim = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { fim = i; break; }
+    if (fim < 0) throw new Error("zip");
+    const n = dv.getUint16(fim + 10, true); let p = dv.getUint32(fim + 16, true); const saida = [];
+    for (let k = 0; k < n && dv.getUint32(p, true) === 0x02014b50; k++) {
+      const met = dv.getUint16(p + 10, true), tam = dv.getUint32(p + 20, true), ln = dv.getUint16(p + 28, true), le = dv.getUint16(p + 30, true), lc = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const nome = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + ln)); p += 46 + ln + le + lc;
+      if (!nsArquivoUtil(nome)) continue;
+      const ini = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), dados = buf.subarray(ini, ini + tam);
+      let txt;
+      if (met === 0) txt = new TextDecoder().decode(dados);
+      else if (met === 8) { if (typeof DecompressionStream === "undefined") throw new Error("inflate"); txt = await new Response(new Blob([dados]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+      else continue;
+      saida.push({ nome, txt });
+    }
+    return saida;
+  }
+  const nsArquivoUtil = (nome) => /(^|\/)(followers(_\d+)?|following)\.(json|html)$/i.test(nome);
+  /** Tira os @ de um arquivo (JSON ou HTML do Instagram) */
+  function nsArrobas(txt) {
+    const s = new Set(), poe = (u) => { u = String(u || "").trim().replace(/^@/, "").toLowerCase(); if (/^[a-z0-9._]{1,30}$/.test(u)) s.add(u); };
+    const doLink = (h) => { const m = String(h || "").match(/instagram\.com\/(?:_u\/)?([A-Za-z0-9._]+)/); return m ? m[1] : ""; };
+    let j = null; try { j = JSON.parse(txt); } catch (e) { j = null; }
+    if (j) { const anda = (o, titulo) => { if (Array.isArray(o)) { o.forEach((x) => anda(x, titulo)); return; } if (!o || typeof o !== "object") return;
+        if (Array.isArray(o.string_list_data)) { o.string_list_data.forEach((d) => poe(d.value || o.title || doLink(d.href))); if (!o.string_list_data.length) poe(o.title); return; }
+        Object.values(o).forEach((v) => anda(v, titulo)); }; anda(j); }
+    else { const re = /instagram\.com\/(?:_u\/)?([A-Za-z0-9._]+)/g; let m; while ((m = re.exec(txt))) poe(m[1]); }
+    return s;
+  }
+  async function nsCarregar(arquivos) {
+    let partes = [];
+    try {
+      for (const a of arquivos) {
+        if (/\.zip$/i.test(a.name) || a.type === "application/zip" || a.type === "application/x-zip-compressed") partes = partes.concat(await nsLerZip(a));
+        else if (nsArquivoUtil(a.name)) partes.push({ nome: a.name, txt: await a.text() });
+      }
+    } catch (e) { toast(e && e.message === "inflate" ? "Este navegador não abre o .zip: descompacte e escolha os arquivos followers e following" : "Não consegui abrir esse arquivo. Escolha o .zip que o Instagram mandou"); return; }
+    const seg = new Set(), sigo = new Set();
+    partes.forEach(({ nome, txt }) => { const alvo = /following\./i.test(nome) ? sigo : seg; nsArrobas(txt).forEach((u) => alvo.add(u)); });
+    if (!sigo.size || !seg.size) { toast(!partes.length ? "Não achei seguidores nesse arquivo. Exporte de novo marcando Seguidores e seguindo" : !sigo.size ? "Faltou o arquivo de quem você segue (following)" : "Faltou o arquivo dos seus seguidores (followers)"); return; }
+    const ant = nsLer() || {}, nao = [...sigo].filter((u) => !seg.has(u)).sort();
+    const D = { seguindo: sigo.size, seguidores: seg.size, nao, feitos: ant.feitos || {}, manter: ant.manter || {}, dia: ant.dia || null, em: Date.now() };
+    nsGuardar(D); wz.passo = "nsLista"; wz.ns.aba = "fazer"; wz.ns.mostrar = 60; mostrarPasso(); scrollTo(0, 0);
+    toast(`${nao.length} ${nao.length === 1 ? "conta não te segue" : "contas não te seguem"} de volta`);
+  }
+  function nsPassoAPasso() {
+    folhaEst("Exportar do Instagram", `<ol class="ns-passos">
+      <li>No Instagram, toque no seu <b>Perfil</b> e no <b>menu ☰</b>.</li>
+      <li>Toque em <b>Central de Contas</b>.</li>
+      <li>Toque em <b>Suas informações e permissões</b>.</li>
+      <li>Toque em <b>Exportar suas informações</b> e em <b>Criar exportação</b>.</li>
+      <li>Escolha a sua conta e <b>Exportar para o dispositivo</b>.</li>
+      <li>Em Informações, deixe só <b>Seguidores e seguindo</b> (Atual).</li>
+      <li>Período <b>Desde o início</b> e formato <b>JSON</b>. Toque em <b>Iniciar exportação</b>.</li>
+      <li>Quando o Instagram avisar, baixe o <b>.zip</b> e escolha ele aqui.</li></ol>`);
+  }
+  function nsListaFiltrada(D) {
+    const W = wz.ns, b = W.busca.trim().replace(/^@/, "").toLowerCase();
+    let l = W.aba === "feitos" ? Object.keys(D.feitos).sort((x, y) => D.feitos[y] - D.feitos[x]) : W.aba === "manter" ? Object.keys(D.manter).sort() : D.nao.filter((u) => !D.feitos[u] && !D.manter[u]);
+    if (b) l = l.filter((u) => u.includes(b));
+    return l;
+  }
+  function nsItens(D) {
+    const W = wz.ns, l = nsListaFiltrada(D), hoje = nsHoje();
+    if (!l.length) return `<p class="ns-vazio">${W.busca ? "Nenhum @ com essa busca." : W.aba === "fazer" ? "Pronto! Ninguém para revisar aqui." : W.aba === "feitos" ? "Você ainda não marcou nenhum como feito." : "Nenhuma conta guardada para manter."}</p>`;
+    return l.slice(0, W.mostrar).map((u) => {
+      const feito = W.aba === "feitos", sub = feito ? (new Date(D.feitos[u]).toDateString() === hoje ? "Feito hoje" : "Feito em " + new Date(D.feitos[u]).toLocaleDateString("pt-BR")) : W.aba === "manter" ? "Você vai manter" : "Não te segue";
+      const bts = feito ? `<button type="button" class="ns-bt" data-ns-desfazer="${esc(u)}">Desfazer</button>` : W.aba === "manter" ? `<button type="button" class="ns-bt" data-ns-desmanter="${esc(u)}">Tirar</button>` : `<button type="button" class="ns-bt ns-bt--rosa" data-ns-abrir="${esc(u)}">Abrir</button><button type="button" class="ns-bt" data-ns-feito="${esc(u)}">Feito</button><button type="button" class="ns-bt" data-ns-manter="${esc(u)}">Manter</button>`;
+      return `<div class="ns-it${feito ? " ns-it--feito" : ""}"><span class="ns-nome"><b>@${esc(u)}</b><small>${sub}</small></span><span class="ns-bts">${bts}</span></div>`;
+    }).join("") + (l.length > W.mostrar ? `<button type="button" class="ns-mais" data-ns-mais>Mostrar mais (${l.length - W.mostrar})</button>` : "");
+  }
+  function telaNaoSegue(c) {
+    const D = nsLer(), W = wz.ns;
+    if (wz.passo === "nsArquivo" || !D || !D.seguindo) {
+      c.innerHTML = `<h2 class="wz-titulo">Quem não te segue</h2><p class="nota">Compare quem você segue com quem te segue e limpe a sua lista com segurança.</p>
+        <div class="sg-card"><h3 class="sg-tit"><span class="sg-n">1</span>Exporte do Instagram</h3>
+          <p class="nota">Central de Contas → Suas informações e permissões → Exportar suas informações → Seguidores e seguindo (Atual, JSON).</p>
+          <button type="button" class="btn btn--branco rp-adesivo" id="nsPassos">Ver o passo a passo</button></div>
+        <div class="sg-card"><h3 class="sg-tit"><span class="sg-n">2</span>Carregue o arquivo</h3>
+          <label class="btn btn--rosa ns-arq">Escolher o arquivo .zip<input type="file" id="nsArq" accept=".zip,.json,.html,application/zip,application/json,text/html" multiple hidden></label>
+          <p class="nota">Também aceita os arquivos followers e following soltos.</p></div>
+        <p class="nota">O arquivo fica só neste celular. Nada é enviado.</p>`;
+      return;
+    }
+    const fazer = D.nao.filter((u) => !D.feitos[u] && !D.manter[u]).length, nf = Object.keys(D.feitos).length, nm = Object.keys(D.manter).length, hj = nsFeitosHoje(D);
+    c.innerHTML = `<h2 class="wz-titulo">Quem não te segue</h2>
+      <div class="ns-nums"><div><small>Você segue</small><b>${D.seguindo.toLocaleString("pt-BR")}</b></div><div><small>Te seguem</small><b>${D.seguidores.toLocaleString("pt-BR")}</b></div><div class="ns-dest"><small>Não te seguem</small><b>${fazer.toLocaleString("pt-BR")}</b></div></div>
+      <div class="ns-dia${hj >= NS_LIMITE ? " ns-dia--cheio" : ""}"><span>${hj >= NS_LIMITE ? "Pare por hoje para o Instagram não bloquear" : `Hoje: ${hj} de ${NS_LIMITE} (limite seguro do dia)`}</span><i><b style="width:${Math.min(100, hj / NS_LIMITE * 100)}%"></b></i></div>
+      <div class="colar ns-busca"><input id="nsBusca" type="search" placeholder="Buscar @..." autocomplete="off" value="${esc(W.busca)}"></div>
+      <div class="pe-seg ns-abas">${[["fazer", "Para fazer", fazer], ["feitos", "Feitos", nf], ["manter", "Manter", nm]].map(([k, n, q]) => `<button type="button" data-ns-aba="${k}" class="${W.aba === k ? "on" : ""}">${n}<small>${q}</small></button>`).join("")}</div>
+      <div class="ns-lista" id="nsLista">${nsItens(D)}</div>
+      <p class="nota ns-rod">Lista de ${new Date(D.em).toLocaleDateString("pt-BR")}. Exportou de novo? <label class="rp-link ns-novo">Carregar arquivo novo<input type="file" id="nsArq" accept=".zip,.json,.html,application/zip,application/json,text/html" multiple hidden></label></p>`;
+  }
+  $("#wzCorpo").addEventListener("change", (e) => { if (wz.canal === "naosegue" && e.target.id === "nsArq" && e.target.files && e.target.files.length) nsCarregar([...e.target.files]); });
+  $("#wzCorpo").addEventListener("input", (e) => { if (wz.canal !== "naosegue" || e.target.id !== "nsBusca") return; wz.ns.busca = e.target.value; wz.ns.mostrar = 60; const D = nsLer(); if (D) $("#nsLista").innerHTML = nsItens(D); });
+  $("#wzCorpo").addEventListener("click", (e) => {
+    if (wz.canal !== "naosegue") return; const t = e.target, D = nsLer();
+    if (t.closest("#nsPassos")) { nsPassoAPasso(); return; }
+    if (!D) return; const W = wz.ns, re = () => { nsGuardar(D); const y = scrollY; mostrarPasso(); scrollTo(0, y); };
+    const ab = t.closest("[data-ns-aba]"); if (ab) { W.aba = ab.dataset.nsAba; W.mostrar = 60; re(); return; }
+    if (t.closest("[data-ns-mais]")) { W.mostrar += 100; $("#nsLista").innerHTML = nsItens(D); return; }
+    const ao = t.closest("[data-ns-abrir]"); if (ao) { window.open(`https://www.instagram.com/${encodeURIComponent(ao.dataset.nsAbrir)}/`, "_blank", "noopener"); return; }
+    const fe = t.closest("[data-ns-feito]"); if (fe) { D.feitos[fe.dataset.nsFeito] = Date.now(); const n = nsFeitosHoje(D) + 1; D.dia = { d: nsHoje(), n }; re(); if (n === NS_LIMITE) toast("Chegou em 80 hoje: pare por hoje para o Instagram não bloquear"); return; }
+    const de = t.closest("[data-ns-desfazer]"); if (de) { const u = de.dataset.nsDesfazer; if (new Date(D.feitos[u]).toDateString() === nsHoje() && D.dia && D.dia.d === nsHoje()) D.dia.n = Math.max(0, D.dia.n - 1); delete D.feitos[u]; re(); return; }
+    const mt = t.closest("[data-ns-manter]"); if (mt) { D.manter[mt.dataset.nsManter] = 1; re(); toast("Guardada em Manter"); return; }
+    const dm = t.closest("[data-ns-desmanter]"); if (dm) { delete D.manter[dm.dataset.nsDesmanter]; re(); return; }
+  });
   async function abrirProjetos() {
     let lista = []; try { lista = await projDB.todos(); } catch (e) { toast("Não consegui abrir os projetos neste celular"); }
     lista.sort((a, b) => (b.atualizado || 0) - (a.atualizado || 0));
