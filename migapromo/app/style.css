@@ -3168,3 +3168,6 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 .ka2-ptexto { white-space: normal; text-align: left; font-size: 13.5px; line-height: 1.45; background: var(--campo); border-radius: 14px; padding: 12px; margin: 0 0 10px; }
 .ka2-nota { margin: 0; }
 .ka2-redef { display: flex !important; flex-direction: row !important; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.ka2-mover { display: flex; align-items: center; gap: 12px; }
+.ka2-mover > span { font-size: 13px; font-weight: 700; color: var(--preto, #1d1d1f); }
+.ka2-mover .pe-seg { flex: 1; }

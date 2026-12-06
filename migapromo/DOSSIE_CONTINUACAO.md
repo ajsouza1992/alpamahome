@@ -344,3 +344,6 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 ## v505
 - Texto acha o espaço vazio sozinho (layoutAutoKa): testa em cima, esquerda e direita e escolhe onde cabe maior (lugar_texto da IA só dá preferência). areaFotoKa guarda o contorno da pessoa (topRow/leftCol/rightCol) e a cor do fundo é a mais comum nas bordas.
 - lugar_texto aceita "direita".
+
+## v506
+- Tela com foto: "Mover: Foto | Texto" (K.mover, padrão texto). Com Texto, arrastar na prévia move o texto (tp.x/tp.y, começa do automático). Saíram as barrinhas "Para os lados/Para baixo"; ficam Tamanho do texto e Tamanho da foto.
