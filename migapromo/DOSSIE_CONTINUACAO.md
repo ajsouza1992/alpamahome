@@ -340,3 +340,7 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 
 ## v504
 - Botão Redefinir só com o texto (sem seta).
+
+## v505
+- Texto acha o espaço vazio sozinho (layoutAutoKa): testa em cima, esquerda e direita e escolhe onde cabe maior (lugar_texto da IA só dá preferência). areaFotoKa guarda o contorno da pessoa (topRow/leftCol/rightCol) e a cor do fundo é a mais comum nas bordas.
+- lugar_texto aceita "direita".

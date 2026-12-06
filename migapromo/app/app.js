@@ -8137,13 +8137,16 @@
     let r = null;
     try {
       const W = 120, H = Math.max(1, Math.round(120 * im.naturalHeight / im.naturalWidth)), c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H);
-      const d = g.getImageData(0, 0, W, H).data; let br = 0, bg = 0, bb = 0, n = 0;
-      for (let y = 0; y < 6; y++) for (let xx = 0; xx < 6; xx++) { const o = (y * W + xx) * 4; br += d[o]; bg += d[o + 1]; bb += d[o + 2]; n++; }
-      br /= n; bg /= n; bb /= n; const tem = (xx, y) => { const o = (y * W + xx) * 4; return Math.abs(d[o] - br) + Math.abs(d[o + 1] - bg) + Math.abs(d[o + 2] - bb) > 60; };
-      let topo = 0, esq = 0;
-      for (let y = 0; y < H; y++) { let k = 0; for (let xx = Math.round(W * 0.2); xx < W * 0.8; xx++) if (tem(xx, y)) k++; if (k > W * 0.6 * 0.04) { topo = y / H; break; } }
-      for (let xx = 0; xx < W; xx++) { let k = 0; for (let y = Math.round(H * 0.08); y < H; y++) if (tem(xx, y)) k++; if (k > H * 0.92 * 0.04) { esq = xx / W; break; } }
-      r = { topo, esq, w: im.naturalWidth, h: im.naturalHeight };
+      const d = g.getImageData(0, 0, W, H).data, canto = (x0, y0) => { let r0 = 0, g0 = 0, b0 = 0, n = 0; for (let y = y0; y < y0 + 5; y++) for (let xx = x0; xx < x0 + 5; xx++) { const o = (y * W + xx) * 4; r0 += d[o]; g0 += d[o + 1]; b0 += d[o + 2]; n++; } return [r0 / n, g0 / n, b0 / n]; };
+      // cor do fundo = a cor que mais aparece nas bordas da foto (os cantos podem ter presente, árvore…)
+      const hist = new Map(), soma = new Map(), poe = (xx, y) => { const o = (y * W + xx) * 4, k = (d[o] >> 4) * 256 + (d[o + 1] >> 4) * 16 + (d[o + 2] >> 4); hist.set(k, (hist.get(k) || 0) + 1); const sm = soma.get(k) || [0, 0, 0]; sm[0] += d[o]; sm[1] += d[o + 1]; sm[2] += d[o + 2]; soma.set(k, sm); };
+      for (let xx = 0; xx < W; xx++) { poe(xx, 0); poe(xx, 1); poe(xx, H - 1); } for (let y = 0; y < H; y++) { poe(0, y); poe(W - 1, y); }
+      let kb = 0, nb = -1; hist.forEach((v, k) => { if (v > nb) { nb = v; kb = k; } }); const bg = soma.get(kb).map((v) => v / nb); void canto;
+      const cru = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const o = (y * W + xx) * 4; cru[y * W + xx] = Math.abs(d[o] - bg[0]) + Math.abs(d[o + 1] - bg[1]) + Math.abs(d[o + 2] - bg[2]) > 60 ? 1 : 0; }
+      const oc = (xx, y) => { let k = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a2 = xx + i, b2 = y + j; if (a2 >= 0 && b2 >= 0 && a2 < W && b2 < H) k += cru[b2 * W + a2]; } return cru[y * W + xx] && k >= 4; };
+      const topRow = new Array(W).fill(H), leftCol = new Array(H).fill(W), rightCol = new Array(H).fill(-1);
+      for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) if (oc(xx, y)) { if (topRow[xx] === H) topRow[xx] = y; if (leftCol[y] === W) leftCol[y] = xx; rightCol[y] = xx; }
+      r = { W, H, topRow, leftCol, rightCol, w: im.naturalWidth, h: im.naturalHeight };
     } catch (e) { r = null; }
     areaFotoCache.set(im, r); return r;
   }
@@ -8153,34 +8156,45 @@
   function soltarFotoAuto(t) { const F = t && t.foto; if (!F || F.mexeu) return; const au = autoKa.get(t); if (au) { if (au.F !== F) { F.x = au.F.x || 0; F.y = au.F.y || 0; F.z = au.F.z || 1; } if (!t.tpMexeu) t.autoFixo = { wt: au.wt, sc: au.sc, dx: au.dx, dy: au.dy }; } F.mexeu = true; }
   /** Botão Redefinir: foto e texto voltam para o lugar automático (os textos escritos continuam) */
   function redefinirTelaKa(t) { if (!t) return; if (t.foto) { delete t.foto.x; delete t.foto.y; delete t.foto.z; delete t.foto.mexeu; t.foto.auto = true; } delete t.tp; delete t.tpMexeu; delete t.autoFixo; }
+  const cacheLayoutKa = new WeakMap();
   function layoutAutoKa(x, tela) {
     if (tela.tpMexeu || (tela.tp && !tela.lugar)) return null;
     if (tela.autoFixo) { const r0 = { ...tela.autoFixo, F: tela.foto }; autoKa.set(tela, r0); return r0; } // a foto foi mexida: o texto fica como estava
     const F = tela.foto, fotoLivre = !F.mexeu && !F.x && !F.y && (F.z || 1) === 1, A = fotoLivre ? areaFotoKa(imgCarta(F.src)) : null;
+    const chave = [tela.titulo, tela.texto, tela.botao, tela.lugar, F.src && F.src.length, F.src && F.src.slice(-60), !!A].join("|"), ant = cacheLayoutKa.get(tela);
+    if (ant && ant.chave === chave) { const r0 = { ...ant.r, F }; autoKa.set(tela, r0); return r0; }
     const medir = (wt) => { x.font = "900 96px Poppins"; const lt = quebrarCarta(x, tela.titulo, wt); let larg = Math.max(0, ...lt.map((l) => x.measureText(l.replace(/\*/g, "")).width));
       x.font = "600 44px Poppins"; const lp = tela.texto ? quebrarCarta(x, tela.texto, wt) : []; larg = Math.max(larg, ...lp.map((l) => x.measureText(l.replace(/\*/g, "")).width));
       if (tela.botao) { x.font = "800 42px Poppins"; larg = Math.max(larg, x.measureText(tela.botao).width + 110); }
       // palavra curta sozinha numa linha (ex.: "e") fica feia: conta como não coube
-      const orfa = lt.some((l, j) => { const p = l.replace(/\*/g, "").trim(); return lt.length > 1 && !/\s/.test(p) && p.length <= 3 && !/^\d/.test(p); });
+      const orfa = lt.some((l) => { const p = l.replace(/\*/g, "").trim(); return lt.length > 1 && !/\s/.test(p) && p.length <= 3 && !/^\d/.test(p); });
       return { h: lt.length * 100 + (lp.length ? 22 + lp.length * 56 : 0) + (tela.botao ? 130 : 0), larg, orfa }; };
-    let Fd = F, r;
-    const dims = A ? (() => { const s0 = Math.min(1080 / A.w, 1080 / A.h); return { w: A.w * s0, h: A.h * s0 }; })() : null;
-    // a foto fica sempre do jeito original (sem zoom e sem cortar): só o texto se adapta ao espaço livre
-    if (tela.lugar === "esquerda") {
-      let livre = 540;
-      if (A) livre = (540 - dims.w / 2) + A.esq * dims.w;
-      livre = Math.max(400, Math.min(680, livre)); const col = livre - 70; let sc = 1, m;
-      let m1 = null; for (; sc > 0.45; sc -= 0.03) { m = medir(col / sc); if (m.larg * sc <= col + 2 && m.h * sc <= 960) { if (!m1) m1 = { sc, m }; if (!m.orfa) break; } }
-      if (m.orfa && m1) { sc = m1.sc; m = m1.m; }
-      r = { wt: col / sc, sc, dx: 40 + col / 2 - 540, dy: Math.max(-20, (1080 - m.h * sc) / 2 - 60) };
-    } else {
-      const livreH = A ? (540 - dims.h / 2) + A.topo * dims.h - 40 - 30 : 430; // do topo (40) até a cabeça, com folga
-      const lim = Math.max(240, Math.min(560, livreH));
-      let sc = 1, m, m1 = null; for (; sc > 0.5; sc -= 0.03) { m = medir(940 / sc); if (m.h * sc <= lim) { if (!m1) m1 = { sc, m }; if (!m.orfa) break; } }
-      if (m.orfa && m1) { sc = m1.sc; m = m1.m; }
-      r = { wt: 940 / sc, sc, dx: 0, dy: Math.max(-20, Math.min(40, (lim - m.h * sc) / 2)) - 20 };
+    // A foto fica sempre do jeito original (sem zoom e sem cortar). O texto procura o espaço vazio: em cima, à esquerda ou à direita, onde couber maior.
+    const B = 40, FOLGA = 30; let melhor = null;
+    const tenta = (lado, sc, col, m, top) => { const nota = sc + (lado === (tela.lugar || "cima") ? 0.08 : 0); if (!melhor || nota > melhor.nota) melhor = { nota, lado, sc, col, m, top }; };
+    if (A) {
+      const s0 = Math.min(1080 / A.w, 1080 / A.h), dw = A.w * s0, dh = A.h * s0, px0 = 540 - dw / 2, py0 = 540 - dh / 2, cw = dw / A.W, ch = dh / A.H;
+      const linhas = (ya, yb) => { const i0 = Math.max(0, Math.floor((ya - py0) / ch)), i1 = Math.min(A.H - 1, Math.ceil((yb - py0) / ch)); return [i0, i1]; };
+      const topoLivre = (xa, xb) => { const j0 = Math.max(0, Math.floor((xa - px0) / cw)), j1 = Math.min(A.W - 1, Math.ceil((xb - px0) / cw)); let m0 = 1080; for (let j = j0; j <= j1; j++) if (A.topRow[j] < A.H) m0 = Math.min(m0, py0 + A.topRow[j] * ch); return m0; };
+      const esqLivre = (ya, yb) => { const [i0, i1] = linhas(ya, yb); let m0 = 1080; for (let i = i0; i <= i1; i++) if (A.leftCol[i] < A.W) m0 = Math.min(m0, px0 + A.leftCol[i] * cw); return m0; };
+      const dirOcupa = (ya, yb) => { const [i0, i1] = linhas(ya, yb); let m0 = 0; for (let i = i0; i <= i1; i++) if (A.rightCol[i] >= 0) m0 = Math.max(m0, px0 + (A.rightCol[i] + 1) * cw); return m0; };
+      // em cima (texto centralizado)
+      for (const larg of [1000, 820, 660]) for (let sc = 1.15; sc > 0.42; sc -= 0.03) { const m = medir((larg - 2 * B + 40) / sc); if (m.orfa) continue; const W2 = m.larg * sc, H2 = m.h * sc, lim = topoLivre(540 - W2 / 2 - 20, 540 + W2 / 2 + 20) - FOLGA; if (B + H2 <= lim && W2 <= 1000) { tenta("cima", sc, larg, m, B + Math.max(0, Math.min(60, (lim - B - H2) / 2))); break; } }
+      // dos lados (texto no meio da altura, onde couber)
+      for (const lado of ["esquerda", "direita"]) for (const col of [600, 520, 440, 370]) for (let sc = 1.15; sc > 0.42; sc -= 0.03) {
+        const m = medir(col / sc); if (m.orfa) continue; const H2 = m.h * sc; if (H2 > 1080 - 2 * B || m.larg * sc > col + 2) continue;
+        let achou = null; for (let y0 = B; y0 + H2 <= 1080 - B; y0 += 15) { const ok = lado === "esquerda" ? esqLivre(y0 - 10, y0 + H2 + 10) >= B + col + FOLGA : dirOcupa(y0 - 10, y0 + H2 + 10) <= 1080 - B - col - FOLGA; if (ok && (!achou || Math.abs(y0 + H2 / 2 - 540) < Math.abs(achou + H2 / 2 - 540))) achou = y0; }
+        if (achou != null) { tenta(lado, sc, col, m, achou); break; }
+      }
     }
-    r.F = Fd; autoKa.set(tela, r); return r;
+    if (!melhor) { // sem saber da foto: usa o lugar pedido
+      const lado = tela.lugar === "esquerda" || tela.lugar === "direita" ? tela.lugar : "cima", col = lado === "cima" ? 940 : 470; let sc = 1, m;
+      for (; sc > 0.45; sc -= 0.03) { m = medir(col / sc); if (!m.orfa && m.larg * sc <= col + 2 && m.h * sc <= (lado === "cima" ? 430 : 960)) break; }
+      melhor = { lado, sc, col, m, top: lado === "cima" ? B : (1080 - m.h * sc) / 2 };
+    }
+    const { lado, sc, col, top } = melhor, cx = lado === "esquerda" ? B + col / 2 : lado === "direita" ? 1080 - B - col / 2 : 540;
+    const r = { wt: (lado === "cima" ? col - 2 * B + 40 : col) / sc, sc, dx: cx - 540, dy: top - 60, lado };
+    cacheLayoutKa.set(tela, { chave, r }); const r0 = { ...r, F }; autoKa.set(tela, r0); return r0;
   }
   function cartaComFoto(x, S, tela) {
     const F = tela.foto, fundo = F.auto !== false ? (F.fundo || "#ffffff") : (CORES_CARTA[tela.cor] || CORES_CARTA.branco).fundo;
@@ -8288,7 +8302,7 @@ Campos de cada tela:
 - botao: até 30 letras, só se fizer sentido (ex.: "Arrasta pro lado →"); senão ""
 - Pode usar emojis.
 - imagem: a cena da foto da personagem Miga nesta tela, em uma frase: roupa, o que ela segura ou mostra, a pose e a expressão (ex.: "usando um suéter vermelho de Natal, sorrindo e mostrando um kit de perfume com laço dourado"). Sem texto na cena.
-- lugar_texto: "cima" (capa e última tela) ou "esquerda" (telas do meio). A personagem fica do outro lado.
+- lugar_texto: "cima" (capa e última tela), "esquerda" ou "direita" (telas do meio; alterne). A personagem fica do outro lado.
 - alt: o texto alternativo da imagem (descreve a personagem, a cena e o texto da tela), até 300 letras.
 
 Crie também:
@@ -8334,7 +8348,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     if (!Array.isArray(l) || !l.length) return null;
     const telas = l.slice(0, 10).map((o) => ({ alt: String(o.alt || o.texto_alternativo || "").trim().slice(0, 600), cor: CORES_CARTA[String(o.cor || "").toLowerCase()] ? String(o.cor).toLowerCase() : "branco", ic: FIGURAS.includes(o.figurinha) ? o.figurinha : "",
       titulo: String(o.titulo || "").replace(/\\n/g, "\n").slice(0, 80), texto: String(o.texto || "").replace(/\\n/g, "\n").slice(0, 200), botao: String(o.botao || "").slice(0, 34),
-      cena: String(o.imagem || o.cena || "").trim().slice(0, 400), lugar: /esq/i.test(String(o.lugar_texto || "")) ? "esquerda" : "cima" }));
+      cena: String(o.imagem || o.cena || "").trim().slice(0, 400), lugar: /esq/i.test(String(o.lugar_texto || "")) ? "esquerda" : /dir/i.test(String(o.lugar_texto || "")) ? "direita" : "cima" }));
     return { telas, legenda };
   }
   /* Fundo das fotos da personagem (o código de cor vai no prompt de cada imagem) */
@@ -8348,7 +8362,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
 Regras:
 - Imagem quadrada 1:1, estilo igual ao da personagem anexada.
 - Cor do fundo: ${hex}. Use exatamente esse código de cor no fundo.
-- ${esq ? "Ela do lado direito da imagem, da cintura para cima. Deixe o lado esquerdo livre e limpo (o texto vai ali)." : `Ela na metade de baixo da imagem, ${ultima ? "da cintura" : "dos joelhos"} para cima. Deixe a parte de cima livre e limpa (o texto vai ali).`}
+- ${esq ? "Ela do lado direito da imagem, da cintura para cima. Deixe o lado esquerdo livre e limpo (o texto vai ali)." : t.lugar === "direita" ? "Ela do lado esquerdo da imagem, da cintura para cima. Deixe o lado direito livre e limpo (o texto vai ali)." : `Ela na metade de baixo da imagem, ${ultima ? "da cintura" : "dos joelhos"} para cima. Deixe a parte de cima livre e limpa (o texto vai ali).`}
 - Clima alegre, luz bonita e quentinha.
 - Sem nenhum texto, letra, número ou logo na imagem nem nos produtos.`;
   }
