@@ -11791,13 +11791,14 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   async function salvarComoProjeto() {
     let lista = []; try { lista = await projDB.todos(); } catch (e) { toast("Não consegui abrir os projetos neste celular"); return; }
     const velho = wz.projId && lista.find((p) => p.id === wz.projId);
+    const pedirNome = (sug) => (velho ? Promise.resolve(velho.nome) : pedirNomeProj(sug)); // já está em Projetos: só salva por cima, sem perguntar o nome
     if (!velho && lista.length >= LIMITE_PROJ) { toast(`Limite de ${LIMITE_PROJ} projetos: apague um em Projetos para salvar outro`); return; }
     await carregarMarca(); let P;
     if (wz.canal === "cartas") {
       const K = car(); K.legenda = $("#kaLegenda") ? $("#kaLegenda").value : K.legenda;
       const cv = document.createElement("canvas"); cv.width = 540; cv.height = 540; if (K.telas[0]) desenharCarta(cv.getContext("2d"), 540, K.telas[0], 0, K.telas.length);
       const sug = velho ? velho.nome : semDestaque(K.assunto || K.ideia || (K.telas[0] && K.telas[0].titulo) || "Carrossel").replace(/\s+/g, " ").slice(0, 60);
-      const nome = await pedirNomeProj(sug); if (!nome) return;
+      const nome = await pedirNome(sug); if (!nome) return;
       P = { canal: "cartas", passo: wz.passo === "kaInicio" ? "kaRevisar" : wz.passo, estado: wz.passo === "kaPostar" || wz.passo === "kaPronto" ? "final" : "rascunho", capa: telaParaMini(cv), nome,
         dados: JSON.parse(JSON.stringify({ telas: K.telas, legenda: K.legenda || "", assunto: K.assunto || "", ideia: K.ideia || "", qtd: K.qtd || 5, corBase: K.corBase || "alterna" })) };
     } else if (wz.canal === "chamada") {
@@ -11805,7 +11806,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       const seg = CH.tipo === "seg", cv = document.createElement("canvas"); cv.width = 540; cv.height = 960;
       if (CH.modo === "img" && !seg) quadroCaixinha(cv.getContext("2d"), 540, CH, false); else quadroChamada(cv.getContext("2d"), 540, seg ? T_CAPA_SEG : 2.6, CH);
       const D = dadosChamada(CH), sug = velho ? velho.nome : seg ? `${D.numero} seguidores` : (CH.livre || CH.ideia || nomeNichoCh(CH.nicho) || "Corre pros Stories");
-      const nome = await pedirNomeProj(String(sug).slice(0, 60)); if (!nome) return;
+      const nome = await pedirNome(String(sug).slice(0, 60)); if (!nome) return;
       const { fotoIm, tocando, resultado, ...resto } = CH, r = CH.resultado;
       P = { canal: "chamada", passo: wz.passo, estado: r ? "final" : "rascunho", capa: telaParaMini(cv), nome, dados: JSON.parse(JSON.stringify(resto)),
         video: r ? { blob: r.blob, capa: r.capa, mp4: r.mp4, nome: r.nome, sig: r.sig } : null };
@@ -11815,13 +11816,13 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       const it0 = wz.canal === "reels" ? l[0] : null;
       const tipo = wz.canal === "video" ? "Vídeo" : R.carrossel ? "Carrossel de preços" : "Reels";
       const sug = velho ? velho.nome : `${tipo} · ${it0 ? limparNome(it0.nome || "").split(" ").slice(0, 4).join(" ") : (R.nome || "")}`.replace(/ · $/, "");
-      const nome = await pedirNomeProj(sug.slice(0, 60)); if (!nome) return;
+      const nome = await pedirNome(sug.slice(0, 60)); if (!nome) return;
       const r = R.resultado, final = !!r || (R.carrossel && wz.passo === "kPronto");
       P = { canal: wz.canal, passo: wz.passo, estado: final ? "final" : "rascunho", capa: miniDaTela(), nome, rotulo: tipo, dados: { wz: copiaSalvavel(wz) } };
     } else return;
     P.id = velho ? velho.id : "pj" + Date.now().toString(36); P.tipo = "fluxo"; P.criado = velho ? velho.criado : Date.now(); P.atualizado = Date.now();
     try { await projDB.salvar(P); } catch (e) { toast("Sem espaço para salvar o projeto"); return; }
-    wz.projId = P.id; toast(velho ? "Projeto atualizado em Projetos" : "Projeto salvo em Projetos");
+    wz.projId = P.id; rotuloSalvarProj(); toast(velho ? "Projeto salvo" : "Projeto salvo em Projetos");
   }
   /** Cópia do que está sendo criado, para guardar: tira o que não dá para guardar (prévias, quadros, links temporários) e mantém os arquivos */
   function copiaSalvavel(o, prof = 0) {
@@ -11864,6 +11865,9 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     }
     marcados.clear(); irPara("criar"); mostrarPasso(); scrollTo(0, 0);
   }
+  /** Se o trabalho já está em Projetos, o botão vira só "Salvar" */
+  function rotuloSalvarProj() { document.querySelectorAll("[data-salvar-proj]").forEach((b) => { const txt = wz && wz.projId ? "Salvar" : "Salvar em Projetos"; const n = [...b.childNodes].reverse().find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) { if (n.textContent.trim() !== txt) n.textContent = txt; } else b.append(txt); }); }
+  new MutationObserver(() => rotuloSalvarProj()).observe($("#wzCorpo"), { childList: true });
   $("#wzCorpo").addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-salvar-proj]")) salvarComoProjeto(); });
   async function abrirProjetos() {
     let lista = []; try { lista = await projDB.todos(); } catch (e) { toast("Não consegui abrir os projetos neste celular"); }

@@ -350,3 +350,6 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 
 ## v507
 - Botões brancos com ícone (ex.: Salvar em Projetos) em linha e com contorno, também no modo escuro automático do celular.
+
+## v508
+- Trabalho que já está em Projetos (wz.projId): o botão vira "Salvar" (rotuloSalvarProj + MutationObserver no #wzCorpo) e salva por cima sem pedir o nome.
