@@ -3747,7 +3747,7 @@
       return t === "chamada" ? ["peEscolher", "pePrompt", "peMontar", "peLugares", "peRodar", "peResumo"] : t === "imagem" ? ["peEscolher", "peFoto", "peMontar", "peLugares", "peRodar", "peResumo"] : ["peEscolher", "peFoto", "pePrompt", "peMontar", "peLugares", "peRodar", "peResumo"]; }
     if (canal === "cartas") return ["kaInicio", "kaRevisar", "kaPostar", "kaPronto"];
     if (canal === "carvid") return ["cvMontar", "cvAjustes", "cvPronto"];
-    if (canal === "projeto") { const P = wz.pj && wz.pj.atual; return !P || wz.passo === "pjLista" || wz.passo === "pjNovo" ? ["pjLista", "pjNovo"] : P.tipo === "video" ? ["pjLista", "pjVideo"] : ["pjLista", "pjRoteiro", "pjFotos", "pjAjustar", "pjPronto"]; }
+    if (canal === "projeto") { const P = wz.pj && wz.pj.atual; return !P || wz.passo === "pjLista" || wz.passo === "pjNovo" ? ["pjLista"] : P.tipo === "video" ? ["pjLista", "pjVideo"] : ["pjLista", "pjRoteiro", "pjFotos", "pjAjustar", "pjPronto"]; }
     if (canal === "reels") return wz.reels && wz.reels.carrossel ? ["canal", "rItens", "kCarrossel", "kPronto", "rDepois"] : ["canal", "rItens", "rModelo", "rPronto", "rDepois"];
     if (canal === "roteiro") return passosRoteiro();
     const base = ["canal", ...(wz.veioDaLista ? [] : ["produto"])];
@@ -8411,7 +8411,8 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
           <div class="rp-cores ka2-cores">${Object.entries(CORES_CARTA).map(([k, v]) => `<button type="button" data-ka2-tcor="${i}:${k}" class="${t.cor === k ? "on" : ""}" style="background:${v.fundo}" aria-label="${v.nome}"></button>`).join("")}</div>`}
           <div class="ka2-ops"><button type="button" data-ka2-op="sobe:${i}"${i === 0 ? " disabled" : ""}>↑ Subir</button><button type="button" data-ka2-op="desce:${i}"${i === T.length - 1 ? " disabled" : ""}>↓ Descer</button><button type="button" data-ka2-op="dup:${i}"${T.length >= 10 ? " disabled" : ""}>Duplicar</button><button type="button" class="ka2-tirar" data-ka2-op="tirar:${i}"${T.length <= 1 ? " disabled" : ""}>Tirar</button></div>
         </section>`).join("")}
-        ${T.length < 10 ? '<button type="button" class="ka2-nova" id="ka2NovaTela">+ Nova tela</button>' : ""}</div>
+        ${T.length < 10 ? '<button type="button" class="ka2-nova" id="ka2NovaTela">+ Nova tela</button>' : ""}
+        <button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button></div>
         ${pd(botaoContinuar(true, "Ir para postar"))}`;
       carregarMarca().then(() => document.querySelectorAll("[data-ka2-cv]").forEach((cv) => { const i = +cv.dataset.ka2Cv; desenharCarta(cv.getContext("2d"), 540, T[i], i, T.length); }));
       return true;
@@ -8424,6 +8425,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
             <div class="ka2-alt"><span><b>Legenda do post</b></span><button type="button" id="kaCopiarLeg">Copiar</button></div></div></div>
         <p class="nota kk-nota">Arraste para o lado: cada imagem tem o texto alternativo embaixo, e a legenda está no final.</p>
         <button type="button" class="btn btn--branco rp-adesivo" id="kaBaixar">${T.some((x) => x.foto && x.foto.vid) ? `Baixar as ${T.length} telas (fotos e vídeos)` : `Baixar as ${T.length} imagens`}</button>
+        <button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button>
         ${ehComputador() ? "" : '<button type="button" class="ka2-zip" id="kaZip">Baixar tudo em .zip (com legenda e textos alternativos)</button>'}</div>
         <div class="wz-rodape pr-rodape rp-rod2">${K.postado ? '<button type="button" class="btn btn--rosa wz-continuar" id="ka2Fim">Continuar</button><button type="button" class="rp-link" id="ka2Postar">Postar de novo</button>' : '<button type="button" class="btn btn--rosa wz-continuar" id="ka2Postar">Postar no Instagram</button><button type="button" class="rp-link" id="ka2Fim">Pular</button>'}</div>`;
       carregarMarca().then(() => document.querySelectorAll("[data-ka2-cv]").forEach((cv) => { const i = +cv.dataset.ka2Cv; desenharCarta(cv.getContext("2d"), 540, T[i], i, T.length); }));
@@ -10161,7 +10163,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         ${passo(0, "Legenda do Reels", `<textarea id="chLegendaEd" class="sg-leg" rows="6" aria-label="Legenda do Reels">${esc(CH.legenda || CH.legendaIA || legendaChamada(CH))}</textarea>
           <div class="sg-duas"><button type="button" class="btn btn--branco" id="chCopiarEd">Copiar</button><button type="button" class="btn btn--rosa" id="chSalvarLeg">Salvar</button></div>`)}
         ${arroba(config.instagram) ? "" : '<p class="nota">Dica: coloque o seu @ do Instagram em Ajustes para ele aparecer no final.</p>'}
-        <div class="sg-rodape"><div class="vd-progresso" id="chProgresso" hidden><i></i></div><button type="button" class="btn btn--rosa" id="chGerar">Criar o vídeo (${Math.round(T_CHAMADA)} s)</button>
+        <div class="sg-rodape"><button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button><div class="vd-progresso" id="chProgresso" hidden><i></i></div><button type="button" class="btn btn--rosa" id="chGerar">Criar o vídeo (${Math.round(T_CHAMADA)} s)</button>
         <p class="nota">Gravado em tempo real: deixe o app aberto até terminar.</p></div>`;
         carregarMarca().then(() => loopChamada());
         return;
@@ -10203,7 +10205,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         <textarea id="chLegenda" class="rr-leg" aria-label="Legenda (toque para editar)">${esc(CH.legenda)}</textarea>
         <div class="rp-duas"><button type="button" class="btn btn--branco rp-adesivo" id="chCopiar">Copiar legenda</button><button type="button" class="btn btn--branco rp-adesivo" id="chBaixar">Baixar vídeo</button></div>
         <div class="rp-duas"><button type="button" class="btn btn--branco rp-adesivo" id="chBaixarCapa">Baixar capa</button><button type="button" class="btn btn--branco rp-adesivo" id="chCopiarAlt2">Copiar texto alternativo</button></div>
-        <button type="button" class="btn btn--branco rp-adesivo" id="chRefazer">Mudar e regravar</button>
+        <div class="rp-duas"><button type="button" class="btn btn--branco rp-adesivo" id="chRefazer">Mudar e regravar</button><button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button></div>
         ${r.mp4 ? "" : '<p class="nota">Este celular grava em WebM: o WhatsApp aceita, mas o Instagram pode recusar.</p>'}
         <div class="wz-rodape pr-rodape rp-rod2"><button type="button" class="btn btn--rosa wz-continuar" id="chPostar">Postar no Instagram</button><button type="button" class="rp-link" id="wzNovo">Voltar para a lista</button></div>`;
     }
@@ -10318,7 +10320,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         ${img ? "" : passo(3, "Música", `<div class="pe-roupa ch-musica sg-mus"><button type="button" class="mus-play" data-ouvir="${CH.musica}" aria-label="Ouvir">${ICO_PLAY}</button><span><b>${esc((NOMES_MUSICA[CH.musica] || [CH.musica || "Sem música"])[0])}</b></span><button type="button" class="btn btn--branco" id="chTrocarMus">Trocar</button></div>`)}
         ${passo(img ? 3 : 4, "Textos com IA (opcional)", `<div class="sg-duas"><button type="button" class="btn btn--branco" id="chCopPrompt">Copiar pedido</button><button type="button" class="btn btn--branco" id="chColar2">${CH.resp ? "Trocar resposta" : "Colar resposta"}</button></div>
           <p class="nota">${CH.resp ? "Resposta da IA colada: os textos novos entram ao montar." : "Cole o pedido no ChatGPT ou no Gemini e traga a resposta. Sem isso, o app usa textos prontos do assunto."}</p>`)}
-        <div class="sg-rodape"><button type="button" class="btn btn--rosa" id="chMontar">${img ? "Montar a imagem" : "Montar o vídeo"}</button></div>`;
+        <div class="sg-rodape"><button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button><button type="button" class="btn btn--rosa" id="chMontar">${img ? "Montar a imagem" : "Montar o vídeo"}</button></div>`;
       carregarMarca().then(() => { const cv = $("#chQuadro"); if (!cv) return; if (img) quadroCaixinha(cv.getContext("2d"), 540, CH, false); else loopChamada(); });
       return true;
     }
@@ -10329,6 +10331,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
         <button type="button" class="rr-ouvir3" id="chPrevia">▶ Ver prévia com música</button>
         <section class="sg-card"><h3 class="sg-tit">Cenas do vídeo</h3>${CENAS_CH.map(([n], i) => `<button type="button" class="rp-modelo sg-cena" data-ch-cena="${i}"><span><small>Cena ${i + 1} · ${n}</small><b>${esc(resumoCenaCh(D, i))}</b></span><i>Editar</i></button>`).join("")}</section>
         <section class="sg-card"><h3 class="sg-tit">Música</h3><button type="button" class="rp-modelo sg-cena" id="chTrocarMus"><span><small>Música</small><b>${esc(mu[0])}</b></span><i>Trocar</i></button></section>
+        <button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button>
         ${arroba(config.instagram) ? "" : '<p class="nota">Dica: coloque o seu @ do Instagram em ⚙️ Ajustes para ele aparecer no final.</p>'}
       </div>${rod(`<button type="button" class="btn btn--rosa wz-continuar" id="chAprovar"><svg class="rp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>Aprovar e criar o vídeo</button>`)}`;
       carregarMarca().then(() => loopChamada());
@@ -10343,6 +10346,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
       c.innerHTML = `${midia}<textarea id="chLegenda" class="rr-leg" aria-label="Legenda (toque para editar)">${esc(CH.legenda)}</textarea>
         <div class="rp-duas"><button type="button" class="btn btn--branco rp-adesivo" id="chCopiar">Copiar legenda</button><button type="button" class="btn btn--branco rp-adesivo" id="chBaixar"${r ? "" : " disabled"}>Baixar vídeo</button></div>
         ${r ? `<div class="rp-duas"><button type="button" class="btn btn--branco rp-adesivo" id="chBaixarCapa">Baixar capa</button><button type="button" class="btn btn--branco rp-adesivo" id="chCopiarAlt2">Copiar texto alternativo</button></div>` : '<p class="nota">O vídeo é gravado em tempo real: deixe o app aberto até terminar.</p>'}
+        ${r ? `<button type="button" class="btn btn--branco rp-adesivo btn-ic" data-salvar-proj><svg class="ic-mono" aria-hidden="true"><use href="#i-pasta"/></svg>Salvar em Projetos</button>` : ""}
         ${r && !r.mp4 ? '<p class="nota">Este celular grava em WebM: o WhatsApp aceita, mas o Instagram pode recusar.</p>' : ""}
         ${rod(bts)}`;
       if (!r) { carregarMarca().then(() => { const cv = $("#chQuadro"); if (cv && !(CH.tocando && CH.tocando.gravando)) quadroChamada(cv.getContext("2d"), 540, 2.6, CH); });
@@ -11642,6 +11646,59 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
   const CORES_PJ = { branco: ["#ffffff", "#1d1d1f", "#e8336d"], rosa: ["#e8336d", "#ffffff", "#ffd23f"], creme: ["#fbf1e4", "#1d1d1f", "#e8336d"], preto: ["#1d1d1f", "#ffffff", "#ffd23f"] };
   const NOME_COR_PJ = { branco: "Branco", rosa: "Rosa", creme: "Creme", preto: "Preto" };
   const telaPjVazia = (titulo = "", texto = "", botao = "") => ({ titulo, texto, botao, cor: "branco", ic: "", foto: "", estilo: "caixa", pos: 1, fy: 0.3 });
+  /* ===== Salvar em Projetos: você cria no Carrossel, no Seguidores ou no Corre pros Stories e guarda aqui (até 10) ===== */
+  function pedirNomeProj(sug) {
+    return new Promise((ok) => {
+      let feito = false; const fim = (v) => { if (feito) return; feito = true; ok(v); };
+      folhaEst("Salvar em Projetos", `<label class="ch-campo"><span>Nome do projeto</span><input id="pjNomeSalvar" maxlength="60" autocomplete="off" value="${esc(sug)}"></label><button type="button" class="btn btn--rosa" id="pjNomeOk">Salvar</button>`);
+      const d = $("#folhaEst"), inp = $("#pjNomeSalvar"); setTimeout(() => { inp.focus(); inp.select(); }, 50);
+      const vai = () => { const v = (inp.value || "").trim(); if (!v) { toast("Dê um nome ao projeto"); return; } fim(v); d.close(); };
+      $("#pjNomeOk").addEventListener("click", vai); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") vai(); });
+      d.addEventListener("close", () => fim(null), { once: true });
+    });
+  }
+  const telaParaMini = (cv) => { const m = document.createElement("canvas"), k = 220 / Math.max(cv.width, cv.height); m.width = Math.round(cv.width * k); m.height = Math.round(cv.height * k); m.getContext("2d").drawImage(cv, 0, 0, m.width, m.height); return m.toDataURL("image/jpeg", 0.8); };
+  async function salvarComoProjeto() {
+    let lista = []; try { lista = await projDB.todos(); } catch (e) { toast("Não consegui abrir os projetos neste celular"); return; }
+    const velho = wz.projId && lista.find((p) => p.id === wz.projId);
+    if (!velho && lista.length >= LIMITE_PROJ) { toast(`Limite de ${LIMITE_PROJ} projetos: apague um em Projetos para salvar outro`); return; }
+    await carregarMarca(); let P;
+    if (wz.canal === "cartas") {
+      const K = car(); K.legenda = $("#kaLegenda") ? $("#kaLegenda").value : K.legenda;
+      const cv = document.createElement("canvas"); cv.width = 540; cv.height = 540; if (K.telas[0]) desenharCarta(cv.getContext("2d"), 540, K.telas[0], 0, K.telas.length);
+      const sug = velho ? velho.nome : semDestaque(K.assunto || K.ideia || (K.telas[0] && K.telas[0].titulo) || "Carrossel").replace(/\s+/g, " ").slice(0, 60);
+      const nome = await pedirNomeProj(sug); if (!nome) return;
+      P = { canal: "cartas", passo: wz.passo === "kaInicio" ? "kaRevisar" : wz.passo, estado: wz.passo === "kaPostar" || wz.passo === "kaPronto" ? "final" : "rascunho", capa: telaParaMini(cv), nome,
+        dados: JSON.parse(JSON.stringify({ telas: K.telas, legenda: K.legenda || "", assunto: K.assunto || "", ideia: K.ideia || "", qtd: K.qtd || 5, corBase: K.corBase || "alterna" })) };
+    } else if (wz.canal === "chamada") {
+      const CH = ch(); if ($("#chLegenda")) CH.legenda = $("#chLegenda").value; if ($("#chLegendaEd")) CH.legenda = $("#chLegendaEd").value;
+      const seg = CH.tipo === "seg", cv = document.createElement("canvas"); cv.width = 540; cv.height = 960;
+      if (CH.modo === "img" && !seg) quadroCaixinha(cv.getContext("2d"), 540, CH, false); else quadroChamada(cv.getContext("2d"), 540, seg ? T_CAPA_SEG : 2.6, CH);
+      const D = dadosChamada(CH), sug = velho ? velho.nome : seg ? `${D.numero} seguidores` : (CH.livre || CH.ideia || nomeNichoCh(CH.nicho) || "Corre pros Stories");
+      const nome = await pedirNomeProj(String(sug).slice(0, 60)); if (!nome) return;
+      const { fotoIm, tocando, resultado, ...resto } = CH, r = CH.resultado;
+      P = { canal: "chamada", passo: wz.passo, estado: r ? "final" : "rascunho", capa: telaParaMini(cv), nome, dados: JSON.parse(JSON.stringify(resto)),
+        video: r ? { blob: r.blob, capa: r.capa, mp4: r.mp4, nome: r.nome, sig: r.sig } : null };
+    } else return;
+    P.id = velho ? velho.id : "pj" + Date.now().toString(36); P.tipo = "fluxo"; P.criado = velho ? velho.criado : Date.now(); P.atualizado = Date.now();
+    try { await projDB.salvar(P); } catch (e) { toast("Sem espaço para salvar o projeto"); return; }
+    wz.projId = P.id; toast(velho ? "Projeto atualizado em Projetos" : "Projeto salvo em Projetos");
+  }
+  /** Abre o projeto salvo no lugar onde ele foi feito, do jeito que estava */
+  function abrirProjetoFluxo(P) {
+    if (P.canal === "cartas") {
+      const d = JSON.parse(JSON.stringify(P.dados));
+      wz = { canal: "cartas", passo: P.passo && /^ka/.test(P.passo) ? P.passo : "kaRevisar", veioDaLista: true, projId: P.id, car: { ...d, padrao: d.telas, temSalvo: false, resp: null, sel: 0, campo: "titulo" } };
+    } else {
+      const d = JSON.parse(JSON.stringify(P.dados)), v = P.video;
+      const CH = { ...d, resultado: v && v.blob ? { blob: v.blob, url: URL.createObjectURL(v.blob), capa: v.capa, mp4: v.mp4, nome: v.nome, sig: v.sig } : null };
+      let passo = P.passo || (CH.tipo === "seg" ? "chEditar" : "chInicio");
+      if (!CH.resultado && (passo === "chPronto" || passo === "chPostar" || passo === "chFim")) passo = CH.tipo === "seg" ? "chEditar" : "chRevisar";
+      wz = { canal: "chamada", passo, veioDaLista: true, projId: P.id, ch: CH };
+    }
+    marcados.clear(); irPara("criar"); mostrarPasso(); scrollTo(0, 0);
+  }
+  $("#wzCorpo").addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-salvar-proj]")) salvarComoProjeto(); });
   async function abrirProjetos() {
     let lista = []; try { lista = await projDB.todos(); } catch (e) { toast("Não consegui abrir os projetos neste celular"); }
     lista.sort((a, b) => (b.atualizado || 0) - (a.atualizado || 0));
@@ -11717,6 +11774,11 @@ Nesta tela: ${semDestaque(t.titulo)}${t.texto ? ` (${semDestaque(t.texto)})` : "
 Deixe a parte de baixo da imagem mais limpa, porque vai receber uma caixa de texto.
 Sem nenhum texto, letra, número ou logo na imagem.`;
   function cartaoPj(P) {
+    if (P.tipo === "fluxo") {
+      const sub = P.canal === "cartas" ? `Carrossel · ${(P.dados.telas || []).length} telas` : P.dados.tipo === "seg" ? "Seguidores" : "Corre pros Stories";
+      const est = P.estado === "final" ? `<span class="pj-st pj-st--f">Finalizado · pronto pra postar</span>` : `<span class="pj-st">Rascunho</span>`;
+      return `<button type="button" class="pj-card" data-pj-abrir="${P.id}"><span class="pj-th">${P.capa ? `<img src="${P.capa}" alt="">` : `<svg class="ic-mono"><use href="#i-pasta"/></svg>`}</span><span class="pj-tx"><b>${esc(P.nome || "Sem nome")}</b><small>${sub}</small>${est}</span></button>`;
+    }
     const t0 = P.tipo === "carrossel" ? (P.telas.find((t) => t.foto) || {}).foto : P.capaSrc;
     const falta = P.tipo === "carrossel" ? P.telas.filter((t) => !t.foto).length : P.video ? 0 : 1;
     const sub = P.tipo === "carrossel" ? `Carrossel · ${P.telas.length} telas` : "Vídeo / Reels";
@@ -11730,11 +11792,11 @@ Sem nenhum texto, letra, número ou logo na imagem.`;
       const nR = L.filter((p) => p.estado !== "final").length, nF = L.length - nR, cheio = L.length >= LIMITE_PROJ;
       c.innerHTML = `<div class="ka2 pj">
         <h2 class="wz-titulo">Projetos <small class="pj-conta">${L.length} de ${LIMITE_PROJ}</small></h2>
-        <p class="nota">Rascunho: você ainda está montando. Finalizado: pronto pra postar.</p>
+        <p class="nota">Aqui ficam os trabalhos que você salvou no Carrossel, no Seguidores e no Corre pros Stories (botão "Salvar em Projetos"). Toque num projeto para continuar de onde parou.</p>
         <div class="ed-chips ch-chips">${[["todos", `Todos (${L.length})`], ["rascunho", `Rascunhos (${nR})`], ["final", `Finalizados (${nF})`]].map(([k, n]) => `<button type="button" data-pj-filtro="${k}" class="${f === k ? "on" : ""}">${n}</button>`).join("")}</div>
-        <div class="pj-lista">${vis.map(cartaoPj).join("") || `<p class="pj-vazio">${L.length ? "Nada aqui por enquanto." : "Você ainda não tem projetos. Crie o primeiro e ele fica guardado aqui até a hora de postar."}</p>`}</div>
-        ${cheio ? `<p class="nota pj-cheio">Você chegou ao limite de ${LIMITE_PROJ} projetos. Apague um que já postou para criar outro.</p>` : ""}
-      </div>${rod(`<button type="button" class="btn btn--rosa wz-continuar" id="pjNovo"${cheio ? " disabled" : ""}>+ Novo projeto</button>`)}`;
+        <div class="pj-lista">${vis.map(cartaoPj).join("") || `<p class="pj-vazio">${L.length ? "Nada aqui por enquanto." : "Você ainda não tem projetos. Monte um Carrossel, um Seguidores ou um Corre pros Stories e toque em Salvar em Projetos: ele fica guardado aqui até a hora de postar."}</p>`}</div>
+        ${cheio ? `<p class="nota pj-cheio">Você chegou ao limite de ${LIMITE_PROJ} projetos. Apague um que já postou para salvar outro.</p>` : ""}
+      </div>`;
       return;
     }
     if (wz.passo === "pjNovo") {
@@ -11838,7 +11900,8 @@ Sem nenhum texto, letra, número ou logo na imagem.`;
         telas: tipo === "carrossel" ? [telaPjVazia(nome, "", "Arrasta pro lado →"), telaPjVazia("1. ", ""), telaPjVazia("Gostou?", "Corre na loja do link da bio!", at ? `Segue a ${at}` : "Link na bio")] : [] };
       await salvarProj(true); wz.passo = tipo === "carrossel" ? "pjRoteiro" : "pjVideo"; mostrarPasso(); return;
     }
-    const ab = t.closest("[data-pj-abrir]"); if (ab) { Z.atual = Z.lista.find((p) => p.id === ab.dataset.pjAbrir) || null; if (!Z.atual) return; Z.sel = 0; wz.passo = Z.atual.tipo === "video" ? "pjVideo" : Z.atual.estado === "final" ? "pjPronto" : Z.atual.telas.some((x) => !x.foto) ? "pjFotos" : "pjAjustar"; mostrarPasso(); return; }
+    const ab = t.closest("[data-pj-abrir]"); if (ab) { Z.atual = Z.lista.find((p) => p.id === ab.dataset.pjAbrir) || null; if (!Z.atual) return;
+      if (Z.atual.tipo === "fluxo") { abrirProjetoFluxo(Z.atual); return; } Z.sel = 0; wz.passo = Z.atual.tipo === "video" ? "pjVideo" : Z.atual.estado === "final" ? "pjPronto" : Z.atual.telas.some((x) => !x.foto) ? "pjFotos" : "pjAjustar"; mostrarPasso(); return; }
     if (!P) return;
     if (t.closest("#pjVoltarLista")) { wz.passo = "pjLista"; Z.atual = null; mostrarPasso(); return; }
     if (t.closest("#pjCopPedido")) { const as = ($("#pjAssunto").value || "").trim() || P.nome; P.assunto = as; salvarProj(); if (await copiarTexto(promptRoteiroPj(as, Math.max(3, P.telas.length > 3 ? P.telas.length : 7)))) toast("Pedido copiado: cole no ChatGPT ou no Gemini"); return; }

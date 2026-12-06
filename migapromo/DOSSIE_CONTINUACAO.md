@@ -303,3 +303,7 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 
 ## v495
 - Sem espaço sobrando no fim das telas de criação no celular: #wzCorpo padding-bottom 150px → 14px para todas (o espaço do botão fixo e do menu já fica no .conteudo, fora do cartão). Regra do usuário: não deixar espaço vazio no fim das telas.
+
+## v496
+- Projetos virou só o lugar dos trabalhos salvos: sem "+ Novo projeto". Botão "Salvar em Projetos" (`data-salvar-proj`, ícone pasta) no Carrossel (Revisar e Postar), Seguidores (editar e pronto) e Corre pros Stories (início, revisar e pronto). Pede o nome (folhaEst), guarda {tipo:"fluxo", canal, passo, estado, capa (miniatura), dados (estado do fluxo), video (blob do vídeo pronto)} no IndexedDB "miga-projetos" (limite 10). Salvar de novo na mesma sessão atualiza o mesmo (wz.projId).
+- Abrir um projeto "fluxo" volta para a tela onde foi feito (abrirProjetoFluxo). Projetos antigos (carrossel/vídeo do jeito velho) continuam abrindo como antes.
