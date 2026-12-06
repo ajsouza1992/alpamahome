@@ -330,3 +330,6 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 
 ## v501
 - Pedido da IA do carrossel: última tela e legenda focadas em vender (links na bio e no canal), sem pedir comentário/seguidor.
+
+## v502
+- Resposta da IA do carrossel pode trazer "alt" (texto alternativo) por tela; o pedido já pede.

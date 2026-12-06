@@ -8286,6 +8286,7 @@ Campos de cada tela:
 - Pode usar emojis.
 - imagem: a cena da foto da personagem Miga nesta tela, em uma frase: roupa, o que ela segura ou mostra, a pose e a expressão (ex.: "usando um suéter vermelho de Natal, sorrindo e mostrando um kit de perfume com laço dourado"). Sem texto na cena.
 - lugar_texto: "cima" (capa e última tela) ou "esquerda" (telas do meio). A personagem fica do outro lado.
+- alt: o texto alternativo da imagem (descreve a personagem, a cena e o texto da tela), até 300 letras.
 
 Crie também:
 - legenda: a legenda do post (gancho + resumo das dicas + chamada para comprar pelo link da bio, com urgência) e no final exatamente 5 hashtags relacionadas ao assunto.
@@ -8328,7 +8329,7 @@ Responda SOMENTE com o bloco abaixo (sem explicação), no mesmo formato:
     if (i0 >= 0 && (txt.indexOf("[") < 0 || i0 < txt.indexOf("["))) { try { const o = jsonTolerante(txt.slice(i0, j0 + 1)); l = o.telas; legenda = String(o.legenda || ""); } catch (e) { l = null; } }
     if (!l) { const i = txt.indexOf("["), j = txt.lastIndexOf("]"); if (i < 0 || j < i) return null; try { l = jsonTolerante(txt.slice(i, j + 1)); } catch (e) { return null; } }
     if (!Array.isArray(l) || !l.length) return null;
-    const telas = l.slice(0, 10).map((o) => ({ alt: "", cor: CORES_CARTA[String(o.cor || "").toLowerCase()] ? String(o.cor).toLowerCase() : "branco", ic: FIGURAS.includes(o.figurinha) ? o.figurinha : "",
+    const telas = l.slice(0, 10).map((o) => ({ alt: String(o.alt || o.texto_alternativo || "").trim().slice(0, 600), cor: CORES_CARTA[String(o.cor || "").toLowerCase()] ? String(o.cor).toLowerCase() : "branco", ic: FIGURAS.includes(o.figurinha) ? o.figurinha : "",
       titulo: String(o.titulo || "").replace(/\\n/g, "\n").slice(0, 80), texto: String(o.texto || "").replace(/\\n/g, "\n").slice(0, 200), botao: String(o.botao || "").slice(0, 34),
       cena: String(o.imagem || o.cena || "").trim().slice(0, 400), lugar: /esq/i.test(String(o.lugar_texto || "")) ? "esquerda" : "cima" }));
     return { telas, legenda };
