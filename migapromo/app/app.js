@@ -1625,8 +1625,27 @@
     const b = e.target.closest("[data-enviar-para]"); if (!b) return;
     const aba = b.dataset.enviarPara, n = aba === "pp" ? marcados.size : aba === "ac" ? (acSel ? acSel.size : 0) : (stEst.sel ? stEst.sel.size : 0);
     if (!n) { toast("Toque nos produtos primeiro"); return; }
-    const ops = { pp: [["site", "Site"], ["postar", "Postar agora"], ["categoria", "Mudar a categoria"], ["preco", "Atualizar o preço (da loja)"]], ac: [["lista", "Minha lista"], ["site", "Site"], ["postar", "Postar agora"], ["categoria", "Mudar a categoria"]], st: [["lista", "Minha lista"], ["postar", "Postar agora"], ["categoria", "Mudar a categoria no site"], ["preco", "Conferir na loja (preço e link)"]] }[aba];
+    // Favoritar vários: se todos já são favoritos, a opção vira "Tirar dos favoritos"
+    const todosFav = aba === "pp" ? itensMarcados().every((it) => it.fav) : aba === "st" ? [...stEst.sel].every((id) => ehFavSite(vitrineMap.get(id))) : false;
+    const opFav = todosFav ? ["desfav", "Tirar dos favoritos"] : ["fav", "Favoritos (topo do site)"];
+    const ops = { pp: [["site", "Site"], opFav, ["postar", "Postar agora"], ["categoria", "Mudar a categoria"], ["preco", "Atualizar o preço (da loja)"]], ac: [["lista", "Minha lista"], ["site", "Site"], ["postar", "Postar agora"], ["categoria", "Mudar a categoria"]], st: [opFav, ["lista", "Minha lista"], ["postar", "Postar agora"], ["categoria", "Mudar a categoria no site"], ["preco", "Conferir na loja (preço e link)"]] }[aba];
     const v = await escolherOpcao(`Enviar ${n} ${n === 1 ? "produto" : "produtos"} para…`, ops, ""); if (!v) return;
+    if ((v === "fav" || v === "desfav") && aba !== "ac") {
+      const liga = v === "fav", ids = aba === "pp" ? itensMarcados().map((it) => it.id) : [...stEst.sel];
+      if (aba === "pp") sairModoVarios(); else stEst.sel = null;
+      let lista = false, site = 0, foraSite = 0;
+      for (const id of ids) {
+        const it = itemPorId(id); if (it && !!it.fav !== liga) { it.fav = liga; lista = true; }
+        const sp = vitrineMap.get(id);
+        if (sp) { if (!!sp.fav !== liga) { const nv = { ...sp, fav: liga, atualizadoEm: Date.now() }; try { await dados.vitrineSalvar(nv); vitrineMap.set(id, nv); } catch (e) { /* segue */ } } site++; }
+        else foraSite++;
+      }
+      if (lista) salvarFila(true);
+      renderFila(); try { renderSite(); } catch (e) { /* segue */ }
+      const qt = (k) => `${k} ${k === 1 ? "produto" : "produtos"}`;
+      toast(liga ? `${qt(ids.length)} nos favoritos${site ? ": no site aparecem no topo" : ""}${foraSite && site ? ` (${foraSite} ainda não ${foraSite === 1 ? "está" : "estão"} no site)` : !site ? ". Mande para o site para aparecerem no topo" : ""}` : `${qt(ids.length)} ${ids.length === 1 ? "saiu" : "saíram"} dos favoritos`);
+      return;
+    }
     // Mudar a categoria em massa (Minha lista e Achados; o Site usa a escolha de várias categorias)
     // Atualizar o preço dos selecionados direto da loja (corrige preço errado)
     if (v === "preco" && aba === "st") {
