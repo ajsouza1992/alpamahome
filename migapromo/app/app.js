@@ -1607,7 +1607,7 @@
     if (op === "abrir") { window.open(p.link, "_blank", "noopener"); return; }
     if (op === "midia") { baixarMidia({ ...(naLista || {}), ...p }); return; }
     if (op === "tirar") { await tirarVariosDoSite([p.id]); return; }
-    if (op === "fav") { const it = itemPorId(p.id); if (it) { await alternarFav(it); } else { const nv = { ...p, fav: !p.fav }; try { await salvarNoSite(nv); renderSite(); toast(nv.fav ? "Nos favoritos" : "Saiu dos favoritos"); } catch (e) { /* segue */ } } return; }
+    if (op === "fav") { const it = itemPorId(p.id); if (it) { await alternarFav(it); } else { const nv = { ...p, fav: !p.fav, favEm: p.fav ? 0 : Date.now() }; try { await salvarNoSite(nv); renderSite(); toast(nv.fav ? "Nos favoritos" : "Saiu dos favoritos"); } catch (e) { /* segue */ } } return; }
     if (op === "cat") { const cs = await escolherCategorias({ atuais: tiposDe(p), nome: p.nome }); if (!cs) return;
       try { await salvarNoSite({ ...p, tipo: cs[0], tipos: cs, atualizadoEm: Date.now() }); renderSite(); toast(`Agora em ${cs.map((k) => NOME_CAT[k]).join(" e ")}`); } catch (err) { toast("Não consegui mudar"); } return; }
     if (op === "para") { const v = await escolherOpcao("Para quem?", Object.entries(PARA_SITE), p.para || "mulher"); if (!v) return;
@@ -1626,18 +1626,19 @@
     const aba = b.dataset.enviarPara, n = aba === "pp" ? marcados.size : aba === "ac" ? (acSel ? acSel.size : 0) : (stEst.sel ? stEst.sel.size : 0);
     if (!n) { toast("Toque nos produtos primeiro"); return; }
     // Favoritar vários: se todos já são favoritos, a opção vira "Tirar dos favoritos"
-    const todosFav = aba === "pp" ? itensMarcados().every((it) => it.fav) : aba === "st" ? [...stEst.sel].every((id) => ehFavSite(vitrineMap.get(id))) : false;
+    const todosFav = aba === "pp" ? itensMarcados().every((it) => it.fav) : aba === "st" ? [...stEst.sel].every((id) => !!(vitrineMap.get(id) || {}).fav) : false;
     const opFav = todosFav ? ["desfav", "Tirar dos favoritos"] : ["fav", "Favoritos (topo do site)"];
     const ops = { pp: [["site", "Site"], opFav, ["postar", "Postar agora"], ["categoria", "Mudar a categoria"], ["preco", "Atualizar o preço (da loja)"]], ac: [["lista", "Minha lista"], ["site", "Site"], ["postar", "Postar agora"], ["categoria", "Mudar a categoria"]], st: [opFav, ["lista", "Minha lista"], ["postar", "Postar agora"], ["categoria", "Mudar a categoria no site"], ["preco", "Conferir na loja (preço e link)"]] }[aba];
     const v = await escolherOpcao(`Enviar ${n} ${n === 1 ? "produto" : "produtos"} para…`, ops, ""); if (!v) return;
     if ((v === "fav" || v === "desfav") && aba !== "ac") {
       const liga = v === "fav", ids = aba === "pp" ? itensMarcados().map((it) => it.id) : [...stEst.sel];
       if (aba === "pp") sairModoVarios(); else stEst.sel = null;
-      let lista = false, site = 0, foraSite = 0;
-      for (const id of ids) {
-        const it = itemPorId(id); if (it && !!it.fav !== liga) { it.fav = liga; lista = true; }
+      let lista = false, site = 0, foraSite = 0; const agora = Date.now();
+      for (const [k, id] of ids.entries()) {
+        const em = liga ? agora + ids.length - k : 0; // o 1º marcado fica em 1º no site
+        const it = itemPorId(id); if (it && (!!it.fav !== liga || liga)) { it.fav = liga; it.favEm = em; lista = true; }
         const sp = vitrineMap.get(id);
-        if (sp) { if (!!sp.fav !== liga) { const nv = { ...sp, fav: liga, atualizadoEm: Date.now() }; try { await dados.vitrineSalvar(nv); vitrineMap.set(id, nv); } catch (e) { /* segue */ } } site++; }
+        if (sp) { if (!!sp.fav !== liga || liga) { const nv = { ...sp, fav: liga, favEm: em, atualizadoEm: Date.now() }; vitrineMap.set(id, nv); try { await dados.vitrineSalvar(nv); } catch (e) { /* segue */ } } site++; }
         else foraSite++;
       }
       if (lista) salvarFila(true);
@@ -3224,15 +3225,15 @@
   const ehFavSite = (p) => !!(p && (p.fav || (itemPorId(p.id) || {}).fav));
   /** Favoritar: na lista fica marcado e no site vai para o topo */
   async function alternarFav(it) {
-    it.fav = !it.fav; salvarFila(true);
-    const v = vitrineMap.get(it.id); if (v) { const nv = { ...v, fav: it.fav, atualizadoEm: Date.now() }; try { await dados.vitrineSalvar(nv); vitrineMap.set(it.id, nv); } catch (e) { /* segue */ } }
+    it.fav = !it.fav; it.favEm = it.fav ? Date.now() : 0; salvarFila(true);
+    const v = vitrineMap.get(it.id); if (v) { const nv = { ...v, fav: it.fav, favEm: it.favEm, atualizadoEm: Date.now() }; vitrineMap.set(it.id, nv); try { await dados.vitrineSalvar(nv); } catch (e) { /* segue */ } }
     renderFila(); toast(it.fav ? "Nos favoritos: no site ele aparece no topo" : "Saiu dos favoritos");
   }
   function produtoSite(it, para, descricao, antes) {
     const img = String(it.imagem || ""), imgOk = img && (!img.startsWith("data:") || img.length < 600000) ? img : "";
     return { id: it.id, nome: limparNome(it.nome || ""), preco: it.precoNovo || null, precoAntigo: it.precoAntigo && it.precoNovo && it.precoAntigo > it.precoNovo ? it.precoAntigo : null,
       cupom: it.cupom ? String(it.cupom).toUpperCase() : "", loja: it.loja || "", link: it.link || "", imagem: imgOk, tipo: it.categoria || "outros", tipos: [...new Set([it.categoria || "outros", ...((antes && Array.isArray(antes.tipos)) ? antes.tipos : [])])], para: PARA_SITE[para] ? para : "mulher",
-      descricao: String(descricao || "").slice(0, 1200), linkML: linkDiretoML(it.linkML) || (antes && antes.linkML) || "", pausado: !!it.pausadoML, fav: !!it.fav, frete: !!it.freteGratis, oficial: !!it.lojaOficial, maisVendido: it.maisVendido || null, publicadoEm: (antes && antes.publicadoEm) || Date.now(), atualizadoEm: Date.now() };
+      descricao: String(descricao || "").slice(0, 1200), linkML: linkDiretoML(it.linkML) || (antes && antes.linkML) || "", pausado: !!it.pausadoML, fav: !!(it.fav || (antes && antes.fav)), favEm: (it.fav || (antes && antes.fav)) ? (antes && antes.favEm) || it.favEm || Date.now() : 0, frete: !!it.freteGratis, oficial: !!it.lojaOficial, maisVendido: it.maisVendido || null, publicadoEm: (antes && antes.publicadoEm) || Date.now(), atualizadoEm: Date.now() };
   }
   /* Pacotes do site: toda mudança nos produtos do site refaz os pacotes (uns segundos depois, uma vez só) */
   function ligarPacotes(d) {
@@ -3366,7 +3367,7 @@
   /** Mudou o preço, a foto ou o cupom no app: o site acompanha */
   function sincronizarVitrine() {
     for (const it of fila()) { const v = vitrineMap.get(it.id); if (!v || it.carregando) continue;
-      const novo = produtoSite(it, v.para, v.descricao, v), muda = ["nome", "preco", "precoAntigo", "cupom", "loja", "link", "linkML", "imagem", "tipo", "pausado"].some((k) => (novo[k] || "") !== (v[k] || ""));
+      const novo = produtoSite(it, v.para, v.descricao, v), muda = ["nome", "preco", "precoAntigo", "cupom", "loja", "link", "linkML", "imagem", "tipo", "pausado", "fav"].some((k) => (novo[k] || "") !== (v[k] || ""));
       if (muda) { vitrineMap.set(it.id, novo); dados.vitrineSalvar(novo).catch(() => {}); } }
   }
   let vsSel = null;

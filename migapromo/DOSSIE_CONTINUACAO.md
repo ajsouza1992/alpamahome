@@ -361,3 +361,8 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 
 ## v510 — Favoritar vários
 - Em Produtos (Minha lista e No site): Selecionar → "Enviar para…" → "Favoritos (topo do site)". Se todos os marcados já são favoritos, vira "Tirar dos favoritos". Marca na lista e no site (pacotes refeitos sozinhos).
+
+## v511 — Favoritos no topo de verdade + ícone Projetos
+- Campo novo `favEm` (quando favoritou). Site: favoritos ordenados pelo mais recente (antes embaralhava entre os 81 favoritos). Em vários, o 1º marcado fica em 1º.
+- `produtoSite` mantém o favorito do site; `sincronizarVitrine` também compara `fav` (corrige estrela da lista que não estava no site).
+- Ícone `i-pasta` estava com stroke=currentColor no symbol (ficava preto): tirado.
