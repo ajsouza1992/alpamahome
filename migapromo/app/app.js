@@ -4216,7 +4216,7 @@
   /** Arte em movimento: a mesma arte do story/status se mexendo por 20 segundos, sem som (sem abertura e sem final) */
   const SEG_MOV = 20;
   let movCancelar = false; // Postar rápido: trocou modelo/cor no meio da gravação
-  async function gravarArteMovimento(botao) {
+  async function gravarArteMovimento(botao, tentativa) {
     const it = wzItem(), tipo = formatoGravacao(); if (!it) return null;
     if (!tipo || !HTMLCanvasElement.prototype.captureStream) { toast("Este navegador não consegue gravar vídeo. Use o Chrome atualizado."); return null; }
     const tokGrav = (wz.gravTok = (wz.gravTok || 0) + 1), rapidoGrav = !!wz.rapido; movCancelar = false;
@@ -4238,6 +4238,9 @@
     if (rapidoGrav) wz.gravandoMov = false;
     if (movCancelar) { movCancelar = false; return null; }
     const mp4 = tipo.startsWith("video/mp4"); const blob = await comDuracao(new Blob(partes, { type: mp4 ? "video/mp4" : "video/webm" }), SEG_MOV);
+    if (blob.size < 20000) { formatoFalhou(tipo); // saiu vazio: tenta de novo sozinho com outro formato
+      if (!tentativa && formatoGravacao() && formatoGravacao() !== tipo) { toast("Ajustando o vídeo para o seu celular…"); return gravarArteMovimento(botao, 1); }
+      toast("Este celular não conseguiu criar o vídeo. Abra o app pelo Chrome atualizado e tente de novo."); return null; }
     return { blob, url: URL.createObjectURL(blob), nome: nomeArquivo(it.nome).replace(/\.jpe?g$/i, "") + (mp4 ? ".mp4" : ".webm"), chave: [it.id, R.modelo, R.cor, R.camp, R.titulo, wz.icone || ""].join("|") };
   }
   async function desenharMiniaturas(porCor) {
@@ -5037,10 +5040,50 @@
       return dados && dados.length > 1000 ? new Blob([dados.buffer], { type: "video/mp4" }) : blob;
     } catch (e) { return blob; }
   }
+  /* Formato do vídeo: alguns celulares (ex.: Samsung S25) dizem que gravam MP4 em 1080x1920, mas o vídeo sai vazio.
+     Por isso o app testa de verdade (meio segundo, escondido) e guarda o formato que funcionou neste aparelho. */
+  const FORMATOS_VIDEO = ['video/mp4;codecs="avc1.42E01E,mp4a.40.2"', "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  const CH_FORMATO = "miga_formato_video";
+  function lerFormatoTeste() { try { const x = JSON.parse(localStorage.getItem(CH_FORMATO) || "null"); return x && x.ua === navigator.userAgent ? x : null; } catch (e) { return null; } }
   function formatoGravacao() {
     if (typeof MediaRecorder === "undefined") return null;
-    return ['video/mp4;codecs="avc1.42E01E,mp4a.40.2"', "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find((t) => MediaRecorder.isTypeSupported(t)) || null;
+    const ruins = (lerFormatoTeste() || {}).ruins || [], bom = (lerFormatoTeste() || {}).bom;
+    if (bom && MediaRecorder.isTypeSupported(bom)) return bom;
+    return FORMATOS_VIDEO.find((t) => !ruins.includes(t) && MediaRecorder.isTypeSupported(t)) || FORMATOS_VIDEO.find((t) => MediaRecorder.isTypeSupported(t)) || null;
   }
+  /** Marca o formato como ruim neste aparelho (o vídeo saiu vazio): a próxima gravação usa outro */
+  function formatoFalhou(tipo) {
+    const x = lerFormatoTeste() || { ua: navigator.userAgent, ruins: [] }; x.ruins = [...new Set([...(x.ruins || []), tipo])]; if (x.bom === tipo) delete x.bom;
+    try { localStorage.setItem(CH_FORMATO, JSON.stringify(x)); } catch (e) { /* segue */ }
+  }
+  function gravacaoTeste(tipo) {
+    return new Promise((ok) => {
+      let feito = false; const acabar = (v) => { if (!feito) { feito = true; clearInterval(iv); clearTimeout(lim); try { fl.getTracks().forEach((t) => t.stop()); } catch (e) { /* segue */ } ok(v); } };
+      const tela = document.createElement("canvas"); tela.width = 1080; tela.height = 1920; const c = tela.getContext("2d"); let n = 0, iv = 0, lim = 0, fl = null;
+      const pinta = () => { n++; c.fillStyle = n % 2 ? "#e8336d" : "#ffd23f"; c.fillRect(0, 0, 1080, 1920); c.fillStyle = "#fff"; c.fillRect((n * 40) % 1000, 600, 80, 80); };
+      try {
+        pinta(); fl = tela.captureStream(30);
+        const rec = new MediaRecorder(fl, { mimeType: tipo, videoBitsPerSecond: 8e6 }); let tam = 0;
+        rec.ondataavailable = (e) => { tam += (e.data && e.data.size) || 0; };
+        rec.onerror = () => acabar(false); rec.onstop = () => acabar(tam > 1500);
+        rec.start(200); iv = setInterval(pinta, 33);
+        setTimeout(() => { try { rec.stop(); } catch (e) { acabar(false); } }, 900);
+        lim = setTimeout(() => acabar(false), 4000);
+      } catch (e) { acabar(false); }
+    });
+  }
+  async function testarFormatoVideo() {
+    if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) return;
+    const x = lerFormatoTeste(); if (x && x.bom) return;
+    const ruins = (x && x.ruins) || [];
+    for (const t of FORMATOS_VIDEO) {
+      if (ruins.includes(t) || !MediaRecorder.isTypeSupported(t)) continue;
+      if (await gravacaoTeste(t)) { try { localStorage.setItem(CH_FORMATO, JSON.stringify({ ua: navigator.userAgent, bom: t, ruins })); } catch (e) { /* segue */ } return; }
+      ruins.push(t);
+    }
+    try { localStorage.setItem(CH_FORMATO, JSON.stringify({ ua: navigator.userAgent, ruins })); } catch (e) { /* segue */ }
+  }
+  setTimeout(() => { if (document.visibilityState === "visible") testarFormatoVideo(); else document.addEventListener("visibilitychange", function v() { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", v); testarFormatoVideo(); } }); }, 4000);
   /** Posição e tamanho do título, do preço, do botão e da logo no vídeo (guardados por estilo: vale para os próximos vídeos) */
   const CORES_BOTAO_VD = { tema: ["", "", "Cor do estilo"], rosa: ["#e8336d", "#ffffff", "Rosa"], amarelo: ["#ffd23f", "#1d1d1f", "Amarelo"], preto: ["#1d1d1f", "#ffffff", "Preto"], branco: ["#ffffff", "#1d1d1f", "Branco"], verde: ["#1f7a4d", "#ffffff", "Verde"], roxo: ["#7b3fe4", "#ffffff", "Roxo"], vermelho: ["#d7262e", "#ffffff", "Vermelho"] };
   const NOMES_AJ = { titulo: "Título", infos: "Preço e descrição", botao: "Botão do link", logo: "Logo da Miga" };

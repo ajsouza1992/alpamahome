@@ -366,3 +366,8 @@ Capa com os 5 maiores descontos, faixa, atalhos de categoria (iguais às do app)
 - Campo novo `favEm` (quando favoritou). Site: favoritos ordenados pelo mais recente (antes embaralhava entre os 81 favoritos). Em vários, o 1º marcado fica em 1º.
 - `produtoSite` mantém o favorito do site; `sincronizarVitrine` também compara `fav` (corrige estrela da lista que não estava no site).
 - Ícone `i-pasta` estava com stroke=currentColor no symbol (ficava preto): tirado.
+
+## v512 — Vídeo do story em celulares Samsung (S25 Ultra)
+- `formatoGravacao` agora usa o formato TESTADO de verdade no aparelho (`testarFormatoVideo`: grava 0,9 s escondido 4 s depois de abrir; guarda em localStorage `miga_formato_video` por userAgent).
+- `gravarArteMovimento`: vídeo < 20 KB = vazio → marca o formato como ruim (`formatoFalhou`) e grava de novo sozinho com outro.
+- Ainda sem confirmação no aparelho dela: pedir o que aparece na tela se continuar.
