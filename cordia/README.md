@@ -23,7 +23,11 @@ dos limpadores do seu violão. Sem backend, tudo no navegador. Endereço: `alpam
 | `js/teoria.js` | Leitura de nomes de acordes (G/B, F7M, D4, C7(9)…), notas, nome em português |
 | `js/acordes.js` | Banco de acordes de iniciante + gerador de pestana para qualquer tom + versões fáceis |
 | `js/diagrama.js` | Diagrama da mão esquerda em SVG e instruções em texto |
-| `js/app.js` | Tela atual |
+| `js/cifra.js` | Parser da cifra (linhas de acordes, seções, repetições, ignora tablatura) + música de teste |
+| `js/transposicao.js` | Transpor (±semitons) e Simplificar (F7M → F, G/B → G, Bm7 → Bm) |
+| `js/link.js` | Reconhece link do Cifra Club (só lê o endereço, não baixa a página) |
+| `js/painel-acorde.js` | Painel do acorde (diagrama, mão direita, instruções) usado nas abas |
+| `js/tela-musica.js`, `js/tela-acordes.js`, `js/app.js` | Abas Música e Acordes, tema |
 | `tests/` | Testes (`node --test`) |
 
 ## Rodar e testar
@@ -44,7 +48,14 @@ Os testes do banco conferem nota por nota se cada posição forma o acorde certo
 ## Etapas
 
 1. ✅ Banco de acordes + diagrama da mão esquerda
-2. Parser da cifra + simplificar + transpor (com testes)
+2. ✅ Parser da cifra + simplificar + transpor (com testes)
 3. Pista Guitar Hero com as cores das cordas
 4. Metrônomo, BPM, batida e modo treino
 5. Salvar músicas, PWA offline e acabamento visual
+
+## Link do Cifra Club
+
+O Cifra Club bloqueia leitura automática da página (responde "Access Denied" para
+servidores), então o Cordia não baixa nada. Ao colar o link, ele preenche o nome da
+música e mostra "Abrir no Cifra Club"; lá você copia a cifra (Selecionar tudo → Copiar)
+e toca em "Colar a cifra". Menus e rodapé copiados junto são ignorados pelo parser.

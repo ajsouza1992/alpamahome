@@ -23,11 +23,13 @@ export function numeroParaNota(n, preferirBemol = false) {
 const RE_ACORDE = /^([A-G])([#b]?)([^/\s]*)(?:\/([A-G][#b]?))?$/;
 
 // Qualidades/extensões aceitas depois da raiz (já normalizadas, ver normalizarQualidade).
-const RE_QUALIDADE = /^(m|dim|aug|sus2|sus4|5)?(6|7|7M|9|11|13)?(sus2|sus4|add9|add11|b5|#5|b9|#9|b13|-|\+)*(\((?:[#b+-]?\d+(?:M)?[,/]?)+\))*$/;
+const RE_QUALIDADE = /^(m|dim|aug|sus2|sus4|5)?(6|7|7M|9|11|13)?(7M)?(sus2|sus4|add9|add11|b5|#5|b9|#9|b13|-|\+)*(\((?:[#b+-]?\d+(?:M)?[,/]?)+\))*$/;
 
 /** Normaliza variações comuns de escrita da qualidade do acorde. */
 export function normalizarQualidade(q) {
   let s = q.replace(/\s+/g, '');
+  // Escrita antiga "E7/9" = "E7(9)"
+  s = s.replace(/^(m?7M?|m?6)\/(\d+)$/, '$1($2)');
   s = s.replace(/maj7|Maj7|M7|7\+|Δ7?/g, '7M');
   s = s.replace(/^min/, 'm').replace(/^-(?=\d|$)/, 'm');
   s = s.replace(/^(°|º|o)(?=7?$)/, 'dim');
@@ -36,9 +38,9 @@ export function normalizarQualidade(q) {
   s = s.replace(/^sus$/, 'sus4');
   s = s.replace(/^\(add9\)$|^\(9\)$/, 'add9');
   // Notação brasileira: D4 = Dsus4, D2 = Dsus2, C9 = Cadd9
-  if (s === '4') s = 'sus4';
-  if (s === '2') s = 'sus2';
+  s = s.replace(/^4(?=\(|$)/, 'sus4').replace(/^2(?=\(|$)/, 'sus2');
   if (s === '9') s = 'add9';
+  s = s.replace(/^7sus4$/, '7(4)');
   return s;
 }
 
@@ -49,7 +51,7 @@ export function normalizarQualidade(q) {
 export function lerAcorde(nome) {
   if (typeof nome !== 'string') return null;
   const texto = nome.trim();
-  const m = RE_ACORDE.exec(texto);
+  const m = RE_ACORDE.exec(texto.replace(/(\d)\/(\d+)$/, '$1($2)'));
   if (!m) return null;
   const qualidade = normalizarQualidade(m[3]);
   if (!RE_QUALIDADE.test(qualidade)) return null;

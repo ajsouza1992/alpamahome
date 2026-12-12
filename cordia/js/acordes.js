@@ -72,6 +72,11 @@ const TABELA = {
   Esus4: forma('022200', '023400'),
   Cadd9: forma('x32030', 'x21030'),
   Bdim:  forma('x2343x', 'x1243x'),
+
+  // Baixo invertido mais comuns (o dedo vai na corda grave para a nota do baixo)
+  'D/F#': forma('2x0232', '1x0243'),
+  'G/B':  forma('x20003', 'x10003'),
+  'C/E':  forma('032010', '032010'),
 };
 
 // ---------- Formas móveis (pestana) para tons que não estão na tabela ----------
@@ -166,7 +171,18 @@ export function obterAcorde(nome, { facil = false } = {}) {
   const lido = lerAcorde(nome);
   if (!lido) return null;
   const raizNum = notaParaNumero(lido.raiz);
+  const sufixoBaixo = lido.baixo ? '/' + NOTAS_SUSTENIDO[notaParaNumero(lido.baixo)] : '';
   for (const q of qualidadesCandidatas(lido.qualidade)) {
+    // Primeiro tenta a posição com o baixo invertido (ex.: G/B), depois sem o baixo.
+    const comBaixo = sufixoBaixo && !facil ? TABELA[chaveTabela(raizNum, q) + sufixoBaixo] : null;
+    if (comBaixo) {
+      return {
+        nome: lido.original, nomeTocado: lido.raiz + q + '/' + lido.baixo,
+        casas: comBaixo.casas.slice(), dedos: comBaixo.dedos.slice(),
+        pestana: comBaixo.pestana ? { ...comBaixo.pestana } : null,
+        origem: 'tabela', facil: false, temVersaoFacil: false,
+      };
+    }
     let posicao = TABELA[chaveTabela(raizNum, q)];
     let origem = 'tabela';
     if (!posicao) {
@@ -212,6 +228,7 @@ export const GRUPOS = [
   { titulo: 'Menores com sétima (m7)', nomes: ['Cm7', 'Dm7', 'Em7', 'Fm7', 'Gm7', 'Am7', 'Bm7'] },
   { titulo: 'Sétima maior (7M)', nomes: ['C7M', 'D7M', 'E7M', 'F7M', 'G7M', 'A7M', 'B7M'] },
   { titulo: 'Outros', nomes: ['Asus2', 'Asus4', 'Dsus2', 'Dsus4', 'Esus4', 'Cadd9', 'Bdim'] },
+  { titulo: 'Com baixo invertido', nomes: ['D/F#', 'G/B', 'C/E'] },
 ];
 
 export const NOMES_NA_TABELA = Object.keys(TABELA);

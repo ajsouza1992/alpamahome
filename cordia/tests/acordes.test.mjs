@@ -84,7 +84,7 @@ test('o banco tem C, D, E, F, G, A, B em maior, m, 7, m7 e 7M', () => {
       assert.equal(obterAcorde(raiz + q)?.origem, 'tabela', raiz + q);
     }
   }
-  assert.equal(GRUPOS.flatMap((g) => g.nomes).length, 42);
+  assert.equal(GRUPOS.flatMap((g) => g.nomes).length, 45);
 });
 
 test('qualquer tom é gerado (sustenidos e bemóis) com som e dedos certos', () => {
@@ -137,7 +137,18 @@ test('acordes com extensão caem na posição mais próxima', () => {
   assert.equal(obterAcorde('D4').nomeTocado, 'Dsus4');
   assert.equal(obterAcorde('C9').nomeTocado, 'Cadd9');
   assert.equal(obterAcorde('Gmaj7').nomeTocado, 'G7M');
-  assert.equal(obterAcorde('G/B').nomeTocado, 'G');
+  assert.equal(obterAcorde('G/B').nomeTocado, 'G/B');
+  assert.equal(obterAcorde('A/C#').nomeTocado, 'A');
   assert.equal(obterAcorde('E7(4)').nomeTocado, 'Esus4');
   assert.equal(obterAcorde('xyz'), null);
+});
+
+test('baixo invertido: a nota mais grave é o baixo', () => {
+  for (const nome of ['D/F#', 'G/B', 'C/E']) {
+    const pos = obterAcorde(nome);
+    const baixo = notaParaNumero(lerAcorde(nome).baixo);
+    const grave = notasDaPosicao(pos)[0];
+    assert.equal(grave, baixo, nome);
+  }
+  assert.deepEqual(obterAcorde('Gb/Bb').casas, obterAcorde('F#').casas); // sem posição: usa o acorde sem baixo
 });

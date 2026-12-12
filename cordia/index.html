@@ -20,39 +20,84 @@
 <body>
   <header class="topo">
     <h1 class="marca">Cordia</h1>
-    <span class="etapa">Etapa 1 · Acordes</span>
+    <nav class="abas" role="tablist">
+      <button class="aba" role="tab" data-aba="musica" type="button">Música</button>
+      <button class="aba" role="tab" data-aba="acordes" type="button">Acordes</button>
+    </nav>
     <button id="btnTema" class="botao botao--icone" type="button" aria-label="Trocar tema claro/escuro"></button>
   </header>
 
-  <main class="tela-acordes">
-    <section class="painel-diagrama" aria-live="polite">
-      <div class="cabecalho-acorde">
-        <div>
-          <div id="nomeAcorde" class="nome-acorde">Em</div>
-          <div id="nomePt" class="nome-pt"></div>
-        </div>
-        <span id="seloSei" class="selo" hidden>✓ já sei</span>
+  <main>
+    <!-- Aba Música -->
+    <section class="tela tela-dupla" data-tela="musica">
+      <div class="coluna">
+        <details id="caixaColar" class="cartao" open>
+          <summary><span class="aberto">Colar a música</span><span class="fechado">📋 Colar outra música</span></summary>
+          <label class="campo">
+            <span>Nome da música</span>
+            <input id="nomeMusica" type="text" autocomplete="off" placeholder="Ex.: Tempo Perdido">
+          </label>
+
+          <div id="ajudaLink" class="ajuda-link" hidden>
+            <strong>🔗 <span id="ajudaLinkTitulo"></span></strong>
+            <p>O Cordia não baixa a página do Cifra Club (o site não deixa). É rapidinho:</p>
+            <ol>
+              <li>Toque em <b>Abrir no Cifra Club</b>.</li>
+              <li>Na cifra, toque e segure numa palavra → <b>Selecionar tudo</b> → <b>Copiar</b>.</li>
+              <li>Volte aqui e toque em <b>Colar a cifra</b>.</li>
+            </ol>
+            <div class="botoes">
+              <a id="btnAbrirCifra" class="botao botao--forte" target="_blank" rel="noopener noreferrer">Abrir no Cifra Club</a>
+              <button id="btnColarLink" class="botao" type="button">📋 Colar a cifra</button>
+            </div>
+          </div>
+
+          <label class="campo">
+            <span>Cifra</span>
+            <textarea id="textoCifra" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Cole aqui a cifra (ou o link do Cifra Club)"></textarea>
+          </label>
+          <div class="botoes">
+            <button id="btnColar" class="botao botao--forte" type="button">📋 Colar</button>
+            <button id="btnTeste" class="botao" type="button">Música de teste (Em e Am)</button>
+            <button id="btnLimpar" class="botao" type="button">Limpar</button>
+          </div>
+          <p id="semAcordes" class="aviso" hidden>Não achei acordes nesse texto. Copie a cifra com os acordes em cima da letra.</p>
+        </details>
+
+        <section id="resultado" class="cartao" hidden>
+          <h2 id="tituloMusica" class="titulo-musica"></h2>
+          <p id="infoMusica" class="texto-pequeno"></p>
+          <div class="controles">
+            <div class="tom" role="group" aria-label="Transpor">
+              <button id="btnMenos" class="botao" type="button" aria-label="Descer meio tom">−1</button>
+              <span><small>Tom</small><b id="valorTom">Original</b></span>
+              <button id="btnMais" class="botao" type="button" aria-label="Subir meio tom">+1</button>
+            </div>
+            <button id="btnSimplificar" class="botao botao-alternar" type="button" aria-pressed="false">Simplificar</button>
+          </div>
+
+          <h3 class="titulo">Acordes desta música</h3>
+          <div id="listaUnicos" class="lista-unicos"></div>
+          <p id="avisos" class="aviso" hidden></p>
+
+          <h3 class="titulo">Sequência (toque num acorde)</h3>
+          <div id="sequencia" class="sequencia"></div>
+        </section>
       </div>
-      <div id="diagrama" class="caixa-diagrama"></div>
-      <label id="linhaFacil" class="chave" hidden>
-        <input id="chkFacil" type="checkbox">
-        <span>Versão fácil (só 4 cordas)</span>
-      </label>
+      <aside id="painelMusica" class="cartao painel" hidden></aside>
     </section>
 
-    <section class="painel-info">
-      <h2 class="titulo">Mão direita</h2>
-      <div id="maoDireita" class="mao-direita" role="img"></div>
-      <p id="textoMaoDireita" class="texto-pequeno"></p>
-
-      <h2 class="titulo">Mão esquerda</h2>
-      <ul id="instrucoes" class="instrucoes"></ul>
-
-      <h2 class="titulo">Escolha um acorde</h2>
-      <div id="grupos"></div>
-
-      <h2 class="titulo">Cores das cordas</h2>
-      <ol id="legenda" class="legenda"></ol>
+    <!-- Aba Acordes -->
+    <section class="tela tela-dupla" data-tela="acordes" hidden>
+      <div class="coluna">
+        <section class="cartao">
+          <h2 class="titulo">Escolha um acorde</h2>
+          <div id="grupos"></div>
+          <h2 class="titulo">Cores das cordas</h2>
+          <ol id="legenda" class="legenda"></ol>
+        </section>
+      </div>
+      <aside id="painelAcordes" class="cartao painel"></aside>
     </section>
   </main>
 
