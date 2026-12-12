@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cordia — aprenda violão</title>
+  <meta name="description" content="Aprenda violão: cole a cifra e veja os acordes subindo na tela, com a posição de cada dedo.">
+  <meta name="theme-color" content="#121214">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121214'/%3E%3Cg stroke-width='4'%3E%3Cline x1='12' y1='10' x2='12' y2='54' stroke='%23ffd21f'/%3E%3Cline x1='20' y1='10' x2='20' y2='54' stroke='%23ff4a3d'/%3E%3Cline x1='28' y1='10' x2='28' y2='54' stroke='%23d9d9d9'/%3E%3Cline x1='36' y1='10' x2='36' y2='54' stroke='%232fc463'/%3E%3Cline x1='44' y1='10' x2='44' y2='54' stroke='%23a95cf0'/%3E%3Cline x1='52' y1='10' x2='52' y2='54' stroke='%23b5b5b5'/%3E%3C/g%3E%3C/svg%3E">
+  <script>
+    // Aplica o tema antes de desenhar a página (evita piscar).
+    (function () {
+      var salvo = localStorage.getItem('cordia.tema');
+      var tema = salvo || (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro');
+      document.documentElement.dataset.tema = tema;
+    })();
+  </script>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topo">
+    <h1 class="marca">Cordia</h1>
+    <span class="etapa">Etapa 1 · Acordes</span>
+    <button id="btnTema" class="botao botao--icone" type="button" aria-label="Trocar tema claro/escuro"></button>
+  </header>
+
+  <main class="tela-acordes">
+    <section class="painel-diagrama" aria-live="polite">
+      <div class="cabecalho-acorde">
+        <div>
+          <div id="nomeAcorde" class="nome-acorde">Em</div>
+          <div id="nomePt" class="nome-pt"></div>
+        </div>
+        <span id="seloSei" class="selo" hidden>✓ já sei</span>
+      </div>
+      <div id="diagrama" class="caixa-diagrama"></div>
+      <label id="linhaFacil" class="chave" hidden>
+        <input id="chkFacil" type="checkbox">
+        <span>Versão fácil (só 4 cordas)</span>
+      </label>
+    </section>
+
+    <section class="painel-info">
+      <h2 class="titulo">Mão direita</h2>
+      <div id="maoDireita" class="mao-direita" role="img"></div>
+      <p id="textoMaoDireita" class="texto-pequeno"></p>
+
+      <h2 class="titulo">Mão esquerda</h2>
+      <ul id="instrucoes" class="instrucoes"></ul>
+
+      <h2 class="titulo">Escolha um acorde</h2>
+      <div id="grupos"></div>
+
+      <h2 class="titulo">Cores das cordas</h2>
+      <ol id="legenda" class="legenda"></ol>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
